@@ -422,7 +422,7 @@ These are removable visual filters placed over the underlying editorial or layer
 
 Avoid heavy distortion, persistent flicker, excessive aging and layout changes that would make the transition feel like a jump between unrelated interfaces.
 
-The hero kiosk's velocity-driven optical field — thin-film iridescence on the screen periphery and a time-decaying dual-asset mosaic reveal over the portrait (Section 9.2.1) — remains a distinct, planned interaction. Its scanline CRT-LCD treatment belongs to the kiosk as a native physical terminal; removing LCD styling from surface transitions does not remove that planned portrait effect.
+The hero kiosk's velocity-driven optical field — thin-film iridescence on the screen periphery and a time-decaying mosaic portrait reveal over the portrait (Section 9.2.1) — remains a distinct, planned interaction. Its scanline CRT-LCD treatment belongs to the kiosk as a native physical terminal; removing LCD styling from surface transitions does not remove that planned portrait effect.
 
 ### 8.6 Flat-page animation
 
@@ -441,7 +441,7 @@ The following motion treatments are associated with specific planned interaction
 | Interaction | Motion |
 |---|---|
 | Loading identity | Progressive fill and zoom into the hero. |
-| Hero portrait | Velocity-driven optical field: thin-film iridescence on the screen periphery and a time-decaying dual-asset mosaic reveal over the portrait, on scanline CRT-LCD glass. |
+| Hero portrait | Velocity-driven optical field: thin-film iridescence on the screen periphery and a time-decaying mosaic portrait reveal over the portrait, on scanline CRT-LCD glass. |
 | Rotating word menu | Continuous rotation, hover alignment, selection emphasis and animated central planetary glow if retained from the experiment. |
 | Interactable objects | Popping animated cel-shaded outlines or borders. |
 | Résumé printer | Satisfying physical paper-printing sequence lasting approximately 3–4 seconds. |
@@ -488,30 +488,30 @@ The visitor encounters a 3D, in-world digital kiosk. Framing should create the s
 - Keep the composition focused on the introduction and portrait rather than introducing unnecessary interface elements.
 - Résumé control target opacity: 40%, subject to the timing clarification in Section 10.
 
-#### 9.2.1 Portrait optical system
+#### 9.2.1 The portrait effect
 
 The hero's signature interaction is a velocity-driven optical field played across the kiosk glass, explored in the kiosk experiment. That experiment is an **effect showcase only**: its profile copy, telemetry panels, readouts and demo controls are scaffolding for demonstrating the effect, not the approved hero layout or copy. The final hero composition and the owner's introduction remain subject to the in-world design language and the owner's own voice.
 
-The effect is organized as two zones separated by the portrait subject's silhouette, both driven by a shared cursor-velocity field:
+The effect is organized as two zones separated by the portrait's silhouette, both responding to a single lingering wake left by the cursor as it moves across the glass.
 
-**Velocity trail field.** A low-resolution ping-pong framebuffer accumulates a fluid wake from cursor motion across the glass, storing area-of-effect intensity, local swipe direction and a per-region dissipation age. The wake radius is coupled to cursor speed — slow movement leaves a tight local wake, a fast swipe opens a wide expanded field — and the field advects, diffuses and decays over time, sleeping cleanly when idle. This single field drives both zones and gives the interaction its physical, lingering character.
+**The wake.** Moving across the display leaves a soft, fluid trail that lingers and slowly settles. Cursor speed governs its reach — a slow pass leaves a tight local wake, a fast swipe opens a wide field — and the trail fades cleanly when the hand stops. This shared wake drives both zones and gives the interaction its physical, after-the-touch character.
 
 | Zone | Region | Effect |
 |---|---|---|
-| A — Screen periphery | Outside the portrait subject | Velocity-coupled thin-film iridescence |
-| B — Portrait silhouette | Over the portrait subject | Time-decaying mosaic portrait reveal |
+| A — Screen periphery | Outside the portrait | Velocity-coupled thin-film iridescence |
+| B — Portrait silhouette | Over the portrait | Time-decaying mosaic portrait reveal |
 
-**Zone A — thin-film iridescence.** Across the screen periphery, the velocity wake drives physically based thin-film spectral interference (Belcour–Barla-style Airy multi-bounce interference), mapping wake intensity and flow ripple to a nanometre film thickness and perturbing the surface normal for a soap-film curvature. The result is an oil-slick spectral sheen that blooms along the swipe, with subtle chromatic dispersion and refraction of the terminal grid beneath. It is strictly masked away from the portrait subject so the figure stays clean.
+**Zone A — iridescent sheen.** Across the screen periphery, the wake blooms into an oil-slick, soap-film spectral sheen that follows the swipe, shifting colour like light on a thin film. It is kept entirely off the portrait so the figure stays clean.
 
-**Zone B — time-decaying mosaic reveal.** Over the portrait silhouette, the velocity wake reveals an alternate portrait in pixel cells that live and die individually. The reveal uses a dual-asset portrait plate — a natural colour portrait and an alternate, solarpunk-stylized portrait — so the interaction briefly reveals a second self rendered in the world's own visual language. Each excited cell follows a three-phase lifecycle:
+**Zone B — mosaic portrait reveal.** Over the portrait, the wake breaks the image into individual pixel cells that briefly reveal a second portrait — a solarpunk-stylized version of the owner rendered in the world's own visual language — before returning to the natural colour photograph. The interaction reads as a glimpse of a second self. Each excited cell lives through three beats:
 
-1. **Velocity impact** — a fresh swipe stamps a solid mosaic of the alternate portrait; a high-resolution core blend preserves facial clarity at the centre of a fast swipe.
-2. **Mosaic drift** — aging cells advect along the swipe vector and scatter, with optional sub-pixel subdivision for multi-scale detail.
-3. **Cell evaporation** — cells shrink to sparks and evaporate on staggered per-cell timings, leaving a brief socket shadow before the natural colour portrait returns.
+1. **Impact** — a fresh swipe stamps a solid mosaic of the alternate portrait, with the face staying readable at the centre of a fast pass.
+2. **Drift** — aging cells loosen, drift along the swipe and scatter.
+3. **Evaporation** — cells shrink to sparks and vanish on staggered timings, leaving a faint shadow where each cell sat before the natural portrait returns.
 
-**Display treatment.** The whole screen carries a scanline CRT-LCD treatment — primary scanlines, a rolling sub-harmonic, an RGB subpixel grille and derivative-based attenuation — plus physical glass Fresnel reflection and corner CRT falloff. Active scanlines lift iridescently in Zone A and monochromatically in Zone B. This native display treatment belongs to the kiosk as a physical terminal and is distinct from the surface-transition filters in Section 8.5.
+**Display treatment.** The whole screen reads as a physical scanline display behind glass — fine scanlines, a subtle glass reflection and a soft corner falloff. Active scanlines lift with colour in the periphery and stay monochrome over the portrait. This native display character belongs to the kiosk as a physical terminal and is distinct from the surface-transition filters in Section 8.5.
 
-**Tunable character.** Iridescence intensity, wake radius, persistence, inertia, pixel size, scatter and sub-pixel subdivision are exposed as effect parameters. Final values are deferred to prototyping against the real kiosk framing and target devices; the velocity-to-area response and the dissipation timing are the qualities to preserve.
+**Character to preserve.** The speed-to-reach response and the slow, lingering dissipation are the qualities that make the effect feel physical; exact intensity, scale and timing are deferred to prototyping against the real kiosk framing and target devices.
 
 ### 9.3 Philosophy
 
@@ -782,7 +782,7 @@ This order is a suggested dependency-driven approach, not a fixed schedule or a 
 | In-world screen design | Brutalism with subtle Western mythical influences. |
 | Architectural annotations | Small, contextual guidance role only. |
 | Interactable highlighting | Animated cel-shaded contours or borders. |
-| Hero portrait | Dual-zone velocity optical system: thin-film iridescence plus time-decaying dual-asset mosaic reveal on scanline CRT-LCD glass. |
+| Hero portrait | Dual-zone velocity optical system: thin-film iridescence plus time-decaying mosaic portrait reveal on scanline CRT-LCD glass. |
 | Motion interpolation | Cubic interpolation with easing at both ends. |
 | Camera | On-rails scroll-based motion with speed locking. |
 | Text motion | Rack focus and off-screen-to-on-screen movement. |
