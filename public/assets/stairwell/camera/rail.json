@@ -1,0 +1,75 @@
+{
+  "track": "camera/rail.csv",
+  "coordinates": "glTF/Three.js Y-up world (meters); camera forward -Z",
+  "quaternionOrder": "xyzw",
+  "fps": 30.0,
+  "frames": 1193,
+  "startFrame": 1,
+  "endFrame": 1193,
+  "near": 0.07000000029802322,
+  "far": 4550.0,
+  "aspect": 1.6666666666666667,
+  "frameOffset": "seconds and frame are authoritative when position is held; use route_u for distance-based navigation",
+  "stops": [
+    {
+      "label": "01 Loading / UI only",
+      "frame": 1,
+      "seconds": 0.0,
+      "routeU": 0.0
+    },
+    {
+      "label": "02 Hero kiosk",
+      "frame": 20,
+      "seconds": 0.6333333333333333,
+      "routeU": 0.0
+    },
+    {
+      "label": "03 Philosophy",
+      "frame": 97,
+      "seconds": 3.2,
+      "routeU": 0.0498216578933748
+    },
+    {
+      "label": "04 Selected Work",
+      "frame": 436,
+      "seconds": 14.5,
+      "routeU": 0.41534929505721957
+    },
+    {
+      "label": "05 More Work",
+      "frame": 523,
+      "seconds": 17.4,
+      "routeU": 0.4380775180653775
+    },
+    {
+      "label": "06 Experience",
+      "frame": 648,
+      "seconds": 21.566666666666666,
+      "routeU": 0.5805343248932052
+    },
+    {
+      "label": "07 Life Beyond",
+      "frame": 887,
+      "seconds": 29.533333333333335,
+      "routeU": 0.8243859034691159
+    },
+    {
+      "label": "08 Gallery / crossroads",
+      "frame": 960,
+      "seconds": 31.966666666666665,
+      "routeU": 0.8661453243390429
+    },
+    {
+      "label": "09 Contact",
+      "frame": 1105,
+      "seconds": 36.8,
+      "routeU": 0.9634690189597873
+    },
+    {
+      "label": "09 Contact / courtyard closing view",
+      "frame": 1184,
+      "seconds": 39.43333333333333,
+      "routeU": 1.0
+    }
+  ]
+}

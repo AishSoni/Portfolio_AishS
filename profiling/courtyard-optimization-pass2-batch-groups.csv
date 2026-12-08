@@ -1,0 +1,480 @@
+batch_id,zone,uses_base_color_palette,source_blender_object,source_blender_material,total_batch_triangles
+1,Working Conservatory • 01 Interior architecture.001,0,02 / built-in low cubby.001,Weathered | Commons • soffit,24
+1,Working Conservatory • 01 Interior architecture.001,0,02 / kiosk canopy shadow joint.001,Weathered | Commons • soffit,24
+2,Working Conservatory • 01 Interior architecture.001,0,05 / workshop service transom sill.001,Weathered | Commons • soffit,36
+2,Working Conservatory • 01 Interior architecture.001,0,Ground / rain station ventilation header.001,Weathered | Commons • soffit,36
+2,Working Conservatory • 01 Interior architecture.001,0,06 / transfer channel over archive wall.001,Weathered | Commons • soffit,36
+3,Commons,0,02 / canopy raked support.001,Weathered | Painted | Mineral plaster,294
+3,Commons,0,02 / entry canopy / deep folded slab.001,Weathered | Painted | Mineral plaster,294
+3,Commons,0,05 / north workshop backing.001,Weathered | Painted | Mineral plaster,294
+3,Commons,0,Raked concrete support / 04.001,Weathered | Painted | Mineral plaster,294
+3,Commons,0,Work gallery / court-facing apron.001,Weathered | Painted | Mineral plaster,294
+3,Commons,0,05 / workshop pier.001,Weathered | Painted | Mineral plaster,294
+3,Commons,0,06 / west archive backing.001,Weathered | Painted | Mineral plaster,294
+3,Commons,0,Raked concrete support / 03.001,Weathered | Painted | Mineral plaster,294
+3,Commons,0,Lookout / outer parapet.001,Weathered | Painted | Mineral plaster,294
+3,Commons,0,Root court / low seat-like stone lip.001,Weathered | Painted | Mineral plaster,294
+3,Commons,0,Upper porch / tree view lip.001,Weathered | Painted | Mineral plaster,294
+3,Commons,0,02 / information bay backing.001,Weathered | Painted | Mineral plaster,294
+3,Commons,0,Raked concrete support / 06.001,Weathered | Painted | Mineral plaster,294
+3,Commons,0,07 / personal wall.001,Weathered | Painted | Mineral plaster,294
+3,Commons,0,Raked concrete support / 05.001,Weathered | Painted | Mineral plaster,294
+3,Commons,0,08 / portal wall.001,Weathered | Painted | Mineral plaster,294
+4,Working Conservatory • 01 Interior architecture.001,0,02 / kiosk bay inner cheek 1.001,Weathered | Commons • ivory,24
+4,Working Conservatory • 01 Interior architecture.001,0,02 / kiosk bay inner cheek 2.001,Weathered | Commons • ivory,24
+5,Field Terminal • Journey stops (02 installed).001,0,03 / PHILOSOPHY backing.001,Weathered | Commons • teal,36
+5,Field Terminal • Journey stops (02 installed).001,0,03 / Wayfinding support.001,Weathered | Commons • teal,36
+5,Field Terminal • Journey stops (02 installed).001,0,06 / EXPERIENCE backing.001,Weathered | Commons • teal,36
+6,Field Terminal • Journey stops (02 installed).001,0,08 / ART GALLERY backing.001,Weathered | Commons • teal,36
+6,Field Terminal • Journey stops (02 installed).001,0,08/09 / GALLERY  /  LOOKOUT backing.001,Weathered | Commons • teal,36
+6,Field Terminal • Journey stops (02 installed).001,0,Crossroads / wayfinding mast.001,Weathered | Commons • teal,36
+7,Field Terminal • Journey stops (02 installed).001,0,04 / SELECTED WORK.002,Commons • white,514
+7,Field Terminal • Journey stops (02 installed).001,0,05 / MORE WORK.002,Commons • white,514
+8,Courtyard • Detail additions,1,03 Detail / Root court broadleaf bushes,Courtyard detail | leaf shadow,11117
+8,Courtyard • Detail additions,1,03 Detail / Root court broadleaf bushes,Courtyard detail | leaf,11117
+8,Courtyard • Detail additions,1,03 Detail / Root court broadleaf bushes,Courtyard detail | leaf tip,11117
+9,Working Conservatory • 01 Interior architecture.001,1,04 / board-form shadow joint 1.001,Working Conservatory • grout,244
+9,Working Conservatory • 01 Interior architecture.001,1,04 / board-form shadow joint 2.001,Working Conservatory • grout,244
+9,Working Conservatory • 01 Interior architecture.001,1,04 / board-form shadow joint 3.001,Working Conservatory • grout,244
+9,Working Conservatory • 01 Interior architecture.001,1,04 / conduit trough beneath image bay.001,Commons • soffit,244
+9,Working Conservatory • 01 Interior architecture.001,1,04 / thin structural display facade head.001,Commons • soffit,244
+9,Working Conservatory • 01 Interior architecture.001,1,04 / cast return at north end.001,Commons • concrete,244
+9,Working Conservatory • 01 Interior architecture.001,1,04 / board-form shadow joint 4.001,Working Conservatory • grout,244
+9,Working Conservatory • 01 Interior architecture.001,1,"04 / window ledge, east alcove.001",Commons • ivory,244
+9,Working Conservatory • 01 Interior architecture.001,1,05 / clerestory mullion 1.001,Working Conservatory • gasket,244
+9,Working Conservatory • 01 Interior architecture.001,1,05 / clerestory mullion 2.001,Working Conservatory • gasket,244
+9,Working Conservatory • 01 Interior architecture.001,1,05 / clerestory mullion 3.001,Working Conservatory • gasket,244
+9,Working Conservatory • 01 Interior architecture.001,1,05 / clerestory mullion 4.001,Working Conservatory • gasket,244
+9,Working Conservatory • 01 Interior architecture.001,1,05 / clerestory mullion 5.001,Working Conservatory • gasket,244
+9,Working Conservatory • 01 Interior architecture.001,1,05 / clerestory mullion 6.001,Working Conservatory • gasket,244
+9,Working Conservatory • 01 Interior architecture.001,1,05 / clerestory mullion 7.001,Working Conservatory • gasket,244
+10,Commons,0,04 / east display bay backing.001,Painted | Mineral plaster,24
+10,Commons,0,04 / south return wall.001,Painted | Mineral plaster,24
+11,04 Studio / miscellaneous,0,04 Arm A / cable.001,04 Studio • ink,504
+11,04 Studio / miscellaneous,0,04 Arm B / cable.001,04 Studio • ink,504
+12,Working Conservatory • 01 Interior architecture.001,0,05 / mottled high transom inset 1.001,Weathered | Painted | Blue opal panes,72
+12,Working Conservatory • 01 Interior architecture.001,0,05 / mottled high transom inset 2.001,Weathered | Painted | Blue opal panes,72
+12,Working Conservatory • 01 Interior architecture.001,0,05 / mottled high transom inset 3.001,Weathered | Painted | Blue opal panes,72
+12,Working Conservatory • 01 Interior architecture.001,0,05 / mottled high transom inset 4.001,Weathered | Painted | Blue opal panes,72
+12,Working Conservatory • 01 Interior architecture.001,0,05 / mottled high transom inset 5.001,Weathered | Painted | Blue opal panes,72
+12,Working Conservatory • 01 Interior architecture.001,0,05 / mottled high transom inset 6.001,Weathered | Painted | Blue opal panes,72
+13,Working Conservatory • 01 Interior architecture.001,0,05 / new projecting workshop lintel.001,Weathered | Painted | Honey fir roof boards,8
+13,Working Conservatory • 01 Interior architecture.001,0,06 / west archive ceiling return.001,Weathered | Painted | Honey fir roof boards,8
+14,Working Conservatory • 01 Interior architecture.001,0,05 / new projecting workshop lintel.001,Weathered | Painted | Mineral plaster,40
+14,Working Conservatory • 01 Interior architecture.001,0,06 / west archive ceiling return.001,Weathered | Painted | Mineral plaster,40
+14,Working Conservatory • 01 Interior architecture.001,0,06 / west reveal fin 2.001,Weathered | Painted | Mineral plaster,40
+14,Working Conservatory • 01 Interior architecture.001,0,06 / west reveal fin 1.001,Weathered | Painted | Mineral plaster,40
+15,Working Conservatory • 01 Interior architecture.001,0,05 / workshop end pier.001,Weathered | Painted | Mineral plaster,24
+15,Working Conservatory • 01 Interior architecture.001,0,05 / workshop return wing.001,Weathered | Painted | Mineral plaster,24
+16,05 Detail additions,1,05 Detail / Screwdrivers and solder reels,Courtyard detail | gold,744
+16,05 Detail additions,1,05 Detail / Service rail tools and labeled tins,Courtyard detail | gold,744
+16,05 Detail additions,1,05 Detail / Service rail tools and labeled tins,Courtyard detail | teal,744
+16,05 Detail additions,1,05 Detail / Screwdrivers and solder reels,Courtyard detail | board,744
+16,05 Detail additions,1,05 Detail / Soldering station with stand and iron,Courtyard detail | teal,744
+16,05 Detail additions,1,05 Detail / Soldering station with stand and iron,Courtyard detail | gold,744
+17,05 Detail additions,0,05 Detail / Screwdrivers and solder reels,Courtyard detail | edge,576
+17,05 Detail additions,0,05 Detail / Service rail tools and labeled tins,Courtyard detail | edge,576
+18,05 Detail additions,0,05 Detail / Screwdrivers and solder reels,Courtyard detail | silver,2440
+18,05 Detail additions,0,05 Detail / Service rail tools and labeled tins,Courtyard detail | silver,2440
+18,05 Detail additions,0,05 Detail / Soldering station with stand and iron,Courtyard detail | silver,2440
+19,05 Detail additions,0,05 Detail / Screwdrivers and solder reels,Courtyard detail | coral,776
+19,05 Detail additions,0,05 Detail / Service rail tools and labeled tins,Courtyard detail | coral,776
+19,05 Detail additions,0,05 Detail / Soldering station with stand and iron,Courtyard detail | coral,776
+20,05 Detail additions,1,05 Detail / Screwdrivers and solder reels,Courtyard detail | carbon,668
+20,05 Detail additions,1,05 Detail / Service rail tools and labeled tins,Courtyard detail | carbon,668
+20,05 Detail additions,1,05 Detail / Service rail tools and labeled tins,Courtyard detail | ivory,668
+20,05 Detail additions,1,05 Detail / Soldering station with stand and iron,Courtyard detail | carbon,668
+20,05 Detail additions,1,05 Detail / Soldering station with stand and iron,Courtyard detail | ivory,668
+21,05 Detail additions,1,05 Detail / Service rail tools and labeled tins,Courtyard detail | knurl,2374
+21,05 Detail additions,1,05 Detail / Service rail tools and labeled tins,Courtyard detail | black oxide,2374
+21,05 Detail additions,1,05 Detail / Service rail tools and labeled tins,Courtyard detail | ivory label,2374
+22,05 Detail additions,0,05 Detail / Service rail tools and labeled tins,Courtyard detail | display,24
+22,05 Detail additions,0,05 Detail / Soldering station with stand and iron,Courtyard detail | display,24
+23,05 Detail additions,0,05 Detail / Service rail tools and labeled tins,Courtyard detail | trace,24
+23,05 Detail additions,0,05 Detail / Soldering station with stand and iron,Courtyard detail | trace,24
+24,Commons,0,06 / archive end cap.001,Weathered | Painted | Mineral plaster,1206
+24,Commons,0,Bridge / tree view edge.001,Weathered | Painted | Mineral plaster,1206
+24,Commons,0,Ground plate / continuous base.001,Weathered | Painted | Mineral plaster,1206
+24,Commons,0,Work gallery / folded north terrace.001,Weathered | Painted | Mineral plaster,1206
+24,Commons,0,Oculus / heavy cut shell.001,Weathered | Painted | Mineral plaster,1206
+24,Commons,0,Raked concrete support / 02.001,Weathered | Painted | Mineral plaster,1206
+24,Commons,0,07–08 / upper porch with two landings.001,Weathered | Painted | Mineral plaster,1206
+24,Commons,0,Archive / south light seat edge.001,Weathered | Painted | Mineral plaster,1206
+24,Commons,0,Bridge / south edge.001,Weathered | Painted | Mineral plaster,1206
+24,Commons,0,Upper arc • sculpted inner ribbon [Commons].001,Weathered | Painted | Mineral plaster,1206
+24,Commons,0,Lower arc • 01 — continuous inner ribbon [Commons].001,Weathered | Painted | Mineral plaster,1206
+24,Commons,0,08 / portal alcove side.001,Weathered | Painted | Mineral plaster,1206
+25,Working Conservatory • 01 Interior architecture.001,0,06 / board-form shadow joint 1.001,Weathered | Working Conservatory • grout,24
+25,Working Conservatory • 01 Interior architecture.001,0,06 / board-form shadow joint 2.001,Weathered | Working Conservatory • grout,24
+26,06 Detail additions,0,06 Detail / Larger plants beside archive cabinet,Courtyard detail | coral,80
+26,06 Detail additions,0,06 Detail / Wall stationery shelf,Courtyard detail | coral,80
+27,06 Detail additions,1,06 Detail / Larger plants beside archive cabinet,Courtyard detail | ivory,472
+27,06 Detail additions,1,06 Detail / Wall stationery shelf,Courtyard detail | carbon,472
+27,06 Detail additions,1,06 Detail / Wall stationery shelf,Courtyard detail | ivory,472
+27,06 Detail additions,1,06 Detail / Slim timeline housing and wall rails,Courtyard detail | carbon,472
+27,06 Detail additions,1,06 Detail / Rubber duck and plum.007,Courtyard detail | carbon,472
+28,06 Detail additions,1,06 Detail / Larger plants beside archive cabinet,Courtyard detail | leaf,843
+28,06 Detail additions,1,06 Detail / Larger plants beside archive cabinet,Courtyard detail | leaf shadow,843
+28,06 Detail additions,1,06 Detail / Larger plants beside archive cabinet,Courtyard detail | leaf tip,843
+28,06 Detail additions,1,06 Detail / Rubber duck and plum.008,Courtyard detail | leaf,843
+28,06 Detail additions,1,06 Detail / Rubber duck and plum.008,Courtyard detail | leaf shadow,843
+29,06 Detail additions,1,06 Detail / Larger plants beside archive cabinet,Courtyard detail | bud,192
+29,06 Detail additions,1,06 Detail / Wall stationery shelf,Courtyard detail | timber,192
+29,06 Detail additions,1,06 Detail / Rubber duck and plum.008,Courtyard detail | timber,192
+30,06 Detail additions,0,06 Detail / Larger plants beside archive cabinet,Courtyard detail | blue,92
+30,06 Detail additions,0,06 Detail / Wall stationery shelf,Courtyard detail | blue,92
+31,06 Detail additions,0,06 Detail / Rubber duck and plum.007,Courtyard detail | gold,140
+31,06 Detail additions,0,06 Detail / Wall stationery shelf,Courtyard detail | gold,140
+32,06 Detail additions,0,06 Detail / Slim timeline housing and wall rails,Courtyard detail | deep teal,36
+32,06 Detail additions,0,06 Detail / Wall stationery shelf,Courtyard detail | deep teal,36
+33,07 • Low-poly seat pillows.001,1,07 Pillow / deep teal backrest.001,07 Pillows • teal,688
+33,07 • Low-poly seat pillows.001,1,07 Pillow / ochre lumbar cushion.001,07 Pillows • ochre,688
+33,07 • Low-poly seat pillows.001,1,07 Pillow / ochre lumbar cushion / welt seam.001,07 Pillows • ochre seam,688
+33,07 • Low-poly seat pillows.001,1,07 Pillow / deep teal backrest / welt seam.001,07 Pillows • teal seam,688
+34,Commons,0,07–08 / upper porch with two landings.001,Weathered | Painted | Honey fir roof boards,174
+34,Commons,0,Oculus / heavy cut shell.001,Weathered | Painted | Honey fir roof boards,174
+34,Commons,0,Work gallery / folded north terrace.001,Weathered | Painted | Honey fir roof boards,174
+35,Commons,0,07–08 / upper porch with two landings.001,Weathered | Painted | Pale oak decking,19
+35,Commons,0,Ground plate / continuous base.001,Weathered | Painted | Pale oak decking,19
+36,Working Conservatory • 02 Inhabitation and set dressing.001,0,Detail batch / 05 visible tools and signs.001,Weathered | Working Conservatory • alum,368
+36,Working Conservatory • 02 Inhabitation and set dressing.001,0,Dressing batch / 05.001,Weathered | Working Conservatory • alum,368
+37,Working Conservatory • 02 Inhabitation and set dressing.001,1,Detail batch / 05 visible tools and signs.001,Working Conservatory • gasket,900
+37,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 05.001,Working Conservatory • gasket,900
+37,Working Conservatory • 02 Inhabitation and set dressing.001,1,Detail batch / 05 visible tools and signs.001,Working Conservatory • soil2,900
+37,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 05.001,Working Conservatory • soil2,900
+37,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 05.002,Working Conservatory • gasket,900
+38,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 04.001,Commons • teal,394
+38,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 04.001,Working Conservatory • ochre,394
+38,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 04.001,Working Conservatory • patina,394
+38,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 04.001,Working Conservatory • aubergine,394
+38,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 04.001,Working Conservatory • gasket,394
+38,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 04.001,Commons • rust,394
+38,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 04.001,Working Conservatory • soil2,394
+38,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 04.001,Working Conservatory • cream,394
+39,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 06.001,Working Conservatory • gasket,192
+39,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 06.001,Working Conservatory • soil2,192
+40,Working Conservatory • 02 Inhabitation and set dressing.001,0,Detail batch / 05 visible tools and signs.001,Weathered | Working Conservatory • patina,132
+40,Working Conservatory • 02 Inhabitation and set dressing.001,0,Dressing batch / 05.001,Weathered | Working Conservatory • patina,132
+41,Working Conservatory • 02 Inhabitation and set dressing.001,1,Detail batch / 05 visible tools and signs.001,Painted | Ground foliage 4,80
+41,Working Conservatory • 02 Inhabitation and set dressing.001,1,Detail batch / 05 visible tools and signs.001,Painted | Ground foliage 1,80
+41,Working Conservatory • 02 Inhabitation and set dressing.001,1,Detail batch / 05 visible tools and signs.001,Painted | Ground foliage 3,80
+41,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 04.001,Painted | Ground foliage 2,80
+41,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 04.001,Painted | Ground foliage 4,80
+41,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 04.001,Painted | Ground foliage 1,80
+41,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 04.001,Painted | Ground foliage 3,80
+42,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 06.001,Painted | Ground foliage 2,28
+42,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 06.001,Painted | Ground foliage 4,28
+42,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 06.001,Painted | Ground foliage 1,28
+42,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 06.001,Painted | Ground foliage 3,28
+43,Working Conservatory • 02 Inhabitation and set dressing.001,0,Detail batch / 05 visible tools and signs.001,Weathered | Working Conservatory • ochre,240
+43,Working Conservatory • 02 Inhabitation and set dressing.001,0,Dressing batch / 05.001,Weathered | Working Conservatory • ochre,240
+44,Working Conservatory • 02 Inhabitation and set dressing.001,0,Detail batch / 05 visible tools and signs.001,Weathered | Working Conservatory • cream,48
+44,Working Conservatory • 02 Inhabitation and set dressing.001,0,Dressing batch / 05.001,Weathered | Working Conservatory • cream,48
+45,Working Conservatory • 02 Inhabitation and set dressing.001,0,Detail batch / 05 visible tools and signs.001,Weathered | Working Conservatory • ceramic,94
+45,Working Conservatory • 02 Inhabitation and set dressing.001,0,Dressing batch / 05.001,Weathered | Working Conservatory • ceramic,94
+46,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 02.001,Painted | Ground foliage 3,28
+46,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 02.001,Painted | Ground foliage 2,28
+46,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 02.001,Painted | Ground foliage 1,28
+47,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 09.001,Painted | Ground foliage 3,28
+47,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 09.001,Painted | Ground foliage 4,28
+47,Working Conservatory • 02 Inhabitation and set dressing.001,1,Dressing batch / 09.001,Painted | Ground foliage 1,28
+48,Working Conservatory • 02 Inhabitation and set dressing.001,0,Dressing batch / 05.001,Weathered | Painted | Solid oak,24
+48,Working Conservatory • 02 Inhabitation and set dressing.001,0,Dressing batch / 05.002,Weathered | Painted | Solid oak,24
+49,Working Conservatory • 03 Fixtures and practical light.001,0,Fixture batch / 07.001,Working Conservatory • gasket,36
+49,Working Conservatory • 03 Fixtures and practical light.001,0,Fixture batch / 08.001,Working Conservatory • gasket,36
+50,Working Conservatory • 03 Fixtures and practical light.001,0,Fixture batch / 07.001,Working Conservatory • opal,36
+50,Working Conservatory • 03 Fixtures and practical light.001,0,Fixture batch / 08.001,Working Conservatory • opal,36
+51,Working Conservatory • 03 Fixtures and practical light.001,0,Fixture batch / 02.001,Weathered | Working Conservatory • alum,48
+51,Working Conservatory • 03 Fixtures and practical light.001,0,Fixture batch / 06.001,Weathered | Working Conservatory • alum,48
+52,Working Conservatory • 03 Fixtures and practical light.001,0,Fixture batch / 07.001,Weathered | Working Conservatory • alum,36
+52,Working Conservatory • 03 Fixtures and practical light.001,0,Fixture batch / 08.001,Weathered | Working Conservatory • alum,36
+53,Working Conservatory • 03 Fixtures and practical light.001,1,Fixture batch / 04.001,Working Conservatory • gasket,184
+53,Working Conservatory • 03 Fixtures and practical light.001,1,Fixture batch / 04.001,Working Conservatory • alum,184
+53,Working Conservatory • 03 Fixtures and practical light.001,1,Fixture batch / 04.001,Working Conservatory • ochre,184
+54,Commons,1,Ground and ledge growth / 07.001,Painted | Ground foliage 1,320
+54,Commons,1,Ground and ledge growth / 08.001,Painted | Ground foliage 2,320
+54,Commons,1,Ground and ledge growth / 09.001,Painted | Ground foliage 3,320
+54,Commons,1,Ground and ledge growth / 10.001,Painted | Ground foliage 1,320
+55,Commons,1,Ground and ledge growth / 11.001,Painted | Ground foliage 2,160
+55,Commons,1,Ground and ledge growth / 12.001,Painted | Ground foliage 3,160
+56,Courtyard • Visible renewable utilities,1,Life Beyond / Solar module,Courtyard renewables | mount,376
+56,Courtyard • Visible renewable utilities,1,Life Beyond / Solar roof bracket,Courtyard renewables | mount,376
+56,Courtyard • Visible renewable utilities,1,Life Beyond / Solar roof bracket,Courtyard renewables | enamel,376
+56,Courtyard • Visible renewable utilities,1,Life Beyond / Solar roof bracket,Courtyard renewables | rubber,376
+56,Courtyard • Visible renewable utilities,1,Life Beyond / Solar module,Courtyard renewables | rubber,376
+56,Courtyard • Visible renewable utilities,1,Life Beyond / Solar module,Courtyard renewables | enamel,376
+56,Courtyard • Visible renewable utilities,1,Life Beyond / Solar module,Courtyard renewables | amber,376
+56,Courtyard • Visible renewable utilities,1,Life Beyond / Solar roof bracket,Courtyard renewables | cabinet,376
+57,Courtyard • Visible renewable utilities,1,Oculus east / Wind mast,Courtyard renewables | mount,528
+57,Courtyard • Visible renewable utilities,1,Oculus east / Wind mast,Courtyard renewables | enamel,528
+57,Courtyard • Visible renewable utilities,1,Oculus east / Wind mast,Courtyard renewables | ridge,528
+58,Courtyard • Visible renewable utilities,1,Rain station / Solar module,Courtyard renewables | mount,712
+58,Courtyard • Visible renewable utilities,1,Rain station / Solar module,Courtyard renewables | rubber,712
+58,Courtyard • Visible renewable utilities,1,Rain station / Solar service mast,Courtyard renewables | mount,712
+58,Courtyard • Visible renewable utilities,1,Rain station / Solar service mast,Courtyard renewables | rubber,712
+58,Courtyard • Visible renewable utilities,1,Rain station / Solar service mast,Courtyard renewables | cabinet,712
+58,Courtyard • Visible renewable utilities,1,Rain station / Solar module,Courtyard renewables | enamel,712
+58,Courtyard • Visible renewable utilities,1,Rain station / Solar module,Courtyard renewables | amber,712
+58,Courtyard • Visible renewable utilities,1,Rain station / Solar service mast,Courtyard renewables | amber,712
+58,Courtyard • Visible renewable utilities,1,Rain station / Solar service mast,Courtyard renewables | cream text,712
+59,Courtyard • Visible renewable utilities,0,Life Beyond / Solar module,Courtyard renewables | galv,300
+59,Courtyard • Visible renewable utilities,0,Life Beyond / Solar roof bracket,Courtyard renewables | galv,300
+60,Courtyard • Visible renewable utilities,0,Rain station / Solar module,Courtyard renewables | galv,272
+60,Courtyard • Visible renewable utilities,0,Rain station / Solar service mast,Courtyard renewables | galv,272
+61,Courtyard • Visible renewable utilities,1,Life Beyond / Solar module,Courtyard renewables | pvSlate,180
+61,Courtyard • Visible renewable utilities,1,Life Beyond / Solar module,Courtyard renewables | pvNavy,180
+61,Courtyard • Visible renewable utilities,1,Life Beyond / Solar module,Courtyard renewables | pvTeal,180
+62,Courtyard • Visible renewable utilities,1,Rain station / Solar module,Courtyard renewables | pvSlate,192
+62,Courtyard • Visible renewable utilities,1,Rain station / Solar module,Courtyard renewables | pvNavy,192
+62,Courtyard • Visible renewable utilities,1,Rain station / Solar module,Courtyard renewables | pvTeal,192
+62,Courtyard • Visible renewable utilities,1,Rain station / Solar service mast,Courtyard renewables | pvNavy,192
+63,Commons,0,Lower arc • 02 — inset ribbon cap [Commons].001,Weathered | Commons • soffit,1148
+63,Commons,0,Oculus / recessed shadow reveal.001,Weathered | Commons • soffit,1148
+63,Commons,0,Upper arc • folded outer edge [Commons].001,Weathered | Commons • soffit,1148
+64,Commons,0,Lower arc • 03 — open tread 01 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Lower arc • 03 — open tread 06 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Lower arc • 03 — open tread 07 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Lower arc • 03 — open tread 08 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Lower arc • 03 — open tread 09 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Lower arc • 03 — open tread 10 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Lower arc • 03 — open tread 11 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Lower arc • 03 — open tread 13 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Lower arc • 03 — open tread 12 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Lower arc • 03 — open tread 14 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Lower arc • 03 — open tread 15 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Lower arc • 03 — open tread 16 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Lower arc • 03 — open tread 17 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Lower arc • 03 — open tread 18 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Upper arc • open tread 01 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Upper arc • open tread 02 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Upper arc • open tread 03 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Upper arc • open tread 04 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Upper arc • open tread 05 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Upper arc • open tread 06 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Upper arc • open tread 07 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Upper arc • open tread 08 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Upper arc • open tread 09 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Upper arc • open tread 10 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Upper arc • open tread 11 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Upper arc • open tread 12 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Upper arc • open tread 13 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Upper arc • open tread 14 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Upper arc • open tread 15 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Upper arc • open tread 16 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Upper arc • open tread 17 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Lower arc • 03 — open tread 04 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Lower arc • 03 — open tread 05 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Lower arc • 03 — open tread 02 [Commons].001,Weathered | Painted | Solid oak,420
+64,Commons,0,Lower arc • 03 — open tread 03 [Commons].001,Weathered | Painted | Solid oak,420
+65,Commons,0,Lower arc • 04 — swept support rib 04 [Commons].001,Weathered | Commons • ivory,296
+65,Commons,0,Lower arc • 04 — swept support rib 05 [Commons].001,Weathered | Commons • ivory,296
+66,Commons,0,Lower arc • 04 — swept support rib 06 [Commons].001,Weathered | Commons • ivory,592
+66,Commons,0,Lower arc • 04 — swept support rib 07 [Commons].001,Weathered | Commons • ivory,592
+66,Commons,0,Lower arc • 04 — swept support rib 08 [Commons].001,Weathered | Commons • ivory,592
+66,Commons,0,Lower arc • 04 — swept support rib 09 [Commons].001,Weathered | Commons • ivory,592
+67,Commons,0,Lower arc • 04 — swept support rib 10 [Commons].001,Weathered | Commons • ivory,592
+67,Commons,0,Lower arc • 04 — swept support rib 11 [Commons].001,Weathered | Commons • ivory,592
+67,Commons,0,Lower arc • 04 — swept support rib 12 [Commons].001,Weathered | Commons • ivory,592
+67,Commons,0,Lower arc • 04 — swept support rib 13 [Commons].001,Weathered | Commons • ivory,592
+68,Commons,0,Upper arc • swept support 2 [Commons].001,Weathered | Commons • ivory,660
+68,Commons,0,Upper arc • swept support 5 [Commons].001,Weathered | Commons • ivory,660
+68,Commons,0,Upper arc • swept support 8 [Commons].001,Weathered | Commons • ivory,660
+68,Commons,0,Upper arc • swept support 11 [Commons].001,Weathered | Commons • ivory,660
+68,Commons,0,Upper arc • swept support 14 [Commons].001,Weathered | Commons • ivory,660
+69,Commons,0,Passive cooling / baffle 1.001,Weathered | Commons • rust,36
+69,Commons,0,Passive cooling / baffle 2.001,Weathered | Commons • rust,36
+69,Commons,0,Passive cooling / baffle 3.001,Weathered | Commons • rust,36
+70,Commons,0,Passive cooling / upper clerestory block.001,Weathered | Commons • teal,284
+70,Commons,0,Rain circuit / 01.001,Weathered | Commons • teal,284
+70,Commons,0,Rain circuit / 02.001,Weathered | Commons • teal,284
+70,Commons,0,Rain circuit / 03.001,Weathered | Commons • teal,284
+70,Commons,0,Rain circuit / 04.001,Weathered | Commons • teal,284
+70,Commons,0,Rain circuit / 05.001,Weathered | Commons • teal,284
+70,Commons,0,Rain circuit / 06.001,Weathered | Commons • teal,284
+70,Commons,0,Rain circuit / 07.001,Weathered | Commons • teal,284
+70,Commons,0,Rain circuit / cistern block.001,Weathered | Commons • teal,284
+71,Commons,1,Rain circuit / cistern lid.001,Commons • water,156
+71,Commons,1,Rain circuit / planted filter channel.001,Commons • water,156
+71,Commons,1,Root court / recessed planted bed.001,Commons • soil,156
+72,Commons,0,Stair rail / Upper inner yellow edge.001,Stair rail | Warm yellow light guide,728
+72,Commons,0,Stair rail / Upper outer yellow edge.001,Stair rail | Warm yellow light guide,728
+73,Commons,0,Stair rail / Upper inner cap channel.001,Stair rail | Dark bronze channel,728
+73,Commons,0,Stair rail / Upper outer cap channel.001,Stair rail | Dark bronze channel,728
+74,02 Kiosk,0,02 / FIELD TERMINAL wayfinding.001,Painted | Kiosk Dark ink,548
+74,02 Kiosk,0,Kiosk / equipment plate type.001,Painted | Kiosk Dark ink,548
+74,02 Kiosk,0,Kiosk / equipment supply note.001,Painted | Kiosk Dark ink,548
+75,02 Kiosk,0,Kiosk / bolted floor shoe.001,Painted | Kiosk Petrol powder coat,584
+75,02 Kiosk,0,Kiosk / cast rear head.001,Painted | Kiosk Petrol powder coat,584
+75,02 Kiosk,0,Kiosk / top replaceable badge rail.001,Painted | Kiosk Petrol powder coat,584
+75,02 Kiosk,0,Kiosk / lower control well.001,Painted | Kiosk Petrol powder coat,584
+75,02 Kiosk,0,Kiosk / die-cast neck.001,Painted | Kiosk Petrol powder coat,584
+75,02 Kiosk,0,Kiosk / tapered lower pedestal.001,Painted | Kiosk Petrol powder coat,584
+76,02 Kiosk,0,Kiosk / captive face screw head.004,Weathered | Painted | Kiosk Satin hardware,512
+76,02 Kiosk,0,Kiosk / rail screw head.002,Weathered | Painted | Kiosk Satin hardware,512
+76,02 Kiosk,0,Kiosk / captive face screw head.005,Weathered | Painted | Kiosk Satin hardware,512
+76,02 Kiosk,0,Kiosk / captive face screw head.007,Weathered | Painted | Kiosk Satin hardware,512
+76,02 Kiosk,0,Kiosk / side case bolt.002,Weathered | Painted | Kiosk Satin hardware,512
+76,02 Kiosk,0,Kiosk / side case bolt.003,Weathered | Painted | Kiosk Satin hardware,512
+76,02 Kiosk,0,Kiosk / knurled selector.004,Weathered | Painted | Kiosk Satin hardware,512
+76,02 Kiosk,0,Kiosk / hatch captive bolt head.005,Weathered | Painted | Kiosk Satin hardware,512
+76,02 Kiosk,0,Kiosk / hatch captive bolt head.007,Weathered | Painted | Kiosk Satin hardware,512
+76,02 Kiosk,0,Kiosk / captive face screw head.006,Weathered | Painted | Kiosk Satin hardware,512
+76,02 Kiosk,0,Kiosk / rail screw head.003,Weathered | Painted | Kiosk Satin hardware,512
+76,02 Kiosk,0,Kiosk / conduit floor socket.001,Weathered | Painted | Kiosk Satin hardware,512
+76,02 Kiosk,0,Kiosk / floor shoe bolt.005,Weathered | Painted | Kiosk Satin hardware,512
+76,02 Kiosk,0,Kiosk / floor shoe bolt.007,Weathered | Painted | Kiosk Satin hardware,512
+76,02 Kiosk,0,Kiosk / hatch captive bolt head.006,Weathered | Painted | Kiosk Satin hardware,512
+76,02 Kiosk,0,Kiosk / floor shoe bolt.004,Weathered | Painted | Kiosk Satin hardware,512
+76,02 Kiosk,0,Kiosk / floor shoe bolt.006,Weathered | Painted | Kiosk Satin hardware,512
+76,02 Kiosk,0,Kiosk / hatch captive bolt head.004,Weathered | Painted | Kiosk Satin hardware,512
+77,02 Kiosk,0,Kiosk / captive face screw slot.004,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / rail screw slot.002,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / captive face screw slot.006,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / rail screw slot.003,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / captive face screw slot.007,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / flank heat sink fin.004,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / flank heat sink fin.005,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / flank heat sink fin.006,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / flank heat sink fin.007,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / recessed vent.023,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / hatch captive bolt slot.005,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / hatch captive bolt slot.007,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / knurled selector.003,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / status lens socket.003,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / status lens socket.004,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / status lens socket.005,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / captive face screw slot.005,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / recessed vent.016,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / recessed vent.017,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / recessed vent.012,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / recessed vent.013,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / recessed vent.014,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / recessed vent.015,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / recessed vent.018,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / recessed vent.019,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / recessed vent.020,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / recessed vent.021,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / recessed vent.022,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / lock cut.001,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / hatch captive bolt slot.004,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / hatch captive bolt slot.006,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / horizontal air relief.006,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / horizontal air relief.007,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / horizontal air relief.008,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / horizontal air relief.009,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / horizontal air relief.010,Terminal • ink,1868
+77,02 Kiosk,0,Kiosk / horizontal air relief.011,Terminal • ink,1868
+78,02 Kiosk,0,Kiosk / enamel stencil.001,Painted | Kiosk Warm legends,602
+78,02 Kiosk,0,Kiosk / small control label.001,Painted | Kiosk Warm legends,602
+79,02 Kiosk,0,Kiosk / folded grille edge.006,Terminal • petrollight,608
+79,02 Kiosk,0,Kiosk / folded grille edge.007,Terminal • petrollight,608
+79,02 Kiosk,0,Kiosk / folded grille edge.008,Terminal • petrollight,608
+79,02 Kiosk,0,Kiosk / folded grille edge.009,Terminal • petrollight,608
+79,02 Kiosk,0,Kiosk / folded grille edge.010,Terminal • petrollight,608
+79,02 Kiosk,0,Kiosk / folded grille edge.011,Terminal • petrollight,608
+79,02 Kiosk,0,Kiosk / guard insert.002,Terminal • petrollight,608
+79,02 Kiosk,0,Kiosk / guard insert.003,Terminal • petrollight,608
+80,02 Kiosk,0,Kiosk / graphite inner seal.001,Painted | Kiosk Carbon trim,260
+80,02 Kiosk,0,Kiosk / recessed dark screen seat.001,Painted | Kiosk Carbon trim,260
+80,02 Kiosk,0,Kiosk / recessed pedestal service panel.001,Painted | Kiosk Carbon trim,260
+80,02 Kiosk,0,Kiosk / knurled selector.005,Painted | Kiosk Carbon trim,260
+80,02 Kiosk,0,Kiosk / removable toe bumper.001,Painted | Kiosk Carbon trim,260
+81,02 Kiosk,0,Kiosk / oxide equipment plate.001,Weathered | Painted | Kiosk Amber plate,152
+81,02 Kiosk,0,Kiosk / split oxide badge back.001,Weathered | Painted | Kiosk Amber plate,152
+82,02 Kiosk,0,Kiosk / small enamel rub.007,Terminal • worn,532
+82,02 Kiosk,0,Kiosk / small enamel rub.010,Terminal • worn,532
+82,02 Kiosk,0,Kiosk / small enamel rub.011,Terminal • worn,532
+82,02 Kiosk,0,Kiosk / small enamel rub.013,Terminal • worn,532
+82,02 Kiosk,0,Kiosk / small enamel rub.012,Terminal • worn,532
+82,02 Kiosk,0,Kiosk / small enamel rub.008,Terminal • worn,532
+82,02 Kiosk,0,Kiosk / small enamel rub.009,Terminal • worn,532
+83,05 Projector,0,05 Puck / deep ventilation groove 1.001,05 Puck • rubber,1218
+83,05 Projector,0,05 Puck / deep ventilation groove 2.001,05 Puck • rubber,1218
+83,05 Projector,0,05 Puck / deep ventilation groove 3.001,05 Puck • rubber,1218
+83,05 Projector,0,05 Puck / inset control strip.001,05 Puck • rubber,1218
+83,05 Projector,0,05 Puck / machined radial shoulder grooves.001,05 Puck • rubber,1218
+83,05 Projector,0,05 Puck / right toggle cradle.001,05 Puck • rubber,1218
+83,05 Projector,0,05 Puck / rubber isolation shoe.001,05 Puck • rubber,1218
+84,05 Projector,0,05 Puck / front status window.006,05 Puck • lit white,176
+84,05 Projector,0,05 Puck / front status window.007,05 Puck • lit white,176
+84,05 Projector,0,05 Puck / front status window.008,05 Puck • lit white,176
+84,05 Projector,0,05 Puck / front status window.009,05 Puck • lit white,176
+85,05 Projector,0,05 Puck / front status window.010,05 Puck • quiet cyan,88
+85,05 Projector,0,05 Puck / front status window.011,05 Puck • quiet cyan,88
+86,05 Projector,0,05 Puck / right toggle.001,05 Puck • grey,460
+86,05 Projector,0,05 Puck / small paired button.007,05 Puck • grey,460
+86,05 Projector,0,05 Puck / small paired button.004,05 Puck • grey,460
+86,05 Projector,0,05 Puck / small paired button.005,05 Puck • grey,460
+86,05 Projector,0,05 Puck / small paired button.006,05 Puck • grey,460
+87,07 Photo wall,1,07 Print / ivory instant-film frame.008,07 Photos • warm instant-photo stock,144
+87,07 Photo wall,1,07 Print / ivory instant-film frame.009,07 Photos • warm instant-photo stock,144
+87,07 Photo wall,1,07 Print / ivory instant-film frame.010,07 Photos • warm instant-photo stock,144
+87,07 Photo wall,1,07 Print / narrow strip of tape.005,07 Photos • faded amber paper tape,144
+87,07 Photo wall,1,07 Print / ivory instant-film frame.013,07 Photos • warm instant-photo stock,144
+87,07 Photo wall,1,07 Print / ivory instant-film frame.014,07 Photos • warm instant-photo stock,144
+87,07 Photo wall,1,07 Print / ivory instant-film frame.011,07 Photos • warm instant-photo stock,144
+87,07 Photo wall,1,07 Print / ivory instant-film frame.015,07 Photos • warm instant-photo stock,144
+87,07 Photo wall,1,07 Print / narrow strip of tape.007,07 Photos • faded amber paper tape,144
+87,07 Photo wall,1,07 Print / narrow strip of tape.006,07 Photos • faded amber paper tape,144
+87,07 Photo wall,1,07 Print / ivory instant-film frame.012,07 Photos • warm instant-photo stock,144
+87,07 Photo wall,1,07 Print / narrow strip of tape.004,07 Photos • faded amber paper tape,144
+88,09 Booth,0,Booth / air return recess.001,09 Booth • gasket,332
+88,09 Booth,0,Booth / thin heel gasket.001,09 Booth • gasket,332
+89,09 Booth,0,Booth / floor plank.007,Painted | Solid oak,308
+89,09 Booth,0,Booth / floor plank.008,Painted | Solid oak,308
+89,09 Booth,0,Booth / floor plank.009,Painted | Solid oak,308
+89,09 Booth,0,Booth / floor plank.011,Painted | Solid oak,308
+89,09 Booth,0,Booth / floor plank.012,Painted | Solid oak,308
+89,09 Booth,0,Booth / floor plank.010,Painted | Solid oak,308
+89,09 Booth,0,Booth / floor plank.013,Painted | Solid oak,308
+90,09 Booth,0,Booth / deep charcoal jamb.001,09 Booth • anodised,1260
+90,09 Booth,0,Booth / overhead recessed slot.001,09 Booth • anodised,1260
+90,09 Booth,0,Booth / stool cushion pan.001,09 Booth • anodised,1260
+90,09 Booth,0,Booth / hidden foot deck.001,09 Booth • anodised,1260
+90,09 Booth,0,Booth / stool pedestal.001,09 Booth • anodised,1260
+90,09 Booth,0,Booth / swivel collar.001,09 Booth • anodised,1260
+90,09 Booth,0,Booth / underside support.002,09 Booth • anodised,1260
+90,09 Booth,0,Booth / desk structural cleat.001,09 Booth • anodised,1260
+90,09 Booth,0,Booth / underside support.003,09 Booth • anodised,1260
+90,09 Booth,0,Booth / stool fixed floor flange.001,09 Booth • anodised,1260
+90,09 Booth,0,Booth / side lamp socket.002,09 Booth • anodised,1260
+90,09 Booth,0,Booth / side lamp socket.003,09 Booth • anodised,1260
+90,09 Booth,0,Booth / small contact plaque.001,09 Booth • anodised,1260
+90,09 Booth,0,Booth / forward footrest.003,09 Booth • anodised,1260
+90,09 Booth,0,Booth / forward footrest.004,09 Booth • anodised,1260
+90,09 Booth,0,Booth / forward footrest.005,09 Booth • anodised,1260
+91,09 Booth,0,Booth / fine felt relief.027,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.028,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.029,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.030,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.031,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.032,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.033,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.034,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.035,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.036,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.037,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.038,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.039,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.040,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.041,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.042,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.043,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.045,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.044,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.046,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.047,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.048,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.049,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.050,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.051,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.052,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / fine felt relief.053,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / return vent slit.005,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / return vent slit.006,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / return vent slit.007,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / return vent slit.008,09 Booth • felt fine,1408
+91,09 Booth,0,Booth / return vent slit.009,09 Booth • felt fine,1408
+92,09 Booth,0,Booth / overhead warm diffuser.001,09 Booth • warm diffuser,132
+92,09 Booth,0,Booth / side lamp opal.003,09 Booth • warm diffuser,132
+92,09 Booth,0,Booth / side lamp opal.002,09 Booth • warm diffuser,132

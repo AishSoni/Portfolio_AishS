@@ -1,0 +1,11 @@
+# Courtyard geometry budget — historical pre-ivy baseline
+
+These figures are for the retired scene, not the official `Courtyard v04 • Detail Pass`. See the [modelling report](../modelling-report.md) for the current export source and verification status.
+
+- Captured scene: `Courtyard v04 • Field Terminal` in the then-current `C:\Blender\PortfolioSolarPunk.blend`. Camera at capture: `Walkthrough / distance-paced camera`.
+- Evaluated in Blender 5.3.0 on `ViewLayer` from the live scene without changing the frame or saving the blend. The source disk hash in the summary identifies the on-disk project; the capture itself is of the live scene.
+- Scene graph: **1,363 objects**, including non-geometry and hidden/excluded items. The geometry counts include render-enabled, view-layer-visible objects only; this excludes archive geometry, lights, cameras, and empties. Text and curves contribute their evaluated mesh once, not twice.
+- Camera rows sample   timeline markers, not the intervening scroll motion. Loading and the footer are website UI; the gallery row measures the courtyard entrance/fork, not a separate gallery route.
+- Submission estimate: test the transformed evaluated-mesh bounding sphere against the camera's six frustum planes at the   1280×768 aspect (5:3) and animated focal length. A passing object contributes its **entire** evaluated mesh. This is not a count of on-screen triangles or actual draw calls. There is no wall/occlusion clipping. A large mesh or a mesh split by material at export can behave differently in Three.js.
+- `verts` = indexed Blender mesh vertices before glTF seams/splits; `faces` = evaluated Blender polygons before triangulation; `tris` = evaluated triangles. `primitives` counts used material slots per object; it is a first-pass submission estimate, not a measured glTF draw-call count. Export splits, shadows, multipass materials, and other web effects are not modeled.
+- In `courtyard-object-budget.csv`, `in_frustum_fNNNN` is `1` when the object contributes to that timeline frame's budget. Sort by `tris` or filter a frame to find its costliest objects. The two CSVs reconcile at every frame, and the table uses the same object set as the Blender count.

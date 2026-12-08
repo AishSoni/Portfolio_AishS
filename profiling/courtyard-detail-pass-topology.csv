@@ -1,0 +1,21 @@
+blender_object,variant,verts,faces,tris,slots,p95_original_vertex_to_candidate_units,max_original_vertex_to_candidate_units,max_candidate_vertex_to_original_units,aabb_max_delta_units,private_glb_position_vertices_if_tested
+03 Detail / Root court broadleaf bushes,original,22167,11320,13238,5,,,,,30422
+03 Detail / Root court broadleaf bushes,dissolve_1deg,22167,11311,13238,5,0.0,0.0,0.0,0.0,
+03 Detail / Root court broadleaf bushes,collapse_60pct,18042,7290,7942,5,0.010256039910018444,0.02409960702061653,0.017509151250123978,0.003988742828369141,19337
+03 Detail / Root court broadleaf bushes,collapse_40pct,15867,4976,5295,5,0.018907245248556137,0.05237477645277977,0.034603774547576904,0.003988742828369141,
+05 Detail / Service rail tools and labeled tins,original,2801,1974,5022,13,,,,,8970
+05 Detail / Service rail tools and labeled tins,dissolve_1deg,2801,1962,5022,13,0.0,0.0,0.0,0.0,
+05 Detail / Service rail tools and labeled tins,collapse_60pct,1796,1386,2900,13,0.0019707076717168093,0.002665620530024171,0.00188311783131212,0.0012171268463134766,5672
+05 Detail / Service rail tools and labeled tins,collapse_40pct,1294,1136,1996,13,0.0028272352647036314,0.005447125993669033,0.002763359574601054,0.0010004043579101562,
+05 Detail / Screwdrivers and solder reels,original,1182,969,2184,8,,,,,4122
+05 Detail / Screwdrivers and solder reels,dissolve_1deg,1182,969,2184,8,0.0,0.0,0.0,0.0,
+05 Detail / Screwdrivers and solder reels,collapse_60pct,739,745,1310,8,0.0019142832607030869,0.0027151682879775763,0.001961743924766779,0.0,2800
+05 Detail / Screwdrivers and solder reels,collapse_40pct,520,557,821,8,0.0034641867969185114,0.007787578739225864,0.00261512934230268,0.0014653205871582031,
+07 Detail / Polaroid string lights,original,1142,1107,2124,4,,,,,2818
+07 Detail / Polaroid string lights,dissolve_1deg,996,946,1832,4,0.000589780684094876,0.0017906218999996781,0.0,0.0,2206
+07 Detail / Polaroid string lights,collapse_60pct,717,820,1274,4,0.0013019295874983072,0.0017265314236283302,0.0012376696104183793,0.0,
+07 Detail / Polaroid string lights,collapse_40pct,504,660,848,4,0.001766294939443469,0.002945512533187866,0.0015181858325377107,0.0001773834228515625,
+06 Detail / Larger plants beside archive cabinet,original,2298,1184,1524,9,,,,,3892
+06 Detail / Larger plants beside archive cabinet,dissolve_1deg,2298,1152,1524,9,0.0,0.0,0.0,0.0,
+06 Detail / Larger plants beside archive cabinet,collapse_60pct,1894,815,914,9,0.006135445088148117,0.01342074666172266,0.007639139890670776,0.0028047561645507812,2544
+06 Detail / Larger plants beside archive cabinet,collapse_40pct,1653,564,599,9,0.010380320250988007,0.039687298238277435,0.020317530259490013,0.010274887084960938,

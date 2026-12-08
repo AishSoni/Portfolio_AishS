@@ -1,0 +1,760 @@
+﻿name,collection,blender_type,verts,faces,tris,primitives,stops_in_frustum,in_frustum_f0020,in_frustum_f0097,in_frustum_f0436,in_frustum_f0523,in_frustum_f0648,in_frustum_f0887,in_frustum_f0960,in_frustum_f1105,in_frustum_f1184
+Sakura GLB / Bark,Sakura • Imported courtyard tree,MESH,2339,2615,2615,1,4,1,1,0,0,0,0,1,0,1
+Sakura GLB / Blossom cards,Sakura • Imported courtyard tree,MESH,2622,1748,1748,1,3,1,1,0,0,0,0,0,0,1
+Dressing batch / 05,Working Conservatory • 02 Inhabitation and set dressing,MESH,914,628,1502,10,4,1,1,0,1,0,0,0,0,1
+06 / Timeline cabinet • relocated,06 • Timeline cabinet and dossiers,MESH,600,650,1100,4,3,1,0,0,0,1,0,0,0,1
+Detail batch / 05 visible tools and signs,Working Conservatory • 02 Inhabitation and set dressing,MESH,672,465,1074,14,4,1,1,0,1,0,0,0,0,1
+Dressing batch / Rain station,Working Conservatory • 02 Inhabitation and set dressing,MESH,484,324,804,4,1,0,1,0,0,0,0,0,0,0
+05 Puck / stacked dark machined housing,05 • Projector hardware and UI anchor,MESH,396,360,720,1,3,1,1,0,1,0,0,0,0,0
+Booth / moulded ivory monocoque,09 Booth • Shell and acoustic lining,MESH,360,360,720,1,4,0,1,0,0,0,0,1,1,1
+05 Puck / opal concentric emitter stack,05 • Projector hardware and UI anchor,MESH,288,254,572,1,3,1,1,0,1,0,0,0,0,0
+Dressing batch / 06,Working Conservatory • 02 Inhabitation and set dressing,MESH,362,260,554,14,3,1,0,0,0,1,0,0,0,1
+Booth / deep charcoal jamb,09 Booth • Shell and acoustic lining,MESH,252,252,504,1,3,0,0,0,0,0,0,1,1,1
+Dressing batch / 04,Working Conservatory • 02 Inhabitation and set dressing,MESH,333,241,494,13,5,0,1,1,1,0,0,0,1,1
+Lower arc • 01 — continuous inner ribbon [Commons],Commons • 02 Ribbon stair,MESH,244,242,484,1,2,0,1,0,0,0,0,0,0,1
+Lower arc • 02 — inset ribbon cap [Commons],Commons • 02 Ribbon stair,MESH,244,242,484,1,2,0,1,0,0,0,0,0,0,1
+Kiosk / enamel stencil,Field Terminal • 02 Controls and service details,FONT,499,471,471,1,2,1,0,0,0,0,0,0,0,1
+08/09 / GALLERY  /  LOOKOUT,Field Terminal • Journey stops (02 installed),FONT,452,432,432,1,2,0,0,0,0,0,0,1,0,1
+05 Puck / machined radial shoulder grooves,05 • Projector hardware and UI anchor,MESH,552,207,414,1,3,1,1,0,1,0,0,0,0,0
+Headphones / sunshine yellow continuous headband,04 Studio • Project console and accessories,MESH,190,376,376,1,2,0,1,1,0,0,0,0,0,0
+Mug / double-walled glazed ceramic,04 Studio • Desk objects and selector,MESH,213,374,374,1,2,0,1,1,0,0,0,0,0,0
+Upper arc • folded outer edge [Commons],Commons • 02 Ribbon stair,MESH,184,182,364,1,4,1,1,0,0,0,1,0,0,1
+Upper arc • sculpted inner ribbon [Commons],Commons • 02 Ribbon stair,MESH,184,182,364,1,3,1,1,0,0,0,0,0,0,1
+Fixture batch / 05,Working Conservatory • 03 Fixtures and practical light,MESH,200,128,344,5,4,1,1,0,1,0,0,0,0,1
+04 Monitor A / open-backed perimeter casting,04 Studio • 01 Suspended displays,MESH,168,168,336,1,3,0,1,1,0,0,0,0,1,0
+04 Monitor B / open-backed perimeter casting,04 Studio • 01 Suspended displays,MESH,168,168,336,1,2,0,1,1,0,0,0,0,0,0
+Kiosk / routed loomed cable,Field Terminal • 02 Controls and service details,CURVE,174,168,336,1,1,0,0,0,0,0,0,0,0,1
+Headphones / boxy leather cushion,04 Studio • Project console and accessories,MESH,163,326,326,1,2,0,1,1,0,0,0,0,0,0
+Headphones / boxy leather cushion.001,04 Studio • Project console and accessories,MESH,163,326,326,1,2,0,1,1,0,0,0,0,0,0
+Headphones / stitched dark liner,04 Studio • Project console and accessories,MESH,159,314,314,1,2,0,1,1,0,0,0,0,0,0
+Oculus / heavy cut shell,Commons • 01 Structure,MESH,152,150,300,1,9,1,1,1,1,1,1,1,1,1
+Oculus / recessed shadow reveal,Commons • 01 Structure,MESH,152,150,300,1,5,1,1,1,1,0,0,0,0,1
+Visor / brushed brow inlay,04 Studio • Project console and accessories,MESH,151,298,298,1,2,0,1,1,0,0,0,0,0,0
+Mug / rounded loop handle,04 Studio • Desk objects and selector,MESH,148,292,292,1,2,0,1,1,0,0,0,0,0,0
+06 Dossier / small catalog number,06 • Timeline cabinet and dossiers,FONT,308,290,290,1,3,1,0,0,0,1,0,0,0,1
+05 Puck / inset collimator seat,05 • Projector hardware and UI anchor,MESH,180,144,288,1,3,1,1,0,1,0,0,0,0,0
+Booth / continuous bent birch lining,09 Booth • Shell and acoustic lining,MESH,144,144,288,1,4,0,1,0,0,0,0,1,1,1
+Booth / thin heel gasket,09 Booth • Shell and acoustic lining,MESH,144,144,288,1,4,0,1,0,0,0,0,1,1,1
+Headphones / smoke-grey service window trim,04 Studio • Project console and accessories,MESH,143,286,286,1,2,0,1,1,0,0,0,0,0,0
+Headphones / smoke-grey service window trim.001,04 Studio • Project console and accessories,MESH,143,286,286,1,2,0,1,1,0,0,0,0,0,0
+05 Puck / rubber isolation shoe,05 • Projector hardware and UI anchor,MESH,144,110,284,1,3,1,1,0,1,0,0,0,0,0
+Booth / charcoal acoustical rear wall,09 Booth • Shell and acoustic lining,MESH,144,110,284,1,3,0,1,0,0,0,0,0,1,1
+04 / SELECTED WORK.001,Field Terminal • Journey stops (02 installed),FONT,289,271,271,1,3,0,1,1,0,0,0,0,1,0
+03 / PHILOSOPHY.001,Field Terminal • Journey stops (02 installed),FONT,280,266,266,1,3,1,1,0,0,0,0,0,0,1
+08 / ART GALLERY.001,Field Terminal • Journey stops (02 installed),FONT,273,263,263,1,1,0,0,0,0,0,0,1,0,0
+06 Dossier / small catalog number.001,06 • Timeline cabinet and dossiers,FONT,279,261,261,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / company imprint.001,06 • Timeline cabinet and dossiers,FONT,281,259,259,1,3,1,0,0,0,1,0,0,0,1
+Preview / portrait overlay note,Field Terminal • 03 Removable screen preview,FONT,273,257,257,1,2,1,0,0,0,0,0,0,0,1
+04 Arm A / cable,04 Studio • 02 Wall arms,CURVE,132,126,252,1,3,0,1,1,0,0,0,0,1,0
+04 Arm B / cable,04 Studio • 02 Wall arms,CURVE,132,126,252,1,3,0,1,1,0,0,0,0,1,0
+Fixture batch / 04,Working Conservatory • 03 Fixtures and practical light,MESH,148,100,244,5,3,0,1,1,0,0,0,0,1,0
+05 / MORE WORK.001,Field Terminal • Journey stops (02 installed),FONT,253,243,243,1,4,1,1,0,1,0,0,0,0,1
+Console ref / rounded deep instrument housing,04 Studio • Project console and accessories,MESH,120,98,236,1,2,0,1,1,0,0,0,0,0,0
+Visor / smoke-tinted shield with cutout,04 Studio • Project console and accessories,MESH,116,114,228,1,2,0,1,1,0,0,0,0,0,0
+06 / EXPERIENCE.001,Field Terminal • Journey stops (02 installed),FONT,243,227,227,1,3,1,0,0,0,1,0,0,0,1
+07 Pillow / deep teal backrest,07 • Low-poly seat pillows,MESH,114,224,224,1,1,0,0,0,0,0,1,0,0,0
+07 Pillow / ochre lumbar cushion,07 • Low-poly seat pillows,MESH,114,224,224,1,1,0,0,0,0,0,1,0,0,0
+Console ref / CRT header type,04 Studio • Project console and accessories,FONT,225,209,209,1,2,0,1,1,0,0,0,0,0,0
+09 / CONTACT booth identification,09 Booth • Open entry and identification,FONT,218,206,206,1,1,0,0,0,0,0,0,0,1,0
+Dressing batch / 02,Working Conservatory • 02 Inhabitation and set dressing,MESH,144,107,206,8,2,1,0,0,0,0,0,0,0,1
+02 / FIELD TERMINAL wayfinding,Field Terminal • 02 Controls and service details,FONT,227,203,203,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / equipment supply note,Field Terminal • 02 Controls and service details,FONT,220,202,202,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / ivory wrap bezel,Field Terminal • 01 Housing and mount,MESH,120,100,200,1,2,1,0,0,0,0,0,0,0,1
+04_PROJECT_1_KEY,04 Studio • Project console and accessories,MESH,96,74,188,1,2,0,1,1,0,0,0,0,0,0
+04_PROJECT_2_KEY,04 Studio • Project console and accessories,MESH,96,74,188,1,2,0,1,1,0,0,0,0,0,0
+04_PROJECT_CONFIRM_SELECT,04 Studio • Project console and accessories,MESH,96,74,188,1,2,0,1,1,0,0,0,0,0,0
+Console ref / graphite lower casting,04 Studio • Project console and accessories,MESH,96,74,188,1,2,0,1,1,0,0,0,0,0,0
+Console ref / lower utility key,04 Studio • Project console and accessories,MESH,96,74,188,1,2,0,1,1,0,0,0,0,0,0
+Console ref / lower utility key.001,04 Studio • Project console and accessories,MESH,96,74,188,1,2,0,1,1,0,0,0,0,0,0
+Console ref / lower utility key.002,04 Studio • Project console and accessories,MESH,96,74,188,1,2,0,1,1,0,0,0,0,0,0
+Console ref / middle row key,04 Studio • Project console and accessories,MESH,96,74,188,1,2,0,1,1,0,0,0,0,0,0
+Console ref / middle row key.001,04 Studio • Project console and accessories,MESH,96,74,188,1,2,0,1,1,0,0,0,0,0,0
+Console ref / middle row key.002,04 Studio • Project console and accessories,MESH,96,74,188,1,2,0,1,1,0,0,0,0,0,0
+Console ref / middle row key.003,04 Studio • Project console and accessories,MESH,96,74,188,1,2,0,1,1,0,0,0,0,0,0
+Console ref / middle row key.004,04 Studio • Project console and accessories,MESH,96,74,188,1,2,0,1,1,0,0,0,0,0,0
+Console ref / middle row key.005,04 Studio • Project console and accessories,MESH,96,74,188,1,2,0,1,1,0,0,0,0,0,0
+Console ref / rear row 1,04 Studio • Project console and accessories,MESH,96,74,188,1,2,0,1,1,0,0,0,0,0,0
+Console ref / rear row 2,04 Studio • Project console and accessories,MESH,96,74,188,1,2,0,1,1,0,0,0,0,0,0
+Console ref / rear row 5,04 Studio • Project console and accessories,MESH,96,74,188,1,2,0,1,1,0,0,0,0,0,0
+Console ref / rear row 6,04 Studio • Project console and accessories,MESH,96,74,188,1,2,0,1,1,0,0,0,0,0,0
+07 / LIFE BEYOND.001,Field Terminal • Journey stops (02 installed),FONT,197,183,183,1,1,0,0,0,0,0,1,0,0,0
+Preview / mode,Field Terminal • 03 Removable screen preview,FONT,186,178,178,1,2,1,0,0,0,0,0,0,0,1
+Dressing batch / 09,Working Conservatory • 02 Inhabitation and set dressing,MESH,116,81,174,6,2,0,0,0,0,0,0,1,1,0
+04 Monitor A / replaceable graphic placeholder,04 Studio • 01 Suspended displays,FONT,180,170,170,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / floating porcelain bezel,04 Studio • 01 Suspended displays,MESH,112,84,168,1,3,0,1,1,0,0,0,0,1,0
+04 Monitor B / floating porcelain bezel,04 Studio • 01 Suspended displays,MESH,112,84,168,1,2,0,1,1,0,0,0,0,0,0
+Headphones / dark transducer cassette,04 Studio • Project console and accessories,MESH,82,160,160,1,2,0,1,1,0,0,0,0,0,0
+Headphones / dark transducer cassette.001,04 Studio • Project console and accessories,MESH,82,160,160,1,2,0,1,1,0,0,0,0,0,0
+Kiosk / cast rear head,Field Terminal • 01 Housing and mount,MESH,80,62,156,1,2,1,0,0,0,0,0,0,0,1
+Lower arc • 04 — swept support rib 01 [Commons],Commons • 02 Ribbon stair,MESH,76,74,148,1,0,0,0,0,0,0,0,0,0,0
+Lower arc • 04 — swept support rib 02 [Commons],Commons • 02 Ribbon stair,MESH,76,74,148,1,0,0,0,0,0,0,0,0,0,0
+Lower arc • 04 — swept support rib 03 [Commons],Commons • 02 Ribbon stair,MESH,76,74,148,1,0,0,0,0,0,0,0,0,0,0
+Lower arc • 04 — swept support rib 04 [Commons],Commons • 02 Ribbon stair,MESH,76,74,148,1,0,0,0,0,0,0,0,0,0,0
+Lower arc • 04 — swept support rib 05 [Commons],Commons • 02 Ribbon stair,MESH,76,74,148,1,1,0,1,0,0,0,0,0,0,0
+Lower arc • 04 — swept support rib 06 [Commons],Commons • 02 Ribbon stair,MESH,76,74,148,1,1,0,1,0,0,0,0,0,0,0
+Lower arc • 04 — swept support rib 07 [Commons],Commons • 02 Ribbon stair,MESH,76,74,148,1,1,0,1,0,0,0,0,0,0,0
+Lower arc • 04 — swept support rib 08 [Commons],Commons • 02 Ribbon stair,MESH,76,74,148,1,1,0,1,0,0,0,0,0,0,0
+Lower arc • 04 — swept support rib 09 [Commons],Commons • 02 Ribbon stair,MESH,76,74,148,1,1,0,1,0,0,0,0,0,0,0
+Lower arc • 04 — swept support rib 10 [Commons],Commons • 02 Ribbon stair,MESH,76,74,148,1,1,0,1,0,0,0,0,0,0,0
+Lower arc • 04 — swept support rib 11 [Commons],Commons • 02 Ribbon stair,MESH,76,74,148,1,2,0,1,0,0,0,0,0,0,1
+Lower arc • 04 — swept support rib 12 [Commons],Commons • 02 Ribbon stair,MESH,76,74,148,1,2,0,1,0,0,0,0,0,0,1
+Lower arc • 04 — swept support rib 13 [Commons],Commons • 02 Ribbon stair,MESH,76,74,148,1,2,0,1,0,0,0,0,0,0,1
+Preview / tiny intro,Field Terminal • 03 Removable screen preview,FONT,154,148,148,1,2,1,0,0,0,0,0,0,0,1
+Visor / continuous graphite eyebrow,04 Studio • Project console and accessories,MESH,76,148,148,1,2,0,1,1,0,0,0,0,0,0
+Preview / name,Field Terminal • 03 Removable screen preview,FONT,157,145,145,1,2,1,0,0,0,0,0,0,0,1
+05 Puck / deep ventilation groove 1,05 • Projector hardware and UI anchor,MESH,96,72,144,1,3,1,1,0,1,0,0,0,0,0
+05 Puck / deep ventilation groove 2,05 • Projector hardware and UI anchor,MESH,96,72,144,1,3,1,1,0,1,0,0,0,0,0
+05 Puck / deep ventilation groove 3,05 • Projector hardware and UI anchor,MESH,96,72,144,1,3,1,1,0,1,0,0,0,0,0
+Kiosk / equipment plate type,Field Terminal • 02 Controls and service details,FONT,155,143,143,1,2,1,0,0,0,0,0,0,0,1
+Console ref / green undercut perimeter,04 Studio • Project console and accessories,MESH,72,50,140,1,2,0,1,1,0,0,0,0,0,0
+Console ref / hairline lower seam,04 Studio • Project console and accessories,MESH,72,50,140,1,2,0,1,1,0,0,0,0,0,0
+Console ref / raised graphite face,04 Studio • Project console and accessories,MESH,72,50,140,1,2,0,1,1,0,0,0,0,0,0
+Console ref / rounded rubber shoe,04 Studio • Project console and accessories,MESH,72,50,140,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / replaceable graphic placeholder,04 Studio • 01 Suspended displays,FONT,149,137,137,1,2,0,1,1,0,0,0,0,0,0
+Dressing batch / 07,Working Conservatory • 02 Inhabitation and set dressing,MESH,91,63,136,4,2,0,0,0,0,0,1,0,0,1
+Upper arc • swept support 11 [Commons],Commons • 02 Ribbon stair,MESH,68,66,132,1,3,1,1,0,0,0,0,0,0,1
+Upper arc • swept support 14 [Commons],Commons • 02 Ribbon stair,MESH,68,66,132,1,3,1,1,0,0,0,0,0,0,1
+Upper arc • swept support 2 [Commons],Commons • 02 Ribbon stair,MESH,68,66,132,1,3,1,1,0,0,0,0,0,0,1
+Upper arc • swept support 5 [Commons],Commons • 02 Ribbon stair,MESH,68,66,132,1,2,1,0,0,0,0,0,0,0,1
+Upper arc • swept support 8 [Commons],Commons • 02 Ribbon stair,MESH,68,66,132,1,3,1,1,0,0,0,0,0,0,1
+Kiosk / small control label,Field Terminal • 02 Controls and service details,FONT,141,131,131,1,2,1,0,0,0,0,0,0,0,1
+Booth / soft round seat,09 Booth • Furniture and controls,MESH,64,34,124,1,1,0,0,0,0,0,0,0,1,0
+Console ref / dial top,04 Studio • Project console and accessories,MESH,64,34,124,1,2,0,1,1,0,0,0,0,0,0
+Console ref / dial top.001,04 Studio • Project console and accessories,MESH,64,34,124,1,2,0,1,1,0,0,0,0,0,0
+Console ref / large dial collar,04 Studio • Project console and accessories,MESH,64,34,124,1,2,0,1,1,0,0,0,0,0,0
+Console ref / large dial collar.001,04 Studio • Project console and accessories,MESH,64,34,124,1,2,0,1,1,0,0,0,0,0,0
+Console ref / two black dial caps,04 Studio • Project console and accessories,MESH,64,34,124,1,2,0,1,1,0,0,0,0,0,0
+Console ref / two black dial caps.001,04 Studio • Project console and accessories,MESH,64,34,124,1,2,0,1,1,0,0,0,0,0,0
+Headphones / squared outer face,04 Studio • Project console and accessories,MESH,64,34,124,1,2,0,1,1,0,0,0,0,0,0
+Headphones / squared outer face.001,04 Studio • Project console and accessories,MESH,64,34,124,1,2,0,1,1,0,0,0,0,0,0
+Mug / coffee,04 Studio • Desk objects and selector,MESH,64,34,124,1,2,0,1,1,0,0,0,0,0,0
+07 Pillow / deep teal backrest / welt seam,07 • Low-poly seat pillows,MESH,60,120,120,1,1,0,0,0,0,0,1,0,0,0
+07 Pillow / ochre lumbar cushion / welt seam,07 • Low-poly seat pillows,MESH,60,120,120,1,1,0,0,0,0,0,1,0,0,0
+Headphones / stainless yoke,04 Studio • Project console and accessories,MESH,60,50,116,1,2,0,1,1,0,0,0,0,0,0
+Headphones / stainless yoke.001,04 Studio • Project console and accessories,MESH,60,50,116,1,2,0,1,1,0,0,0,0,0,0
+Kiosk / die-cast neck,Field Terminal • 01 Housing and mount,MESH,60,42,116,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / tapered lower pedestal,Field Terminal • 01 Housing and mount,MESH,60,42,116,1,2,1,0,0,0,0,0,0,0,1
+Rain circuit / cistern lid,Commons • Canopy court infrastructure,MESH,60,56,116,1,2,0,1,0,0,0,0,0,0,1
+04 Monitor A / inner gasket,04 Studio • 01 Suspended displays,MESH,84,56,112,1,3,0,1,1,0,0,0,0,1,0
+04 Monitor B / inner gasket,04 Studio • 01 Suspended displays,MESH,84,56,112,1,2,0,1,1,0,0,0,0,0,0
+06 Dossier / folded back with index tab,06 • Timeline cabinet and dossiers,MESH,58,59,112,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / folded back with index tab.001,06 • Timeline cabinet and dossiers,MESH,58,59,112,1,3,1,0,0,0,1,0,0,0,1
+04 Desk / shaped hardwood worktop,04 Studio • 03 Standing desk,MESH,56,54,108,1,4,0,1,1,0,0,0,0,1,1
+05 Puck / small paired button,05 • Projector hardware and UI anchor,MESH,54,38,104,1,3,1,1,0,1,0,0,0,0,0
+05 Puck / small paired button.001,05 • Projector hardware and UI anchor,MESH,54,38,104,1,3,1,1,0,1,0,0,0,0,0
+05 Puck / small paired button.002,05 • Projector hardware and UI anchor,MESH,54,38,104,1,3,1,1,0,1,0,0,0,0,0
+05 Puck / small paired button.003,05 • Projector hardware and UI anchor,MESH,54,38,104,1,3,1,1,0,1,0,0,0,0,0
+Console ref / SELECT legend,04 Studio • Project console and accessories,FONT,114,102,102,1,2,0,1,1,0,0,0,0,0,0
+Detail batch / Rain station visible tools and signs,Working Conservatory • 02 Inhabitation and set dressing,MESH,56,36,96,3,2,0,1,0,0,0,0,0,1,0
+Fixture batch / 02,Working Conservatory • 03 Fixtures and practical light,MESH,64,48,96,4,2,1,0,0,0,0,0,0,0,1
+Fixture batch / 08–09,Working Conservatory • 03 Fixtures and practical light,MESH,64,48,96,2,4,0,1,0,0,0,0,1,1,1
+Console ref / small toggle base,04 Studio • Project console and accessories,MESH,48,26,92,1,2,0,1,1,0,0,0,0,0,0
+Fixture batch / 06,Working Conservatory • 03 Fixtures and practical light,MESH,56,42,84,3,3,1,0,0,0,1,0,0,0,1
+05 Puck / low power cable,05 • Projector hardware and UI anchor,CURVE,54,44,80,1,3,1,1,0,1,0,0,0,0,0
+06 Dossier / slightly undersized front cover,06 • Timeline cabinet and dossiers,MESH,42,44,80,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / slightly undersized front cover.001,06 • Timeline cabinet and dossiers,MESH,42,44,80,1,3,1,0,0,0,1,0,0,0,1
+Ground and ledge growth / 01,Commons • Canopy court infrastructure,MESH,42,80,80,1,2,1,0,0,0,0,0,0,0,1
+Ground and ledge growth / 02,Commons • Canopy court infrastructure,MESH,42,80,80,1,1,0,0,0,0,0,0,0,0,1
+Ground and ledge growth / 03,Commons • Canopy court infrastructure,MESH,42,80,80,1,1,0,0,0,0,0,0,0,0,1
+Ground and ledge growth / 04,Commons • Canopy court infrastructure,MESH,42,80,80,1,2,0,1,0,0,0,0,0,0,1
+Ground and ledge growth / 05,Commons • Canopy court infrastructure,MESH,42,80,80,1,3,1,1,0,0,0,0,0,0,1
+Ground and ledge growth / 06,Commons • Canopy court infrastructure,MESH,42,80,80,1,3,1,1,0,0,0,0,0,0,1
+Ground and ledge growth / 07,Commons • Canopy court infrastructure,MESH,42,80,80,1,3,0,1,1,0,0,0,0,1,0
+Ground and ledge growth / 08,Commons • Canopy court infrastructure,MESH,42,80,80,1,3,0,1,1,0,0,0,0,1,0
+Ground and ledge growth / 09,Commons • Canopy court infrastructure,MESH,42,80,80,1,3,0,1,1,0,0,0,0,1,0
+Ground and ledge growth / 10,Commons • Canopy court infrastructure,MESH,42,80,80,1,2,0,1,0,0,0,0,0,1,0
+Ground and ledge growth / 11,Commons • Canopy court infrastructure,MESH,42,80,80,1,3,1,0,0,0,1,0,0,0,1
+Ground and ledge growth / 12,Commons • Canopy court infrastructure,MESH,42,80,80,1,3,1,0,0,0,1,0,0,0,1
+04 Arm A / elbow pivot,04 Studio • 02 Wall arms,MESH,40,22,76,1,3,0,1,1,0,0,0,0,1,0
+04 Arm A / elbow pivot ochre collar,04 Studio • 02 Wall arms,MESH,40,22,76,1,3,0,1,1,0,0,0,0,1,0
+04 Arm A / wall pivot,04 Studio • 02 Wall arms,MESH,40,22,76,1,3,0,1,1,0,0,0,0,1,0
+04 Arm A / wall pivot ochre collar,04 Studio • 02 Wall arms,MESH,40,22,76,1,3,0,1,1,0,0,0,0,1,0
+04 Arm A / wrist pivot,04 Studio • 02 Wall arms,MESH,40,22,76,1,2,0,1,1,0,0,0,0,0,0
+04 Arm A / wrist pivot ochre collar,04 Studio • 02 Wall arms,MESH,40,22,76,1,2,0,1,1,0,0,0,0,0,0
+04 Arm B / elbow pivot,04 Studio • 02 Wall arms,MESH,40,22,76,1,2,0,1,1,0,0,0,0,0,0
+04 Arm B / elbow pivot ochre collar,04 Studio • 02 Wall arms,MESH,40,22,76,1,2,0,1,1,0,0,0,0,0,0
+04 Arm B / wall pivot,04 Studio • 02 Wall arms,MESH,40,22,76,1,3,0,1,1,0,0,0,0,1,0
+04 Arm B / wall pivot ochre collar,04 Studio • 02 Wall arms,MESH,40,22,76,1,3,0,1,1,0,0,0,0,1,0
+04 Arm B / wrist pivot,04 Studio • 02 Wall arms,MESH,40,22,76,1,2,0,1,1,0,0,0,0,0,0
+04 Arm B / wrist pivot ochre collar,04 Studio • 02 Wall arms,MESH,40,22,76,1,2,0,1,1,0,0,0,0,0,0
+Kiosk / base plenum shadow,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / folded grille edge,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / folded grille edge.001,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / folded grille edge.002,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / folded grille edge.003,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / folded grille edge.004,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / folded grille edge.005,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / guard insert,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / guard insert.001,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / horizontal air relief,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / horizontal air relief.001,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / horizontal air relief.002,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / horizontal air relief.003,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / horizontal air relief.004,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / horizontal air relief.005,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / lower control well,Field Terminal • 01 Housing and mount,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / oxide equipment plate,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / recessed pedestal service panel,Field Terminal • 01 Housing and mount,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / recessed vent,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / recessed vent.001,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / recessed vent.002,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / recessed vent.003,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / recessed vent.004,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / recessed vent.005,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / recessed vent.006,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / recessed vent.007,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / recessed vent.008,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / recessed vent.009,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / recessed vent.010,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / recessed vent.011,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / rubber key socket,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / rubber key socket.001,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / rubber key socket.002,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / rubberised key top,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / rubberised key top.001,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / rubberised key top.002,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / service key inset,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / small enamel rub,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / small enamel rub.001,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / small enamel rub.002,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / small enamel rub.003,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / small enamel rub.004,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / small enamel rub.005,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / small enamel rub.006,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / split oxide badge back,Field Terminal • 02 Controls and service details,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / stepped access panel insert,Field Terminal • 01 Housing and mount,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / top replaceable badge rail,Field Terminal • 01 Housing and mount,MESH,40,22,76,1,2,1,0,0,0,0,0,0,0,1
+Fixture batch / 07,Working Conservatory • 03 Fixtures and practical light,MESH,48,36,72,3,1,0,0,0,0,0,1,0,0,0
+Work gallery / folded north terrace,Commons • 01 Structure,MESH,38,21,72,1,7,1,1,1,1,1,0,0,1,1
+06 Dossier / company imprint,06 • Timeline cabinet and dossiers,FONT,75,69,69,1,3,1,0,0,0,1,0,0,0,1
+Visor / lens core,04 Studio • Project console and accessories,MESH,36,20,68,1,2,0,1,1,0,0,0,0,0,0
+Visor / lens core.001,04 Studio • Project console and accessories,MESH,36,20,68,1,2,0,1,1,0,0,0,0,0,0
+Visor / optical rim,04 Studio • Project console and accessories,MESH,36,20,68,1,2,0,1,1,0,0,0,0,0,0
+Visor / optical rim.001,04 Studio • Project console and accessories,MESH,36,20,68,1,2,0,1,1,0,0,0,0,0,0
+Visor / twin optical window,04 Studio • Project console and accessories,MESH,36,20,68,1,2,0,1,1,0,0,0,0,0,0
+Visor / twin optical window.001,04 Studio • Project console and accessories,MESH,36,20,68,1,2,0,1,1,0,0,0,0,0,0
+Dressing batch / 08,Working Conservatory • 02 Inhabitation and set dressing,MESH,40,28,64,4,1,0,0,0,0,0,0,1,0,0
+Console ref / CRT small channel 2,04 Studio • Project console and accessories,FONT,65,63,63,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / lower inner frame ferrule,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / lower inner hub ferrule,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / lower inner thin frame rod,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / lower outer frame ferrule,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / lower outer hub ferrule,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / lower outer thin frame rod,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / upper inner frame ferrule,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / upper inner hub ferrule,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / upper inner thin frame rod,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / upper outer frame ferrule,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / upper outer hub ferrule,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / upper outer thin frame rod,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / lower inner frame ferrule,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / lower inner hub ferrule,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / lower inner thin frame rod,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / lower outer frame ferrule,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / lower outer hub ferrule,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / lower outer thin frame rod,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / upper inner frame ferrule,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / upper inner hub ferrule,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / upper inner thin frame rod,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / upper outer frame ferrule,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / upper outer hub ferrule,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / upper outer thin frame rod,04 Studio • Frame support rods,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+Booth / forward footrest,09 Booth • Furniture and controls,MESH,32,18,60,1,1,0,0,0,0,0,0,0,1,0
+Booth / forward footrest.001,09 Booth • Furniture and controls,MESH,32,18,60,1,1,0,0,0,0,0,0,0,1,0
+Booth / forward footrest.002,09 Booth • Furniture and controls,MESH,32,18,60,1,1,0,0,0,0,0,0,0,1,0
+Booth / stool cushion pan,09 Booth • Furniture and controls,MESH,32,18,60,1,1,0,0,0,0,0,0,0,1,0
+Booth / stool fixed floor flange,09 Booth • Furniture and controls,MESH,32,18,60,1,1,0,0,0,0,0,0,0,1,0
+Booth / stool pedestal,09 Booth • Furniture and controls,MESH,32,18,60,1,1,0,0,0,0,0,0,0,1,0
+Booth / swivel collar,09 Booth • Furniture and controls,MESH,32,18,60,1,1,0,0,0,0,0,0,0,1,0
+Console ref / auxiliary pin,04 Studio • Project console and accessories,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+Headphones / headband swivel,04 Studio • Project console and accessories,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+Headphones / headband swivel.001,04 Studio • Project console and accessories,MESH,32,18,60,1,2,0,1,1,0,0,0,0,0,0
+Headphones / visible hinge cable,04 Studio • Project console and accessories,MESH,32,26,60,1,2,0,1,1,0,0,0,0,0,0
+Headphones / visible hinge cable.001,04 Studio • Project console and accessories,MESH,32,26,60,1,2,0,1,1,0,0,0,0,0,0
+Kiosk / knurled selector,Field Terminal • 02 Controls and service details,MESH,32,18,60,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / knurled selector.001,Field Terminal • 02 Controls and service details,MESH,32,18,60,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / knurled selector.002,Field Terminal • 02 Controls and service details,MESH,32,18,60,1,2,1,0,0,0,0,0,0,0,1
+Visor / frosted lens edge,04 Studio • Project console and accessories,MESH,32,26,60,1,2,0,1,1,0,0,0,0,0,0
+Visor / frosted lens edge.001,04 Studio • Project console and accessories,MESH,32,26,60,1,2,0,1,1,0,0,0,0,0,0
+06 / Timeline cue,Field Terminal • Journey stops (02 installed),FONT,71,55,55,1,3,1,0,0,0,1,0,0,0,1
+Console ref / legend 3,04 Studio • Project console and accessories,FONT,51,49,49,1,2,0,1,1,0,0,0,0,0,0
+Fixture batch / Rain station,Working Conservatory • 03 Fixtures and practical light,MESH,32,24,48,3,2,0,1,0,0,0,0,0,0,1
+04 / conduit trough beneath image bay,Working Conservatory • 01 Interior architecture,MESH,24,26,44,1,3,0,1,1,0,0,0,0,1,0
+04 / thin structural display facade head,Working Conservatory • 01 Interior architecture,MESH,24,26,44,1,3,0,1,1,0,0,0,0,1,0
+04 Arm A / concrete mounting plate,04 Studio • 02 Wall arms,MESH,24,26,44,1,3,0,1,1,0,0,0,0,1,0
+04 Arm B / concrete mounting plate,04 Studio • 02 Wall arms,MESH,24,26,44,1,3,0,1,1,0,0,0,0,1,0
+04 Desk / bolted foot,04 Studio • 03 Standing desk,MESH,24,26,44,1,3,0,1,1,0,0,0,0,1,0
+04 Desk / bolted foot.001,04 Studio • 03 Standing desk,MESH,24,26,44,1,3,0,1,1,0,0,0,0,1,0
+04 Desk / long rear cable raceway,04 Studio • 03 Standing desk,MESH,24,26,44,1,3,0,1,1,0,0,0,0,1,0
+04 Desk / rear service upstand,04 Studio • 03 Standing desk,MESH,24,26,44,1,3,0,1,1,0,0,0,0,1,0
+04 Desk / saddle bracket,04 Studio • 03 Standing desk,MESH,24,26,44,1,3,0,1,1,0,0,0,0,1,0
+04 Desk / saddle bracket.001,04 Studio • 03 Standing desk,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Desk / shadow fascia,04 Studio • 03 Standing desk,MESH,24,26,44,1,4,0,1,1,0,0,0,0,1,1
+04 Monitor A / VESA swivel pad,04 Studio • 02 Wall arms,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / cooling slot,04 Studio • 01 Suspended displays,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / cooling slot.001,04 Studio • 01 Suspended displays,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / cooling slot.002,04 Studio • 01 Suspended displays,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / cooling slot.003,04 Studio • 01 Suspended displays,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / cooling slot.004,04 Studio • 01 Suspended displays,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / cooling slot.005,04 Studio • 01 Suspended displays,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / cooling slot.006,04 Studio • 01 Suspended displays,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor A / lower driver rail,04 Studio • 01 Suspended displays,MESH,24,26,44,1,3,0,1,1,0,0,0,0,1,0
+04 Monitor A / standby bar,04 Studio • 01 Suspended displays,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / VESA swivel pad,04 Studio • 02 Wall arms,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / cooling slot,04 Studio • 01 Suspended displays,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / cooling slot.001,04 Studio • 01 Suspended displays,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / cooling slot.002,04 Studio • 01 Suspended displays,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / cooling slot.003,04 Studio • 01 Suspended displays,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / cooling slot.004,04 Studio • 01 Suspended displays,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / cooling slot.005,04 Studio • 01 Suspended displays,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / cooling slot.006,04 Studio • 01 Suspended displays,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / lower driver rail,04 Studio • 01 Suspended displays,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor B / standby bar,04 Studio • 01 Suspended displays,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+05 Puck / front status window,05 • Projector hardware and UI anchor,MESH,24,26,44,1,3,1,1,0,1,0,0,0,0,0
+05 Puck / front status window.001,05 • Projector hardware and UI anchor,MESH,24,26,44,1,3,1,1,0,1,0,0,0,0,0
+05 Puck / front status window.002,05 • Projector hardware and UI anchor,MESH,24,26,44,1,3,1,1,0,1,0,0,0,0,0
+05 Puck / front status window.003,05 • Projector hardware and UI anchor,MESH,24,26,44,1,3,1,1,0,1,0,0,0,0,0
+05 Puck / front status window.004,05 • Projector hardware and UI anchor,MESH,24,26,44,1,3,1,1,0,1,0,0,0,0,0
+05 Puck / front status window.005,05 • Projector hardware and UI anchor,MESH,24,26,44,1,3,1,1,0,1,0,0,0,0,0
+05 Puck / inset control strip,05 • Projector hardware and UI anchor,MESH,24,26,44,1,3,1,1,0,1,0,0,0,0,0
+05 Puck / right toggle,05 • Projector hardware and UI anchor,MESH,24,26,44,1,2,0,1,0,1,0,0,0,0,0
+05 Puck / right toggle cradle,05 • Projector hardware and UI anchor,MESH,24,26,44,1,2,0,1,0,1,0,0,0,0,0
+06 / Timeline placeholder,Field Terminal • Journey stops (02 installed),MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Cabinet / thin protective timber top,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / archive rules,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / archive rules.001,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / archive rules.002,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / archive rules.003,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / archive rules.004,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / archive rules.005,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / clipped page marker,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / clipped page marker.001,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / cloth hinge,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / cloth hinge.001,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / cream identification card,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / cream identification card.001,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / inset paper stack,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / inset paper stack.001,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / inset paper stack.002,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / inset paper stack.003,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / inset paper stack.004,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+06 Dossier / inset paper stack.005,06 • Timeline cabinet and dossiers,MESH,24,26,44,1,3,1,0,0,0,1,0,0,0,1
+07 / Personal wall / photo cue,Field Terminal • Journey stops (02 installed),MESH,24,26,44,1,1,0,0,0,0,0,1,0,0,0
+07 / built-in seat sill,Working Conservatory • 01 Interior architecture,MESH,24,26,44,1,2,0,0,0,0,0,1,0,0,1
+08 / threshold stone,Working Conservatory • 01 Interior architecture,MESH,24,26,44,1,1,0,0,0,0,0,0,1,0,0
+Booth / air return recess,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / bevelled finish floor,09 Booth • Shell and acoustic lining,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / birch desk skin,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / cantilever desk,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / desk structural cleat,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / fine felt relief,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / fine felt relief.001,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / fine felt relief.002,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / fine felt relief.003,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / fine felt relief.004,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / fine felt relief.005,09 Booth • Furniture and controls,MESH,24,26,44,1,2,0,0,0,0,0,0,0,1,1
+Booth / fine felt relief.006,09 Booth • Furniture and controls,MESH,24,26,44,1,2,0,0,0,0,0,0,0,1,1
+Booth / fine felt relief.007,09 Booth • Furniture and controls,MESH,24,26,44,1,2,0,0,0,0,0,0,0,1,1
+Booth / fine felt relief.008,09 Booth • Furniture and controls,MESH,24,26,44,1,2,0,0,0,0,0,0,0,1,1
+Booth / fine felt relief.009,09 Booth • Furniture and controls,MESH,24,26,44,1,2,0,0,0,0,0,0,0,1,1
+Booth / fine felt relief.010,09 Booth • Furniture and controls,MESH,24,26,44,1,2,0,0,0,0,0,0,0,1,1
+Booth / fine felt relief.011,09 Booth • Furniture and controls,MESH,24,26,44,1,2,0,0,0,0,0,0,0,1,1
+Booth / fine felt relief.012,09 Booth • Furniture and controls,MESH,24,26,44,1,2,0,0,0,0,0,0,0,1,1
+Booth / fine felt relief.013,09 Booth • Furniture and controls,MESH,24,26,44,1,2,0,0,0,0,0,0,0,1,1
+Booth / fine felt relief.014,09 Booth • Furniture and controls,MESH,24,26,44,1,2,0,0,0,0,0,0,0,1,1
+Booth / fine felt relief.015,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / fine felt relief.016,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / fine felt relief.017,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / fine felt relief.018,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / fine felt relief.019,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / fine felt relief.020,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / fine felt relief.021,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / fine felt relief.022,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / fine felt relief.023,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / fine felt relief.024,09 Booth • Furniture and controls,MESH,24,26,44,1,2,0,1,0,0,0,0,0,1,0
+Booth / fine felt relief.025,09 Booth • Furniture and controls,MESH,24,26,44,1,2,0,1,0,0,0,0,0,1,0
+Booth / fine felt relief.026,09 Booth • Furniture and controls,MESH,24,26,44,1,2,0,1,0,0,0,0,0,1,0
+Booth / floor plank,09 Booth • Shell and acoustic lining,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / floor plank.001,09 Booth • Shell and acoustic lining,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / floor plank.002,09 Booth • Shell and acoustic lining,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / floor plank.003,09 Booth • Shell and acoustic lining,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / floor plank.004,09 Booth • Shell and acoustic lining,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / floor plank.005,09 Booth • Shell and acoustic lining,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / floor plank.006,09 Booth • Shell and acoustic lining,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / hidden foot deck,09 Booth • Shell and acoustic lining,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / overhead recessed slot,09 Booth • Practical lighting and review,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / overhead warm diffuser,09 Booth • Practical lighting and review,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / return vent slit,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / return vent slit.001,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / return vent slit.002,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / return vent slit.003,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / return vent slit.004,09 Booth • Furniture and controls,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / side lamp opal,09 Booth • Practical lighting and review,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / side lamp opal.001,09 Booth • Practical lighting and review,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / side lamp socket,09 Booth • Practical lighting and review,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / side lamp socket.001,09 Booth • Practical lighting and review,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Booth / small contact plaque,09 Booth • Open entry and identification,MESH,24,26,44,1,1,0,0,0,0,0,0,0,1,0
+Console ref / CRT bottom data bars,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / CRT bottom data bars.001,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / CRT bottom data bars.002,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / CRT bottom data bars.003,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / CRT bottom data bars.004,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / CRT bottom data bars.005,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / CRT bottom data bars.006,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / CRT narrow right feed,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / CRT selected-channel pip 1,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / CRT selected-channel pip 2,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / CRT small trace,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / CRT small trace.001,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / CRT small trace.002,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / CRT small trace.003,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / auxiliary narrow line,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / black keywell,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / bright green CRT header,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / central trace outline,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / central trace recess,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / dark CRT face,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / fine dial index,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / fine dial index.001,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / four tiny green status lights,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / four tiny green status lights.001,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / four tiny green status lights.002,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / four tiny green status lights.003,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / inset function key pocket,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / key 1 fine channel light,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / key 2 fine channel light,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / left CRT rubber surround,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / lower right blank service patch,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / lower utility dash,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / lower utility dash.001,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / lower utility dash.002,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / middle utility dash,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / middle utility dash.001,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / middle utility dash.002,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / middle utility dash.003,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / middle utility dash.004,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / middle utility dash.005,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / rear angled cradle,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / rear angled cradle.001,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / rear shadow step,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / rear utility dash,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / rear utility dash.001,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / rolled hinge rail,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / single function key,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / small toggle pin,04 Studio • Project console and accessories,MESH,24,14,44,1,2,0,1,1,0,0,0,0,0,0
+Console ref / tall pill status area,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Ground plate / continuous base,Commons • 01 Structure,MESH,24,14,44,1,9,1,1,1,1,1,1,1,1,1
+Headphones / amber flex tab,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Headphones / decorative transducer traces,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Headphones / decorative transducer traces.001,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Headphones / decorative transducer traces.002,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Headphones / decorative transducer traces.003,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Headphones / smoked hardware inset,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Headphones / yellow end shroud,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Headphones / yellow end shroud.001,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Headphones / yellow shroud relief,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Headphones / yellow shroud relief.001,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Headphones / yellow shroud relief.002,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Headphones / yellow shroud relief.003,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Headphones / yellow shroud relief.004,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Headphones / yellow shroud relief.005,04 Studio • Project console and accessories,MESH,24,26,44,1,2,0,1,1,0,0,0,0,0,0
+Kiosk / bolted floor shoe,Field Terminal • 01 Housing and mount,MESH,24,26,44,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / flank heat sink fin,Field Terminal • 02 Controls and service details,MESH,24,26,44,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / flank heat sink fin.001,Field Terminal • 02 Controls and service details,MESH,24,26,44,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / flank heat sink fin.002,Field Terminal • 02 Controls and service details,MESH,24,26,44,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / flank heat sink fin.003,Field Terminal • 02 Controls and service details,MESH,24,26,44,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / indicator lens,Field Terminal • 02 Controls and service details,MESH,24,14,44,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / indicator lens.001,Field Terminal • 02 Controls and service details,MESH,24,14,44,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / indicator lens.002,Field Terminal • 02 Controls and service details,MESH,24,14,44,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / removable toe bumper,Field Terminal • 01 Housing and mount,MESH,24,26,44,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / service key barrel,Field Terminal • 02 Controls and service details,MESH,24,14,44,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / status lens socket,Field Terminal • 02 Controls and service details,MESH,24,14,44,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / status lens socket.001,Field Terminal • 02 Controls and service details,MESH,24,14,44,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / status lens socket.002,Field Terminal • 02 Controls and service details,MESH,24,14,44,1,2,1,0,0,0,0,0,0,0,1
+Lookout / outer parapet,Commons • 01 Structure,MESH,24,22,44,1,4,0,1,0,0,0,0,1,1,1
+Passive cooling / upper clerestory block,Commons • Canopy court infrastructure,MESH,24,26,44,1,4,1,1,0,1,0,0,0,0,1
+Rain circuit / cistern block,Commons • Canopy court infrastructure,MESH,24,14,44,1,1,0,1,0,0,0,0,0,0,0
+Visor / hinge pin,04 Studio • Project console and accessories,MESH,24,14,44,1,2,0,1,1,0,0,0,0,0,0
+Visor / hinge pin.001,04 Studio • Project console and accessories,MESH,24,14,44,1,2,0,1,1,0,0,0,0,0,0
+Visor / stepped temple,04 Studio • Project console and accessories,MESH,24,22,44,1,2,0,1,1,0,0,0,0,0,0
+Visor / stepped temple.001,04 Studio • Project console and accessories,MESH,24,22,44,1,2,0,1,1,0,0,0,0,0,0
+Work gallery / court-facing apron,Commons • 01 Structure,MESH,24,22,44,1,6,1,1,1,1,0,0,0,1,1
+07–08 / upper porch with two landings,Commons • 01 Structure,MESH,22,13,40,1,4,0,1,0,0,0,1,1,0,1
+Kiosk / graphite inner seal,Field Terminal • 01 Housing and mount,MESH,40,20,40,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / loom strain relief,Field Terminal • 02 Controls and service details,MESH,22,13,40,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / recessed dark screen seat,Field Terminal • 01 Housing and mount,MESH,40,20,40,1,2,1,0,0,0,0,0,0,0,1
+Booth / underside support,09 Booth • Furniture and controls,MESH,20,12,36,1,1,0,0,0,0,0,0,0,1,0
+Booth / underside support.001,09 Booth • Furniture and controls,MESH,20,12,36,1,1,0,0,0,0,0,0,0,1,0
+Fixture batch / 08,Working Conservatory • 03 Fixtures and practical light,MESH,24,18,36,3,0,0,0,0,0,0,0,0,0,0
+Headphones / exposed service screw,04 Studio • Project console and accessories,MESH,20,12,36,1,2,0,1,1,0,0,0,0,0,0
+Headphones / exposed service screw.001,04 Studio • Project console and accessories,MESH,20,12,36,1,2,0,1,1,0,0,0,0,0,0
+Headphones / exposed service screw.002,04 Studio • Project console and accessories,MESH,20,12,36,1,2,0,1,1,0,0,0,0,0,0
+Headphones / exposed service screw.003,04 Studio • Project console and accessories,MESH,20,12,36,1,2,0,1,1,0,0,0,0,0,0
+Headphones / exposed service screw.004,04 Studio • Project console and accessories,MESH,20,12,36,1,2,0,1,1,0,0,0,0,0,0
+Headphones / exposed service screw.005,04 Studio • Project console and accessories,MESH,20,12,36,1,2,0,1,1,0,0,0,0,0,0
+Headphones / exposed service screw.006,04 Studio • Project console and accessories,MESH,20,12,36,1,2,0,1,1,0,0,0,0,0,0
+Headphones / exposed service screw.007,04 Studio • Project console and accessories,MESH,20,12,36,1,2,0,1,1,0,0,0,0,0,0
+Kiosk / conduit floor socket,Field Terminal • 02 Controls and service details,MESH,20,12,36,1,1,0,0,0,0,0,0,0,0,1
+Root court / low seat-like stone lip,Commons • 01 Structure,MESH,20,18,36,1,3,1,1,0,0,0,0,0,0,1
+Console ref / CRT small channel 1,04 Studio • Project console and accessories,FONT,36,34,34,1,2,0,1,1,0,0,0,0,0,0
+08–09 / open east branch,Commons • 01 Structure,MESH,18,11,32,1,4,0,1,0,0,0,0,1,1,1
+09 / east lookout,Commons • 01 Structure,MESH,18,11,32,1,4,0,1,0,0,0,0,1,1,1
+Console ref / legend 0,04 Studio • Project console and accessories,FONT,32,32,32,1,2,0,1,1,0,0,0,0,0,0
+Console ref / legend 2,04 Studio • Project console and accessories,FONT,33,31,31,1,2,0,1,1,0,0,0,0,0,0
+Bridge / south edge,Commons • 01 Structure,MESH,16,14,28,1,3,0,1,0,0,0,0,1,0,1
+Bridge / tree view edge,Commons • 01 Structure,MESH,16,14,28,1,4,0,1,0,0,0,0,1,1,1
+Console ref / three-sided phosphor glyph,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Console ref / three-sided phosphor glyph.001,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Console ref / three-sided phosphor glyph.002,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.001,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.002,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.003,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.004,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.005,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.006,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.007,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.008,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.009,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.010,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.011,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.012,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.013,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.014,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.015,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.016,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.017,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.018,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.019,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Headphones / pierced grille dot.020,04 Studio • Project console and accessories,MESH,16,10,28,1,2,0,1,1,0,0,0,0,0,0
+Kiosk / captive face screw head,Field Terminal • 02 Controls and service details,MESH,16,10,28,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / captive face screw head.001,Field Terminal • 02 Controls and service details,MESH,16,10,28,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / captive face screw head.002,Field Terminal • 02 Controls and service details,MESH,16,10,28,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / captive face screw head.003,Field Terminal • 02 Controls and service details,MESH,16,10,28,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / hatch captive bolt head,Field Terminal • 02 Controls and service details,MESH,16,10,28,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / hatch captive bolt head.001,Field Terminal • 02 Controls and service details,MESH,16,10,28,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / hatch captive bolt head.002,Field Terminal • 02 Controls and service details,MESH,16,10,28,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / hatch captive bolt head.003,Field Terminal • 02 Controls and service details,MESH,16,10,28,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / rail screw head,Field Terminal • 02 Controls and service details,MESH,16,10,28,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / rail screw head.001,Field Terminal • 02 Controls and service details,MESH,16,10,28,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / side case bolt,Field Terminal • 02 Controls and service details,MESH,16,10,28,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / side case bolt.001,Field Terminal • 02 Controls and service details,MESH,16,10,28,1,2,1,0,0,0,0,0,0,0,1
+Rain circuit / 01,Commons • Canopy court infrastructure,MESH,16,10,28,1,2,0,1,0,0,0,0,0,1,0
+Rain circuit / 02,Commons • Canopy court infrastructure,MESH,16,10,28,1,3,0,1,1,0,0,0,0,1,0
+Rain circuit / 03,Commons • Canopy court infrastructure,MESH,16,10,28,1,4,0,1,1,0,0,0,0,1,1
+Rain circuit / 04,Commons • Canopy court infrastructure,MESH,16,10,28,1,2,0,1,0,0,0,0,0,1,0
+Rain circuit / 05,Commons • Canopy court infrastructure,MESH,16,10,28,1,1,0,1,0,0,0,0,0,0,0
+Rain circuit / 06,Commons • Canopy court infrastructure,MESH,16,10,28,1,1,0,1,0,0,0,0,0,0,0
+Rain circuit / 07,Commons • Canopy court infrastructure,MESH,16,10,28,1,2,0,1,0,0,0,0,0,0,1
+Root court / recessed planted bed,Commons • Canopy court infrastructure,MESH,16,10,28,1,3,1,1,0,0,0,0,0,0,1
+Upper porch / tree view lip,Commons • 01 Structure,MESH,16,14,28,1,3,0,1,0,0,0,0,1,0,1
+04_DISPLAY_A_UV,04 Studio • 01 Suspended displays,MESH,28,1,26,1,3,0,1,1,0,0,0,0,1,0
+04_DISPLAY_B_UV,04 Studio • 01 Suspended displays,MESH,28,1,26,1,2,0,1,1,0,0,0,0,0,0
+04 Arm A / exposed wall bolt,04 Studio • 02 Wall arms,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Arm A / exposed wall bolt.001,04 Studio • 02 Wall arms,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Arm A / exposed wall bolt.002,04 Studio • 02 Wall arms,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Arm A / exposed wall bolt.003,04 Studio • 02 Wall arms,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Arm A / front link,04 Studio • 02 Wall arms,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Arm A / front link.001,04 Studio • 02 Wall arms,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Arm A / swivel neck,04 Studio • 02 Wall arms,MESH,12,8,20,1,2,0,1,1,0,0,0,0,0,0
+04 Arm A / upper fork,04 Studio • 02 Wall arms,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Arm A / upper fork.001,04 Studio • 02 Wall arms,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Arm B / exposed wall bolt,04 Studio • 02 Wall arms,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Arm B / exposed wall bolt.001,04 Studio • 02 Wall arms,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Arm B / exposed wall bolt.002,04 Studio • 02 Wall arms,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Arm B / exposed wall bolt.003,04 Studio • 02 Wall arms,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Arm B / front link,04 Studio • 02 Wall arms,MESH,12,8,20,1,2,0,1,1,0,0,0,0,0,0
+04 Arm B / front link.001,04 Studio • 02 Wall arms,MESH,12,8,20,1,2,0,1,1,0,0,0,0,0,0
+04 Arm B / swivel neck,04 Studio • 02 Wall arms,MESH,12,8,20,1,2,0,1,1,0,0,0,0,0,0
+04 Arm B / upper fork,04 Studio • 02 Wall arms,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Arm B / upper fork.001,04 Studio • 02 Wall arms,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Desk / anchor bolt,04 Studio • 03 Standing desk,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Desk / anchor bolt.001,04 Studio • 03 Standing desk,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Desk / anchor bolt.002,04 Studio • 03 Standing desk,MESH,12,8,20,1,2,0,1,1,0,0,0,0,0,0
+04 Desk / anchor bolt.003,04 Studio • 03 Standing desk,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Desk / extension cantilever stay,04 Studio • 03 Standing desk,MESH,12,8,20,1,3,0,1,1,0,0,0,0,1,0
+04 Desk / extension cantilever stay.001,04 Studio • 03 Standing desk,MESH,12,8,20,1,2,0,1,1,0,0,0,0,0,0
+Archive / south light seat edge,Commons • 01 Structure,MESH,12,10,20,1,3,1,1,0,0,0,0,0,0,1
+Kiosk / floor shoe bolt,Field Terminal • 02 Controls and service details,MESH,12,8,20,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / floor shoe bolt.001,Field Terminal • 02 Controls and service details,MESH,12,8,20,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / floor shoe bolt.002,Field Terminal • 02 Controls and service details,MESH,12,8,20,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / floor shoe bolt.003,Field Terminal • 02 Controls and service details,MESH,12,8,20,1,1,0,0,0,0,0,0,0,0,1
+Preview / centred portrait stand-in,Field Terminal • 03 Removable screen preview,MESH,21,1,19,1,2,1,0,0,0,0,0,0,0,1
+KIOSK_SCREEN_UV,Field Terminal • 03 Removable screen preview,MESH,20,1,18,1,2,1,0,0,0,0,0,0,0,1
+02 / entry canopy / deep folded slab,Commons • 01 Structure,MESH,10,7,16,1,3,1,1,0,0,0,0,0,0,1
+02 / built-in low cubby,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+02 / canopy raked support,Commons • 01 Structure,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+02 / information bay backing,Commons • 01 Structure,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+02 / kiosk bay inner cheek 1,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+02 / kiosk bay inner cheek 2,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+02 / kiosk canopy shadow joint,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+03 / PHILOSOPHY backing,Field Terminal • Journey stops (02 installed),MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+03 / Wayfinding support,Field Terminal • Journey stops (02 installed),MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+04 / SELECTED WORK backing,Field Terminal • Journey stops (02 installed),MESH,8,6,12,1,3,0,1,1,0,0,0,0,1,0
+04 / board-form shadow joint 1,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,0,1,1,0,0,0,0,1,0
+04 / board-form shadow joint 2,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,0,1,1,0,0,0,0,1,0
+04 / board-form shadow joint 3,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,0,1,1,0,0,0,0,1,0
+04 / board-form shadow joint 4,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,0,1,1,0,0,0,0,1,0
+04 / cast return at north end,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,0,1,1,0,0,0,0,1,0
+04 / concrete header over east bay,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,0,1,1,0,0,0,0,1,0
+04 / east display bay backing,Commons • 01 Structure,MESH,8,6,12,1,3,0,1,1,0,0,0,0,1,0
+04 / south return wall,Commons • 01 Structure,MESH,8,6,12,1,3,0,1,1,0,0,0,0,1,0
+04 / timber reveal beneath alcove opening,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,0,1,1,0,0,0,0,1,0
+"04 / window ledge, east alcove",Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,0,1,1,0,0,0,0,1,0
+04 Desk / raked leg,04 Studio • 03 Standing desk,MESH,8,6,12,1,3,0,1,1,0,0,0,0,1,0
+04 Desk / raked leg.001,04 Studio • 03 Standing desk,MESH,8,6,12,1,3,0,1,1,0,0,0,0,1,0
+04 Monitor / framing corner horizontal,04 Studio • 01 Suspended displays,MESH,8,6,12,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor / framing corner horizontal.001,04 Studio • 01 Suspended displays,MESH,8,6,12,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor / framing corner horizontal.002,04 Studio • 01 Suspended displays,MESH,8,6,12,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor / framing corner horizontal.003,04 Studio • 01 Suspended displays,MESH,8,6,12,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor / framing corner horizontal.004,04 Studio • 01 Suspended displays,MESH,8,6,12,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor / framing corner horizontal.005,04 Studio • 01 Suspended displays,MESH,8,6,12,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor / framing corner horizontal.006,04 Studio • 01 Suspended displays,MESH,8,6,12,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor / framing corner horizontal.007,04 Studio • 01 Suspended displays,MESH,8,6,12,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor / framing corner vertical,04 Studio • 01 Suspended displays,MESH,8,6,12,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor / framing corner vertical.001,04 Studio • 01 Suspended displays,MESH,8,6,12,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor / framing corner vertical.002,04 Studio • 01 Suspended displays,MESH,8,6,12,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor / framing corner vertical.003,04 Studio • 01 Suspended displays,MESH,8,6,12,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor / framing corner vertical.004,04 Studio • 01 Suspended displays,MESH,8,6,12,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor / framing corner vertical.005,04 Studio • 01 Suspended displays,MESH,8,6,12,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor / framing corner vertical.006,04 Studio • 01 Suspended displays,MESH,8,6,12,1,2,0,1,1,0,0,0,0,0,0
+04 Monitor / framing corner vertical.007,04 Studio • 01 Suspended displays,MESH,8,6,12,1,2,0,1,1,0,0,0,0,0,0
+05 / MORE WORK backing,Field Terminal • Journey stops (02 installed),MESH,8,6,12,1,4,1,1,0,1,0,0,0,0,1
+05 / clerestory mullion 1,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+05 / clerestory mullion 2,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+05 / clerestory mullion 3,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+05 / clerestory mullion 4,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+05 / clerestory mullion 5,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+05 / clerestory mullion 6,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,2,1,1,0,0,0,0,0,0,0
+05 / clerestory mullion 7,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,2,1,1,0,0,0,0,0,0,0
+05 / mottled high transom inset 1,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+05 / mottled high transom inset 2,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+05 / mottled high transom inset 3,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+05 / mottled high transom inset 4,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+05 / mottled high transom inset 5,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+05 / mottled high transom inset 6,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,2,1,1,0,0,0,0,0,0,0
+05 / new projecting workshop lintel,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,4,1,1,0,1,0,0,0,0,1
+05 / north workshop backing,Commons • 01 Structure,MESH,8,6,12,1,4,1,1,0,1,0,0,0,0,1
+05 / workshop end pier,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,4,1,1,0,1,0,0,0,0,1
+05 / workshop pier,Commons • 01 Structure,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+05 / workshop return wing,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,5,1,1,1,1,0,0,0,0,1
+05 / workshop service transom sill,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,4,1,1,0,1,0,0,0,0,1
+06 / EXPERIENCE backing,Field Terminal • Journey stops (02 installed),MESH,8,6,12,1,3,1,0,0,0,1,0,0,0,1
+06 / archive end cap,Commons • 01 Structure,MESH,8,6,12,1,4,1,1,0,0,1,0,0,0,1
+06 / board-form shadow joint 1,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,1,0,0,0,1,0,0,0,1
+06 / board-form shadow joint 2,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,1,0,0,0,1,0,0,0,1
+06 / poured-in shelf ledge,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,1,0,0,0,1,0,0,0,1
+06 / transfer channel over archive wall,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,1,0,0,0,1,0,0,0,1
+06 / west archive backing,Commons • 01 Structure,MESH,8,6,12,1,3,1,0,0,0,1,0,0,0,1
+06 / west archive ceiling return,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,4,1,1,0,0,1,0,0,0,1
+06 / west reveal fin 1,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,1,0,0,0,1,0,0,0,1
+06 / west reveal fin 2,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,3,1,0,0,0,1,0,0,0,1
+07 / LIFE BEYOND backing,Field Terminal • Journey stops (02 installed),MESH,8,6,12,1,1,0,0,0,0,0,1,0,0,0
+07 / cheek at home alcove,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,2,0,0,0,0,0,1,0,0,1
+07 / personal wall,Commons • 01 Structure,MESH,8,6,12,1,2,0,0,0,0,0,1,0,0,1
+07 / porch reveal and canopy,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,2,0,0,0,0,0,1,0,0,1
+07 Print / ivory instant-film frame,07 • Polaroid photo wall,MESH,8,6,12,1,1,0,0,0,0,0,1,0,0,0
+07 Print / ivory instant-film frame.001,07 • Polaroid photo wall,MESH,8,6,12,1,1,0,0,0,0,0,1,0,0,0
+07 Print / ivory instant-film frame.002,07 • Polaroid photo wall,MESH,8,6,12,1,1,0,0,0,0,0,1,0,0,0
+07 Print / ivory instant-film frame.003,07 • Polaroid photo wall,MESH,8,6,12,1,1,0,0,0,0,0,1,0,0,0
+07 Print / ivory instant-film frame.004,07 • Polaroid photo wall,MESH,8,6,12,1,1,0,0,0,0,0,1,0,0,0
+07 Print / ivory instant-film frame.005,07 • Polaroid photo wall,MESH,8,6,12,1,1,0,0,0,0,0,1,0,0,0
+07 Print / ivory instant-film frame.006,07 • Polaroid photo wall,MESH,8,6,12,1,1,0,0,0,0,0,1,0,0,0
+07 Print / ivory instant-film frame.007,07 • Polaroid photo wall,MESH,8,6,12,1,1,0,0,0,0,0,1,0,0,0
+07 Print / narrow strip of tape,07 • Polaroid photo wall,MESH,8,6,12,1,1,0,0,0,0,0,1,0,0,0
+07 Print / narrow strip of tape.001,07 • Polaroid photo wall,MESH,8,6,12,1,1,0,0,0,0,0,1,0,0,0
+07 Print / narrow strip of tape.002,07 • Polaroid photo wall,MESH,8,6,12,1,1,0,0,0,0,0,1,0,0,0
+07 Print / narrow strip of tape.003,07 • Polaroid photo wall,MESH,8,6,12,1,1,0,0,0,0,0,1,0,0,0
+08 / ART GALLERY backing,Field Terminal • Journey stops (02 installed),MESH,8,6,12,1,1,0,0,0,0,0,0,1,0,0
+08 / Door insert.001,Field Terminal • Journey stops (02 installed),MESH,8,6,12,1,1,0,0,0,0,0,0,1,0,0
+08 / Recessed gallery portal,Field Terminal • Journey stops (02 installed),MESH,8,6,12,1,1,0,0,0,0,0,0,1,0,0
+08 / art door left jamb,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,2,0,0,0,0,0,1,1,0,0
+08 / art door recess header,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,1,0,0,0,0,0,0,1,0,0
+08 / portal alcove side,Commons • 01 Structure,MESH,8,6,12,1,1,0,0,0,0,0,0,1,0,0
+08 / portal wall,Commons • 01 Structure,MESH,8,6,12,1,2,0,0,0,0,0,1,1,0,0
+08/09 / GALLERY  /  LOOKOUT backing,Field Terminal • Journey stops (02 installed),MESH,8,6,12,1,2,0,0,0,0,0,0,1,0,1
+Crossroads / wayfinding mast,Field Terminal • Journey stops (02 installed),MESH,8,6,12,1,1,0,0,0,0,0,0,0,0,1
+Ground / cistern maintenance plinth,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,1,0,1,0,0,0,0,0,0,0
+Ground / fill and pressure service panel,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,2,0,1,0,0,0,0,0,0,1
+Ground / rain station ventilation header,Working Conservatory • 01 Interior architecture,MESH,8,6,12,1,2,0,1,0,0,0,0,0,0,1
+Kiosk / captive face screw slot,Field Terminal • 02 Controls and service details,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / captive face screw slot.001,Field Terminal • 02 Controls and service details,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / captive face screw slot.002,Field Terminal • 02 Controls and service details,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / captive face screw slot.003,Field Terminal • 02 Controls and service details,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / hatch captive bolt slot,Field Terminal • 02 Controls and service details,MESH,8,6,12,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / hatch captive bolt slot.001,Field Terminal • 02 Controls and service details,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / hatch captive bolt slot.002,Field Terminal • 02 Controls and service details,MESH,8,6,12,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / hatch captive bolt slot.003,Field Terminal • 02 Controls and service details,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / lock cut,Field Terminal • 02 Controls and service details,MESH,8,6,12,1,1,0,0,0,0,0,0,0,0,1
+Kiosk / pressed key notch,Field Terminal • 02 Controls and service details,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / pressed key notch.001,Field Terminal • 02 Controls and service details,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / pressed key notch.002,Field Terminal • 02 Controls and service details,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / rail screw slot,Field Terminal • 02 Controls and service details,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / rail screw slot.001,Field Terminal • 02 Controls and service details,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+Kiosk / selector witness mark,Field Terminal • 02 Controls and service details,MESH,8,6,12,1,2,1,0,0,0,0,0,0,0,1
+Lower arc • 03 — open tread 01 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,2,0,1,0,0,0,0,0,0,1
+Lower arc • 03 — open tread 02 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,1,0,1,0,0,0,0,0,0,0
+Lower arc • 03 — open tread 03 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,1,0,1,0,0,0,0,0,0,0
+Lower arc • 03 — open tread 04 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,1,0,1,0,0,0,0,0,0,0
+Lower arc • 03 — open tread 05 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,1,0,1,0,0,0,0,0,0,0
+Lower arc • 03 — open tread 06 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,1,0,1,0,0,0,0,0,0,0
+Lower arc • 03 — open tread 07 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,1,0,1,0,0,0,0,0,0,0
+Lower arc • 03 — open tread 08 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,1,0,1,0,0,0,0,0,0,0
+Lower arc • 03 — open tread 09 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,1,0,1,0,0,0,0,0,0,0
+Lower arc • 03 — open tread 10 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,2,0,1,0,0,0,0,0,0,1
+Lower arc • 03 — open tread 11 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,2,0,1,0,0,0,0,0,0,1
+Lower arc • 03 — open tread 12 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,2,0,1,0,0,0,0,0,0,1
+Lower arc • 03 — open tread 13 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,2,0,1,0,0,0,0,0,0,1
+Lower arc • 03 — open tread 14 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,2,0,1,0,0,0,0,0,0,1
+Lower arc • 03 — open tread 15 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,2,0,1,0,0,0,0,0,0,1
+Lower arc • 03 — open tread 16 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,2,0,1,0,0,0,0,0,0,1
+Lower arc • 03 — open tread 17 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,2,0,1,0,0,0,0,0,0,1
+Lower arc • 03 — open tread 18 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+Passive cooling / baffle 1,Commons • Canopy court infrastructure,MESH,8,6,12,1,4,1,1,0,1,0,0,0,0,1
+Passive cooling / baffle 2,Commons • Canopy court infrastructure,MESH,8,6,12,1,4,1,1,0,1,0,0,0,0,1
+Passive cooling / baffle 3,Commons • Canopy court infrastructure,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+Rain circuit / planted filter channel,Commons • Canopy court infrastructure,MESH,8,6,12,1,2,0,1,0,0,0,0,0,0,1
+Raked concrete support / 02,Commons • 01 Structure,MESH,8,6,12,1,6,1,1,1,1,0,0,0,1,1
+Raked concrete support / 03,Commons • 01 Structure,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+Raked concrete support / 04,Commons • 01 Structure,MESH,8,6,12,1,4,0,1,1,0,0,0,0,1,1
+Raked concrete support / 05,Commons • 01 Structure,MESH,8,6,12,1,3,0,1,0,0,0,0,1,1,0
+Raked concrete support / 06,Commons • 01 Structure,MESH,8,6,12,1,2,0,1,0,0,0,0,0,0,1
+Upper arc • open tread 01 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+Upper arc • open tread 02 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+Upper arc • open tread 03 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+Upper arc • open tread 04 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+Upper arc • open tread 05 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+Upper arc • open tread 06 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+Upper arc • open tread 07 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+Upper arc • open tread 08 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+Upper arc • open tread 09 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,3,1,1,0,0,0,0,0,0,1
+Upper arc • open tread 10 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,2,0,1,0,0,0,0,0,0,1
+Upper arc • open tread 11 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,2,0,1,0,0,0,0,0,0,1
+Upper arc • open tread 12 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,1,0,0,0,0,0,0,0,0,1
+Upper arc • open tread 13 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,1,0,0,0,0,0,0,0,0,1
+Upper arc • open tread 14 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,1,0,0,0,0,0,0,0,0,1
+Upper arc • open tread 15 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,1,0,0,0,0,0,0,0,0,1
+Upper arc • open tread 16 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,1,0,0,0,0,0,0,0,0,1
+Upper arc • open tread 17 [Commons],Commons • 02 Ribbon stair,MESH,8,6,12,1,1,0,0,0,0,0,0,0,0,1
+Console ref / function glyph,04 Studio • Project console and accessories,FONT,12,10,10,1,2,0,1,1,0,0,0,0,0,0
+07_PHOTO_01_UV,07 • Polaroid photo wall,MESH,4,1,2,1,1,0,0,0,0,0,1,0,0,0
+07_PHOTO_02_UV,07 • Polaroid photo wall,MESH,4,1,2,1,1,0,0,0,0,0,1,0,0,0
+07_PHOTO_03_UV,07 • Polaroid photo wall,MESH,4,1,2,1,1,0,0,0,0,0,1,0,0,0
+07_PHOTO_04_UV,07 • Polaroid photo wall,MESH,4,1,2,1,1,0,0,0,0,0,1,0,0,0
+07_PHOTO_05_UV,07 • Polaroid photo wall,MESH,4,1,2,1,1,0,0,0,0,0,1,0,0,0
+07_PHOTO_06_UV,07 • Polaroid photo wall,MESH,4,1,2,1,1,0,0,0,0,0,1,0,0,0
+07_PHOTO_07_UV,07 • Polaroid photo wall,MESH,4,1,2,1,1,0,0,0,0,0,1,0,0,0
+07_PHOTO_08_UV,07 • Polaroid photo wall,MESH,4,1,2,1,1,0,0,0,0,0,1,0,0,0
+Console ref / legend 1,04 Studio • Project console and accessories,FONT,4,2,2,1,2,0,1,1,0,0,0,0,0,0
+Preview / fine printed scan accent,Field Terminal • 03 Removable screen preview,MESH,4,1,2,1,2,1,0,0,0,0,0,0,0,1
+Preview / fine printed scan accent.001,Field Terminal • 03 Removable screen preview,MESH,4,1,2,1,2,1,0,0,0,0,0,0,0,1
+Preview / fine printed scan accent.002,Field Terminal • 03 Removable screen preview,MESH,4,1,2,1,2,1,0,0,0,0,0,0,0,1
+Preview / fine printed scan accent.003,Field Terminal • 03 Removable screen preview,MESH,4,1,2,1,2,1,0,0,0,0,0,0,0,1
+Preview / framing guide,Field Terminal • 03 Removable screen preview,MESH,4,1,2,1,2,1,0,0,0,0,0,0,0,1
+Preview / framing guide.001,Field Terminal • 03 Removable screen preview,MESH,4,1,2,1,2,1,0,0,0,0,0,0,0,1
+Preview / framing guide.002,Field Terminal • 03 Removable screen preview,MESH,4,1,2,1,2,1,0,0,0,0,0,0,0,1
+Preview / framing guide.003,Field Terminal • 03 Removable screen preview,MESH,4,1,2,1,2,1,0,0,0,0,0,0,0,1
+Preview / framing guide.004,Field Terminal • 03 Removable screen preview,MESH,4,1,2,1,2,1,0,0,0,0,0,0,0,1
+Preview / framing guide.005,Field Terminal • 03 Removable screen preview,MESH,4,1,2,1,2,1,0,0,0,0,0,0,0,1
+Preview / framing guide.006,Field Terminal • 03 Removable screen preview,MESH,4,1,2,1,2,1,0,0,0,0,0,0,0,1
+Preview / framing guide.007,Field Terminal • 03 Removable screen preview,MESH,4,1,2,1,2,1,0,0,0,0,0,0,0,1

@@ -1,0 +1,388 @@
+{
+  "model": "models/backdrop.glb",
+  "layers": [
+    {
+      "node": "Backdrop / Airborne turbine lifting sails",
+      "noInk": true,
+      "useCelLighting": false,
+      "kind": "vertex-color-landscape",
+      "vertexColors": "Backdrop color"
+    },
+    {
+      "node": "Backdrop / Airship envelopes and turbine hubs",
+      "noInk": true,
+      "useCelLighting": false,
+      "kind": "vertex-color-landscape",
+      "vertexColors": "Backdrop color"
+    },
+    {
+      "node": "Backdrop / Airship fins and turbine rotors",
+      "noInk": true,
+      "useCelLighting": false,
+      "kind": "vertex-color-landscape",
+      "vertexColors": "Backdrop color"
+    },
+    {
+      "node": "Backdrop / Farm roofs",
+      "noInk": true,
+      "useCelLighting": false,
+      "kind": "vertex-color-landscape",
+      "vertexColors": "Backdrop color"
+    },
+    {
+      "node": "Backdrop / Hedges",
+      "noInk": true,
+      "useCelLighting": false,
+      "kind": "vertex-color-landscape",
+      "vertexColors": "Backdrop color"
+    },
+    {
+      "node": "Backdrop / Service road",
+      "noInk": true,
+      "useCelLighting": false,
+      "kind": "vertex-color-landscape",
+      "vertexColors": "Backdrop color"
+    },
+    {
+      "node": "Backdrop / Silos",
+      "noInk": true,
+      "useCelLighting": false,
+      "kind": "vertex-color-landscape",
+      "vertexColors": "Backdrop color"
+    },
+    {
+      "node": "Backdrop / Terrain",
+      "noInk": true,
+      "useCelLighting": false,
+      "kind": "vertex-color-landscape",
+      "vertexColors": "Backdrop color"
+    },
+    {
+      "node": "Backdrop / Tethers",
+      "noInk": true,
+      "useCelLighting": false,
+      "kind": "vertex-color-landscape",
+      "vertexColors": "Backdrop color"
+    },
+    {
+      "node": "Backdrop / Tree clumps and orchard",
+      "noInk": true,
+      "useCelLighting": false,
+      "kind": "vertex-color-landscape",
+      "vertexColors": "Backdrop color"
+    },
+    {
+      "node": "Backdrop / Tree trunks, farm walls and solar rows",
+      "noInk": true,
+      "useCelLighting": false,
+      "kind": "vertex-color-landscape",
+      "vertexColors": "Backdrop color"
+    },
+    {
+      "node": "Backdrop / core",
+      "noInk": true,
+      "useCelLighting": false,
+      "kind": "skyline",
+      "mask": "environment/core-mask.png",
+      "maskColorSpace": "linear",
+      "rgbaFallbackEmbeddedInGLB": true,
+      "radiusM": 1600.0,
+      "seamDegrees": 270.0,
+      "paletteLinear": [
+        [
+          0.27049779891967773,
+          0.26635560393333435,
+          0.35640013217926025
+        ],
+        [
+          0.3762621283531189,
+          0.44520118832588196,
+          0.3613067865371704
+        ],
+        [
+          0.6172065734863281,
+          0.577580451965332,
+          0.5028864741325378
+        ],
+        [
+          0.7991027235984802,
+          0.6239603757858276,
+          0.4125426113605499
+        ]
+      ],
+      "opacity": 1.0,
+      "maskThresholds": [
+        0.06499999761581421,
+        0.28999999165534973
+      ],
+      "paletteTransitions": [
+        [
+          0.3700000047683716,
+          0.6399999856948853
+        ],
+        [
+          0.6299999952316284,
+          0.8199999928474426
+        ],
+        [
+          0.8100000023841858,
+          0.9800000190734863
+        ]
+      ],
+      "rimWeight": 0.6499999761581421,
+      "bottomFade": [
+        0.0,
+        0.14000000059604645
+      ],
+      "rootHazeGain": 0.33000001311302185,
+      "hasSourceAlpha": false,
+      "depthWrite": false
+    },
+    {
+      "node": "Backdrop / distant",
+      "noInk": true,
+      "useCelLighting": false,
+      "kind": "skyline",
+      "mask": "environment/distant-mask.png",
+      "maskColorSpace": "linear",
+      "rgbaFallbackEmbeddedInGLB": true,
+      "radiusM": 4000.0,
+      "seamDegrees": 270.0,
+      "paletteLinear": [
+        [
+          0.27049779891967773,
+          0.26635560393333435,
+          0.35640013217926025
+        ],
+        [
+          0.3762621283531189,
+          0.44520118832588196,
+          0.3613067865371704
+        ],
+        [
+          0.6172065734863281,
+          0.577580451965332,
+          0.5028864741325378
+        ],
+        [
+          0.7991027235984802,
+          0.6239603757858276,
+          0.4125426113605499
+        ]
+      ],
+      "opacity": 0.7200000286102295,
+      "maskThresholds": [
+        0.06499999761581421,
+        0.28999999165534973
+      ],
+      "paletteTransitions": [
+        [
+          0.3700000047683716,
+          0.6399999856948853
+        ],
+        [
+          0.6299999952316284,
+          0.8199999928474426
+        ],
+        [
+          0.8100000023841858,
+          0.9800000190734863
+        ]
+      ],
+      "rimWeight": 0.6499999761581421,
+      "bottomFade": [
+        0.0,
+        0.14000000059604645
+      ],
+      "rootHazeGain": 0.33000001311302185,
+      "hasSourceAlpha": false,
+      "depthWrite": false
+    },
+    {
+      "node": "Backdrop / outer",
+      "noInk": true,
+      "useCelLighting": false,
+      "kind": "skyline",
+      "mask": "environment/outer-mask.png",
+      "maskColorSpace": "linear",
+      "rgbaFallbackEmbeddedInGLB": true,
+      "radiusM": 2500.0,
+      "seamDegrees": 270.0,
+      "paletteLinear": [
+        [
+          0.27049779891967773,
+          0.26635560393333435,
+          0.35640013217926025
+        ],
+        [
+          0.3762621283531189,
+          0.44520118832588196,
+          0.3613067865371704
+        ],
+        [
+          0.6172065734863281,
+          0.577580451965332,
+          0.5028864741325378
+        ],
+        [
+          0.7991027235984802,
+          0.6239603757858276,
+          0.4125426113605499
+        ]
+      ],
+      "opacity": 0.8799999952316284,
+      "maskThresholds": [
+        0.06499999761581421,
+        0.28999999165534973
+      ],
+      "paletteTransitions": [
+        [
+          0.3700000047683716,
+          0.6399999856948853
+        ],
+        [
+          0.6299999952316284,
+          0.8199999928474426
+        ],
+        [
+          0.8100000023841858,
+          0.9800000190734863
+        ]
+      ],
+      "rimWeight": 0.6499999761581421,
+      "bottomFade": [
+        0.0,
+        0.14000000059604645
+      ],
+      "rootHazeGain": 0.33000001311302185,
+      "hasSourceAlpha": false,
+      "depthWrite": false
+    },
+    {
+      "node": "Backdrop / outskirts",
+      "noInk": true,
+      "useCelLighting": false,
+      "kind": "skyline",
+      "mask": "environment/outskirts-mask.png",
+      "maskColorSpace": "linear",
+      "rgbaFallbackEmbeddedInGLB": true,
+      "radiusM": 1000.0,
+      "seamDegrees": 270.0,
+      "paletteLinear": [
+        [
+          0.27049779891967773,
+          0.26635560393333435,
+          0.35640013217926025
+        ],
+        [
+          0.3762621283531189,
+          0.44520118832588196,
+          0.3613067865371704
+        ],
+        [
+          0.6172065734863281,
+          0.577580451965332,
+          0.5028864741325378
+        ],
+        [
+          0.7991027235984802,
+          0.6239603757858276,
+          0.4125426113605499
+        ]
+      ],
+      "opacity": 1.0,
+      "maskThresholds": [
+        0.06499999761581421,
+        0.28999999165534973
+      ],
+      "paletteTransitions": [
+        [
+          0.3700000047683716,
+          0.6399999856948853
+        ],
+        [
+          0.6299999952316284,
+          0.8199999928474426
+        ],
+        [
+          0.8100000023841858,
+          0.9800000190734863
+        ]
+      ],
+      "rimWeight": 0.6499999761581421,
+      "bottomFade": [
+        0.0,
+        0.14000000059604645
+      ],
+      "rootHazeGain": 0.33000001311302185,
+      "hasSourceAlpha": false,
+      "depthWrite": false
+    },
+    {
+      "node": "Backdrop / Steppe towers · 00001",
+      "noInk": true,
+      "useCelLighting": false,
+      "kind": "skyline",
+      "mask": "environment/steppe-towers-mask.png",
+      "maskColorSpace": "linear",
+      "rgbaFallbackEmbeddedInGLB": true,
+      "radiusM": 1060.0,
+      "seamDegrees": 270.0,
+      "paletteLinear": [
+        [
+          0.21952620148658752,
+          0.23839756846427917,
+          0.3049873113632202
+        ],
+        [
+          0.3613067865371704,
+          0.41788506507873535,
+          0.34191441535949707
+        ],
+        [
+          0.5840784311294556,
+          0.5271151065826416,
+          0.43415364623069763
+        ],
+        [
+          0.715693473815918,
+          0.5840784311294556,
+          0.3915724754333496
+        ]
+      ],
+      "opacity": 1.0,
+      "maskThresholds": [
+        0.065,
+        0.29
+      ],
+      "paletteTransitions": [
+        [
+          0.3700000047683716,
+          0.6399999856948853
+        ],
+        [
+          0.6299999952316284,
+          0.8199999928474426
+        ],
+        [
+          0.8100000023841858,
+          0.9800000190734863
+        ]
+      ],
+      "rimWeight": 0.6499999761581421,
+      "bottomFade": [
+        0.0,
+        0.13500000536441803
+      ],
+      "rootHazeGain": 0.33000001311302185,
+      "hasSourceAlpha": true,
+      "depthWrite": false,
+      "model": "models/steppe-towers.glb"
+    }
+  ],
+  "notes": "Draw skyline rings back to front; no depth write for skyline rings; keep the backdrop out of cel outlines. The GLB embeds static alpha/color fallback; use masks for shader parity.",
+  "sceneModels": [
+    "models/backdrop.glb",
+    "models/steppe-towers.glb"
+  ]
+}

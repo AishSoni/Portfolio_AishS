@@ -1,14 +1,14 @@
 # Portfolio — Design Document
 
-**Status:** Art direction established; implementation and scene prototyping pending  
+**Status:** Art direction established; environment modelled and exported; runtime implementation pending  
 **Document scope:** Experience design, environment, rendering, typography, iconography, UI/UX, motion, colour, lighting, audio and technical constraints  
-**Working concept:** The Stairwell
+**Working concept:** The Courtyard
 
 ---
 
 ## 1. Project vision
 
-Create a personal portfolio that is experienced as a journey through a designed, inhabited-feeling 3D environment rather than as a conventional sequence of web sections. The visitor ascends a spiral staircase, encountering scenes, physical interfaces and personal moments that introduce the portfolio owner, their work, experiences, interests and ambitions.
+Create a personal portfolio that is experienced as a journey through a designed, inhabited-feeling 3D environment rather than as a conventional sequence of web sections. The visitor ascends a broad ribbon stair around a central sakura in a working conservatory courtyard, encountering scenes, physical interfaces and personal moments that introduce the portfolio owner, their work, experiences, interests and ambitions.
 
 The experience should communicate both technical ability and personal character. Engineering, design and creative work are presented through a cohesive environment rather than through a collection of unrelated visual effects. The portfolio should feel deliberate, expressive and memorable without sacrificing the usefulness of a conventional portfolio for recruiters or other visitors looking for specific information.
 
@@ -51,12 +51,13 @@ The intended result is a piece of optimistic future infrastructure: a designed h
 
 ### 2.2 Architectural language
 
-- The spiral staircase is the organizing architectural element and the primary route through the experience.
-- Use strong structural forms, large planar surfaces, bridges, landings, openings and layered sightlines across the stairwell.
+- The ascending ribbon stair — broad curved flights and landings wrapping a central sakura — is the organizing architectural element and the primary route through the experience.
+- Use strong structural forms, large planar surfaces, bridges, landings, openings and layered sightlines across the courtyard.
 - Introduce softer, more organic contours selectively, particularly where they serve spatial composition or contrast with angular structural forms.
 - Use architecture to frame the camera's view, provide negative space for typography and create recognizable pools of sunlight and shadow.
 - Concentrate visual detail around important scenes and objects rather than modelling every surface to the same level of complexity.
 - Maintain a distinction between monumental structural elements and intimate, human-scale details.
+- A distant solarpunk backdrop — skyline rings, fields, orchard and solar rows, wind turbines and airships, with a tower ring on the horizon — situates the courtyard within a living, sustainable region.
 
 ### 2.3 Vegetation and environmental detail
 
@@ -64,7 +65,7 @@ Overgrowth should generally read as cultivated abundance rather than neglect. Ha
 
 Potential environmental details include exposed pipes, irrigation systems, solar equipment, cables, ventilation machinery, functional signage and physical terminals. These are worldbuilding opportunities rather than mandatory assets. They should imply that the environment was designed to support everyday life.
 
-The placement, species, density and modelling approach for vegetation will be determined through representative scene prototypes.
+Vegetation is installed as cultivated ivy colonies and trough or hung planters, placed against checked sightlines so foliage softens the structure without blocking key compositions.
 
 ### 2.4 Visual references
 
@@ -117,7 +118,7 @@ A per-model size budget will be established during asset prototyping. Download s
 
 Spend geometric detail on recognizable silhouettes, sculptural architecture, important interactive props and vegetation that appears close to the camera. Simplify distant, repeated or rarely visible elements.
 
-The authored camera route provides an optimization advantage: the range of intended viewpoints is known in advance, so the level of detail and asset visibility can be planned around actual compositions.
+The   camera route provides an optimization advantage: the range of intended viewpoints is known in advance, so the level of detail and asset visibility can be planned around actual compositions.
 
 Exact asset budgets, shading bands, texture formats and performance thresholds are not yet locked. They should be derived from representative scenes on target devices.
 
@@ -156,7 +157,7 @@ Cinematic lighting primarily means strong compositions and clearly defined hard 
 
 A stationary or otherwise spatially consistent sun is a sensible starting point. Variations between scenes can be created through architecture, exposure, composition and material placement rather than requiring a time-of-day simulation.
 
-A practical lighting prototype may compare a dominant directional light, ambient or hemisphere lighting, authored cel-shading colour ramps, baked static shadows or ambient occlusion, and selective dynamic shadows. These techniques remain implementation options, not mandatory technical decisions.
+The exported scene carries baked ambient occlusion, which the cel shader should use to attenuate ambient light only, alongside a dominant directional sun. Cel-shading colour ramps and selective dynamic shadows remain implementation options, not mandatory technical decisions.
 
 ### 4.3 Emissive and interactive colours
 
@@ -343,7 +344,7 @@ Avoid constant pulsing, unnecessary floating HUD elements and excessive annotati
 The following are design recommendations to retain during implementation:
 
 - Keep persistent controls minimal and contextual controls discoverable.
-- Provide a direct route to important portfolio content without requiring the full stairwell ascent.
+- Provide a direct route to important portfolio content without requiring the full courtyard ascent.
 - Maintain readable content and visible focus states; avoid relying solely on colour or hover for essential information.
 - Ensure touch and keyboard users can access interactions that are demonstrated through desktop hover.
 - Offer reduced-motion alternatives that preserve content access and navigation.
@@ -364,7 +365,7 @@ Cubic ease-in-out is the default for camera approaches, surface transitions and 
 
 ### 8.2 On-rails scroll movement
 
-The main environment is traversed through authored, on-rails, scroll-based camera motion. The visitor controls progression along the journey, not an unrestricted free camera.
+The main environment is traversed through  , on-rails, scroll-based camera motion. The visitor controls progression along the journey, not an unrestricted free camera.
 
 Scroll input must be speed-locked or bounded so that aggressive wheel or trackpad input cannot break the experience, skip through transitions uncontrollably or create an unmanageable backlog of camera movement.
 
@@ -376,7 +377,7 @@ The motion system should account for:
 - Reversible journey progression where appropriate.
 - Clear handling of transitions between scroll travel, object interaction and flat content.
 
-The actual camera rails, orientation interpolation, section boundaries and input handling will be determined during scene prototyping.
+The camera rail is authored as a keyed path with baked station holds at each stage; scroll maps to progression along it while orientation and focal length interpolate between keys. Input handling and speed limits remain to be tuned against the authored rail.
 
 ### 8.3 Text motion
 
@@ -524,7 +525,7 @@ The effect is organized as two zones separated by the portrait's silhouette, bot
 - Preserve enough stillness and negative space for the statement to be appreciated.
 - Résumé control target opacity: 40%.
 
-The final copy is to be authored separately; no placeholder statement in the design discussion is treated as final portfolio copy.
+The final copy is to be   separately; no placeholder statement in the design discussion is treated as final portfolio copy.
 
 ### 9.4 Selected Work
 
@@ -535,7 +536,7 @@ Current selected projects:
 - **Sabha AI**
 - **Fabriik**
 
-Each project is introduced through a scenic composition featuring a table with a laptop on top. The laptop screen displays the corresponding project's main page. These scenes should integrate with the broader environment and make the work feel discovered within the world.
+Each project is introduced through a scenic workbench composition: wall-arm monitors above a standing desk, driven by a physical key console. Selecting a project key brings its main page to the corresponding display; a confirm key opens the write-up. These scenes integrate with the broader environment and make the work feel discovered within the world.
 
 Each project also provides:
 
@@ -552,7 +553,7 @@ Résumé control target opacity: 100%, upper-right corner.
 
 **Purpose:** Present a broader set of projects without giving every project the same treatment as the two flagship projects.
 
-Use the rotating circular word menu already explored in the experimental prototype. Project names form radial options extending outward from the centre.
+Use the rotating circular word menu explored in the experimental prototype, presented as a runtime-projected radial interface emitted from a puck at the scene's menu anchor. Project names form radial options extending outward from the centre.
 
 - The menu rotates while idle.
 - Hovering over an option interrupts ordinary rotation and aligns the selected word to a normal reading orientation.
@@ -569,8 +570,8 @@ Résumé control target opacity: 100%, upper-right corner.
 
 **Purpose:** Present the owner's two professional work experiences as a narrative rather than an abbreviated list of résumé bullets.
 
-- Use a timeline-like presentation.
-- Provide detailed write-ups for both work experiences.
+- Use an in-world archive timeline screen and per-role dossiers as the entry point, opening into a timeline-like presentation.
+- Provide detailed write-ups for both work experiences (PLUM and RE Sustainability), presented as dossiers.
 - Use flat editorial/layered compositions for substantial reading.
 - Fraunces handles the expressive headings; Plus Jakarta Sans handles editorial text; Atkinson handles dates and numerical typography.
 - Allow the composition and timeline to communicate progression without requiring autonomous entrance animations on every content block.
@@ -582,7 +583,7 @@ Résumé control target opacity: 100%, upper-right corner.
 
 **Purpose:** Communicate personality, interests and extracurricular experiences beyond academic and professional work.
 
-- Present a horizontally scrollable photographic section.
+- Present a horizontally scrollable photographic section built from eight replaceable in-world photo planes.
 - Use the owner's own photographs.
 - Include location tags and a concise phrase capturing the relevant extracurricular activity or glimpse.
 - Prioritize the photographs rather than surrounding them with excessive labels and decorative elements.
@@ -597,7 +598,7 @@ Résumé control target opacity: 40%.
 
 **Purpose:** Pay tribute to and showcase the owner's extensive artwork through a dedicated exhibition experience.
 
-The gallery is accessed through an optional physical door within the main environment. The visitor may choose to enter or continue along the portfolio journey.
+The gallery is accessed through an optional recessed portal and door at the journey's crossroads. The visitor may choose to enter or continue along the portfolio journey.
 
 - The art gallery is presented on a separate route.
 - Entering the gallery triggers a distinct transition/loading screen featuring the logo animation of the owner's separate art account.
@@ -612,7 +613,7 @@ Gallery layout, asset selection, mobile treatment and performance optimization m
 
 **Purpose:** Provide clear, practical ways for visitors to get in touch.
 
-- Present the owner's chosen contact avenues.
+- Present the owner's chosen contact avenues from an in-world call booth at the journey's end.
 - Provide an option to schedule a 15-minute call using Google Calendar.
 - Use straightforward controls and recognizable icons.
 - Retain the overall spatial design language while prioritizing usability.
@@ -737,6 +738,8 @@ A route/hash and session-state approach is a possible implementation, but the ex
 
 Earlier portfolio planning established a preference for an initial load around 8–10 seconds, with 15–20 seconds as an upper tolerance rather than a desirable target. Treat these as provisional experience goals until tested on representative devices and network conditions, not as measured results.
 
+The [performance SLO notes](profiling/performance-slo.md) record the Nothing Phone (1) baseline, Fast 4G profile, and per-frame draw-call guardrails. For the production portfolio, measure **time to first usable hero** separately from full-load time. Lazy-load optional assets in the production build; keep the full-load benchmark as the comparison baseline.
+
 ---
 
 ## 13. Production approach
@@ -745,9 +748,9 @@ The art direction is sufficiently established to proceed with prototypes. Furthe
 
 A proposed production order is:
 
-1. Build a representative architectural scene with the intended golden-hour lighting, cel shader, foliage and one interactable object.
+1. Load the exported courtyard scene and establish the intended golden-hour lighting, cel shader, foliage and one interactable object over it.
 2. Evaluate colour, shadow contrast, geometry budgets, texture simplicity and browser performance together.
-3. Establish the staircase route, camera compositions and bounded scroll motion.
+3. Bind the authored camera rail and its baked station holds to bounded scroll motion.
 4. Prototype the loading-to-hero transition and the physical kiosk.
 5. Validate one complete surface transition into an editorial page and back, including CRT treatment and render suspension; separately test retro print for layered pages.
 6. Establish the remaining scene compositions, typography placements and flat-page layouts using the locked design language.
@@ -765,7 +768,7 @@ This order is a suggested dependency-driven approach, not a fixed schedule or a 
 
 | Dimension | Decision |
 |---|---|
-| Overall concept | Spiral-staircase portfolio journey. |
+| Overall concept | Conservatory-courtyard portfolio journey ascended by a ribbon stair. |
 | Architecture | Eco-brutalism with cultivated overgrowth. |
 | Worldbuilding | Mediterranean solarpunk. |
 | Rendering | Stylized cel shading, simple textures, optimized moderately complex geometry. |
@@ -784,7 +787,7 @@ This order is a suggested dependency-driven approach, not a fixed schedule or a 
 | Interactable highlighting | Animated cel-shaded contours or borders. |
 | Hero portrait | Dual-zone velocity optical system: thin-film iridescence plus time-decaying mosaic portrait reveal on scanline CRT-LCD glass. |
 | Motion interpolation | Cubic interpolation with easing at both ends. |
-| Camera | On-rails scroll-based motion with speed locking. |
+| Camera | Authored keyed rail with baked station holds; on-rails scroll with speed locking. |
 | Text motion | Rack focus and off-screen-to-on-screen movement. |
 | Flat-page transitions | Surface transitions that establish the destination hierarchy. |
 | Editorial portal treatment | CRT. |
@@ -805,10 +808,10 @@ This order is a suggested dependency-driven approach, not a fixed schedule or a 
 | Exact colour tokens and shading ramps | Must be evaluated under the actual cel shader and lighting. |
 | Precise font sizes, spacing and non-statement weights | Depend on camera framing, negative space and responsive layouts. |
 | Rebus typography | Depends on how much visual space remains after geometry. |
-| Architectural geometry and individual scene composition | Requires authored camera and environment prototypes. |
+| Runtime cel look over the exported scene | Backdrop ink masking, ambient-only AO and the forward transparency pass remain to be implemented. |
 | Asset and scene-level rendering budgets | Require representative performance measurement. |
 | Atmospheric effects and depth-of-field implementation | Conditional on visual impact and cost. |
-| Exact camera curves, scroll-speed limits and timing | Require motion and input testing. |
+| Scroll-speed limits and input tuning against the authored rail | Require motion and input testing. |
 | CRT and retro-print filter intensity | Must preserve readability and surface-transition continuity. |
 | Flat-page component styling and editorial layouts | Refine with actual content and scene compositions. |
 | Global navigation and mobile-specific interactions | Must preserve usability without cluttering the journey. |

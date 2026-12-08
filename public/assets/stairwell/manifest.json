@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "scope": "site handoff",
+  "sourceScene": "Main",
+  "sourceBlendSha256": "2dbde4bdd7b2e070729867b05b143e3293953c85b690be781bf95bd5eed2e2e4",
+  "files": {
+    "README.md": {
+      "bytes": 3828,
+      "sha256": "d4fa45c71faf87ec43c70e068cb12e1f77aeab0531d0a83b0c6e7d402f080427"
+    },
+    "camera/bindings.json": {
+      "bytes": 10736,
+      "sha256": "6310057be873c134a5bf5f1951e0f23786399e1f3cef07ca0b52a963b2bed98d"
+    },
+    "camera/rail.csv": {
+      "bytes": 170998,
+      "sha256": "10e2172bb776443d764d16767dadc1422f17f55fcf3408cbceb1ccdc51fd9a09"
+    },
+    "camera/rail.json": {
+      "bytes": 1790,
+      "sha256": "a8b6403760c2877cb8947e4c1e996e5e8a83803e85e9575538fd553598826588"
+    },
+    "environment/backdrop.json": {
+      "bytes": 9391,
+      "sha256": "8e6db6a429dfac2a3be22f2b7c4180327ae5300c37ed0acbd3b9a6a988761205"
+    },
+    "environment/core-mask.png": {
+      "bytes": 3922,
+      "sha256": "c7d3f16f91511391d27c07c3dae8eb4919b932a34a9958d2dead4856c941fcb0"
+    },
+    "environment/distant-mask.png": {
+      "bytes": 4790,
+      "sha256": "ce6b9f22cba1280bfb20b32e8362fd41ea9ce96db61bac611546271ac61f015c"
+    },
+    "environment/fleet-motion.json": {
+      "bytes": 205632,
+      "sha256": "a85891a27a4bbe2bf0b016ae09233a22faf9873adcbcf941f491f67a74ee5e59"
+    },
+    "environment/lighting.json": {
+      "bytes": 769,
+      "sha256": "817bbbfc614477aebe2f2732805f09aef7bd37c3373f4482df6457b035978bbb"
+    },
+    "environment/outer-mask.png": {
+      "bytes": 4619,
+      "sha256": "c847a89075884035b6fbbf9684353c867bf24d36201a7aa412e8c3b9f4923585"
+    },
+    "environment/outskirts-mask.png": {
+      "bytes": 11877,
+      "sha256": "02a287cab656a3739d5cea1c74eaff9007afaba44ee4dd757c638916a89391ac"
+    },
+    "environment/sky-116-equirect.png": {
+      "bytes": 1054821,
+      "sha256": "d03bb9c3d3d5f2b027a4ff29d1da79d4793957c32bc6ee99b30b65c84bd532fb"
+    },
+    "environment/sky-116/nx.png": {
+      "bytes": 179321,
+      "sha256": "4635b3aab3f770fdc1cbe5532f4b6bcf960b2887d19bff53e5971ff6950acac8"
+    },
+    "environment/sky-116/ny.png": {
+      "bytes": 75768,
+      "sha256": "e98eec7dcf5481ca39a25186e3a1af518bbb3ee1a6abf45f70b486df03c15c21"
+    },
+    "environment/sky-116/nz.png": {
+      "bytes": 178886,
+      "sha256": "6b8548de593d44f0b55c153edb0b5980f421b4637089776e157630149ce76cfb"
+    },
+    "environment/sky-116/px.png": {
+      "bytes": 181306,
+      "sha256": "e87162a0a66a166c9d1f55b2baa37f49796d97b50de005564df5b16bfc759dd2"
+    },
+    "environment/sky-116/py.png": {
+      "bytes": 314148,
+      "sha256": "cc9a4bc2ae59ca232f493405cd22c6893d79316e5421ef94324388c96338016f"
+    },
+    "environment/sky-116/pz.png": {
+      "bytes": 185235,
+      "sha256": "ccb81d8226dcb07e0a41d16d575ade1fefc735ee116b8830eca76e960d3be15d"
+    },
+    "environment/steppe-towers-mask.png": {
+      "bytes": 20789,
+      "sha256": "4c21f69e98e3c2a9979418372075ddaa0d5031c1b7d17bb95cfbf0cc84fbe65c"
+    },
+    "environment/steppe.json": {
+      "bytes": 1365,
+      "sha256": "af3205b99b2dee55d99bd8cab56ae1d3fd46f3750805872ebceecfd16ba6dcd6"
+    },
+    "licenses/environment-sources.txt": {
+      "bytes": 640,
+      "sha256": "f1b7e4a1c52129928eb2f88577897b18c9372049b7197745d7458ba95a1c45d2"
+    },
+    "licenses/icon-attribution.txt": {
+      "bytes": 494,
+      "sha256": "406f648b042676918f654dfe29b1f2d1def5f9f535c5f97f0e70d8abcbb5dad1"
+    },
+    "licenses/ivy-attribution.txt": {
+      "bytes": 736,
+      "sha256": "962fe3b2e0ae35d789e89c6c7c20638d7b33c317bd905054250d003c1708bcd9"
+    },
+    "licenses/phosphor-mit.txt": {
+      "bytes": 1097,
+      "sha256": "549c8a86f7426da08cd5319404f1660871516656f3ed66a50111c4af36331e00"
+    },
+    "models/backdrop.glb": {
+      "bytes": 2245656,
+      "sha256": "0c683f40499d8147a99d4feec56e03ee1af25a8741b3d510c0dba05b685b6115"
+    },
+    "models/courtyard-sakura.glb": {
+      "bytes": 1010924,
+      "sha256": "f0b0c23945ecf0af270f26b0741234f261d7881b8c1d5c47b0cebc50e311cc4d"
+    },
+    "models/courtyard.glb": {
+      "bytes": 11877256,
+      "sha256": "9cba6f3c58c1082ff0abaef57b230a77e67aa679645aaeab46088b5a9275ea65"
+    },
+    "models/steppe-towers.glb": {
+      "bytes": 43848,
+      "sha256": "4f45550fbe0c93f33d0272ab804e211e4db27faa963c7253375b64b5983d09a8"
+    },
+    "textures/kiosk/portrait-color.png": {
+      "bytes": 466940,
+      "sha256": "fbb3f9c844fdc5da3b0477e7ce1f5e3578b7f43e9d61f10b6f8de03ceddb2421"
+    },
+    "textures/kiosk/solarpunk-portrait.png": {
+      "bytes": 2356814,
+      "sha256": "c7e6a95446af271cdfc2954ddfaca5247f1e6e773c0a901b09ece547ebecc46f"
+    }
+  },
+  "urlPrefix": "/assets/stairwell/",
+  "validation": {
+    "threeRevision": "187",
+    "glTFErrors": 0,
+    "glTFWarnings": 0,
+    "keyboardBindings": 16,
+    "textAnchors": 33,
+    "cameraSamples": 1193,
+    "foregroundPrimitives": 421
+  },
+  "sceneModels": [
+    "models/courtyard.glb",
+    "models/courtyard-sakura.glb",
+    "models/backdrop.glb",
+    "models/steppe-towers.glb"
+  ],
+  "environment": {
+    "lighting": "environment/lighting.json",
+    "backdrop": "environment/backdrop.json",
+    "skyEquirect": "environment/sky-116-equirect.png",
+    "skyCubemap": [
+      "environment/sky-116/px.png",
+      "environment/sky-116/nx.png",
+      "environment/sky-116/py.png",
+      "environment/sky-116/ny.png",
+      "environment/sky-116/pz.png",
+      "environment/sky-116/nz.png"
+    ]
+  }
+}

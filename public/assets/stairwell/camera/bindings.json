@@ -1,0 +1,408 @@
+{
+  "nodes": {
+    "04_CONSOLE_FUNCTION_KEY": {
+      "node": "04_CONSOLE_FUNCTION_KEY - Animatable",
+      "type": "MESH",
+      "pressLocalBlender": [
+        0,
+        0,
+        -1
+      ],
+      "suggestedTravelMeters": 0.004,
+      "binding": null
+    },
+    "04_DISPLAY_A_UV": {
+      "node": "04_DISPLAY_A_UV.001",
+      "type": "MESH"
+    },
+    "04_DISPLAY_B_UV": {
+      "node": "04_DISPLAY_B_UV.001",
+      "type": "MESH"
+    },
+    "04_KEY_R01_C01": {
+      "node": "04_KEY_R01_C01",
+      "type": "EMPTY",
+      "pressLocalBlender": [
+        0,
+        0,
+        -1
+      ],
+      "suggestedTravelMeters": 0.006,
+      "binding": null
+    },
+    "04_KEY_R01_C02": {
+      "node": "04_KEY_R01_C02",
+      "type": "EMPTY",
+      "pressLocalBlender": [
+        0,
+        0,
+        -1
+      ],
+      "suggestedTravelMeters": 0.006,
+      "binding": null
+    },
+    "04_KEY_R01_C05": {
+      "node": "04_KEY_R01_C05",
+      "type": "EMPTY",
+      "pressLocalBlender": [
+        0,
+        0,
+        -1
+      ],
+      "suggestedTravelMeters": 0.006,
+      "binding": null
+    },
+    "04_KEY_R01_C06": {
+      "node": "04_KEY_R01_C06",
+      "type": "EMPTY",
+      "pressLocalBlender": [
+        0,
+        0,
+        -1
+      ],
+      "suggestedTravelMeters": 0.006,
+      "binding": null
+    },
+    "04_KEY_R02_C01": {
+      "node": "04_KEY_R02_C01",
+      "type": "EMPTY",
+      "pressLocalBlender": [
+        0,
+        0,
+        -1
+      ],
+      "suggestedTravelMeters": 0.006,
+      "binding": null
+    },
+    "04_KEY_R02_C02": {
+      "node": "04_KEY_R02_C02",
+      "type": "EMPTY",
+      "pressLocalBlender": [
+        0,
+        0,
+        -1
+      ],
+      "suggestedTravelMeters": 0.006,
+      "binding": null
+    },
+    "04_KEY_R02_C03": {
+      "node": "04_KEY_R02_C03",
+      "type": "EMPTY",
+      "pressLocalBlender": [
+        0,
+        0,
+        -1
+      ],
+      "suggestedTravelMeters": 0.006,
+      "binding": null
+    },
+    "04_KEY_R02_C04": {
+      "node": "04_KEY_R02_C04",
+      "type": "EMPTY",
+      "pressLocalBlender": [
+        0,
+        0,
+        -1
+      ],
+      "suggestedTravelMeters": 0.006,
+      "binding": null
+    },
+    "04_KEY_R02_C05": {
+      "node": "04_KEY_R02_C05",
+      "type": "EMPTY",
+      "pressLocalBlender": [
+        0,
+        0,
+        -1
+      ],
+      "suggestedTravelMeters": 0.006,
+      "binding": null
+    },
+    "04_KEY_R02_C06": {
+      "node": "04_KEY_R02_C06",
+      "type": "EMPTY",
+      "pressLocalBlender": [
+        0,
+        0,
+        -1
+      ],
+      "suggestedTravelMeters": 0.006,
+      "binding": null
+    },
+    "04_KEY_R03_C01": {
+      "node": "04_KEY_R03_C01",
+      "type": "EMPTY",
+      "pressLocalBlender": [
+        0,
+        0,
+        -1
+      ],
+      "suggestedTravelMeters": 0.006,
+      "binding": null
+    },
+    "04_KEY_R03_C02": {
+      "node": "04_KEY_R03_C02",
+      "type": "EMPTY",
+      "pressLocalBlender": [
+        0,
+        0,
+        -1
+      ],
+      "suggestedTravelMeters": 0.006,
+      "binding": null
+    },
+    "04_KEY_R03_C06": {
+      "node": "04_KEY_R03_C06",
+      "type": "EMPTY",
+      "pressLocalBlender": [
+        0,
+        0,
+        -1
+      ],
+      "suggestedTravelMeters": 0.006,
+      "binding": null
+    },
+    "04_PROJECT_1_KEY": {
+      "node": "04_PROJECT_1_KEY",
+      "type": "EMPTY",
+      "pressLocalBlender": [
+        0,
+        0,
+        -1
+      ],
+      "suggestedTravelMeters": 0.006,
+      "binding": "select slot B"
+    },
+    "04_PROJECT_2_KEY": {
+      "node": "04_PROJECT_2_KEY",
+      "type": "EMPTY",
+      "pressLocalBlender": [
+        0,
+        0,
+        -1
+      ],
+      "suggestedTravelMeters": 0.006,
+      "binding": "select slot A"
+    },
+    "04_PROJECT_CONFIRM_SELECT": {
+      "node": "04_PROJECT_CONFIRM_SELECT",
+      "type": "EMPTY",
+      "pressLocalBlender": [
+        0,
+        0,
+        -1
+      ],
+      "suggestedTravelMeters": 0.006,
+      "binding": "confirm selected project"
+    },
+    "05_RADIAL_MENU_ANCHOR": {
+      "node": "05_RADIAL_MENU_ANCHOR.001",
+      "type": "EMPTY"
+    },
+    "06_DOSSIER_01 — PLUM.001": {
+      "node": "06_DOSSIER_01 — PLUM.001",
+      "type": "EMPTY"
+    },
+    "06_DOSSIER_02 — RE SUSTAINABILITY.001": {
+      "node": "06_DOSSIER_02 — RE SUSTAINABILITY.001",
+      "type": "EMPTY"
+    },
+    "06_TIMELINE_SCREEN_UV": {
+      "node": "06_TIMELINE_SCREEN_UV",
+      "type": "MESH"
+    },
+    "07_PHOTO_01_UV": {
+      "node": "07_PHOTO_01_UV.001",
+      "type": "MESH"
+    },
+    "07_PHOTO_02_UV": {
+      "node": "07_PHOTO_02_UV.001",
+      "type": "MESH"
+    },
+    "07_PHOTO_03_UV": {
+      "node": "07_PHOTO_03_UV.001",
+      "type": "MESH"
+    },
+    "07_PHOTO_04_UV": {
+      "node": "07_PHOTO_04_UV.001",
+      "type": "MESH"
+    },
+    "07_PHOTO_05_UV": {
+      "node": "07_PHOTO_05_UV.001",
+      "type": "MESH"
+    },
+    "07_PHOTO_06_UV": {
+      "node": "07_PHOTO_06_UV.001",
+      "type": "MESH"
+    },
+    "07_PHOTO_07_UV": {
+      "node": "07_PHOTO_07_UV.001",
+      "type": "MESH"
+    },
+    "07_PHOTO_08_UV": {
+      "node": "07_PHOTO_08_UV.001",
+      "type": "MESH"
+    },
+    "08 / Door insert.002": {
+      "node": "08 / Door insert.002",
+      "type": "MESH"
+    },
+    "08 / Recessed gallery portal.001": {
+      "node": "08 / Recessed gallery portal.001",
+      "type": "MESH"
+    },
+    "09 / CONTACT • Call booth.001": {
+      "node": "09 / CONTACT • Call booth.001",
+      "type": "EMPTY"
+    },
+    "Contact / booth approach anchor.001": {
+      "node": "Contact / booth approach anchor.001",
+      "type": "EMPTY"
+    },
+    "KIOSK_SCREEN_UV": {
+      "node": "KIOSK_SCREEN_UV.001",
+      "type": "MESH"
+    },
+    "Oculus east / Wind rotor": {
+      "node": "Oculus east / Wind rotor",
+      "type": "MESH"
+    },
+    "TEXT__02_FIELD_TERMINAL_WAYFINDING_001": {
+      "node": "TEXT__02_FIELD_TERMINAL_WAYFINDING_001",
+      "type": "EMPTY"
+    },
+    "TEXT__03_PHILOSOPHY_002": {
+      "node": "TEXT__03_PHILOSOPHY_002",
+      "type": "EMPTY"
+    },
+    "TEXT__04_MONITOR_A_REPLACEABLE_GRAPHIC_PLACEHOLDER_001": {
+      "node": "TEXT__04_MONITOR_A_REPLACEABLE_GRAPHIC_PLACEHOLDER_001",
+      "type": "EMPTY"
+    },
+    "TEXT__04_MONITOR_B_REPLACEABLE_GRAPHIC_PLACEHOLDER_001": {
+      "node": "TEXT__04_MONITOR_B_REPLACEABLE_GRAPHIC_PLACEHOLDER_001",
+      "type": "EMPTY"
+    },
+    "TEXT__04_SELECTED_WORK_002": {
+      "node": "TEXT__04_SELECTED_WORK_002",
+      "type": "EMPTY"
+    },
+    "TEXT__05_MORE_WORK_002": {
+      "node": "TEXT__05_MORE_WORK_002",
+      "type": "EMPTY"
+    },
+    "TEXT__06_DOSSIER_COMPANY_IMPRINT_002": {
+      "node": "TEXT__06_DOSSIER_COMPANY_IMPRINT_002",
+      "type": "EMPTY"
+    },
+    "TEXT__06_DOSSIER_COMPANY_IMPRINT_003": {
+      "node": "TEXT__06_DOSSIER_COMPANY_IMPRINT_003",
+      "type": "EMPTY"
+    },
+    "TEXT__06_DOSSIER_SMALL_CATALOG_NUMBER_002": {
+      "node": "TEXT__06_DOSSIER_SMALL_CATALOG_NUMBER_002",
+      "type": "EMPTY"
+    },
+    "TEXT__06_DOSSIER_SMALL_CATALOG_NUMBER_003": {
+      "node": "TEXT__06_DOSSIER_SMALL_CATALOG_NUMBER_003",
+      "type": "EMPTY"
+    },
+    "TEXT__06_EXPERIENCE_002": {
+      "node": "TEXT__06_EXPERIENCE_002",
+      "type": "EMPTY"
+    },
+    "TEXT__06_TIMELINE_CONTENT": {
+      "node": "TEXT__06_TIMELINE_CONTENT",
+      "type": "EMPTY"
+    },
+    "TEXT__07_LIFE_BEYOND_002": {
+      "node": "TEXT__07_LIFE_BEYOND_002",
+      "type": "EMPTY"
+    },
+    "TEXT__08_09_GALLERY_LOOKOUT_001": {
+      "node": "TEXT__08_09_GALLERY_LOOKOUT_001",
+      "type": "EMPTY"
+    },
+    "TEXT__08_ART_GALLERY_002": {
+      "node": "TEXT__08_ART_GALLERY_002",
+      "type": "EMPTY"
+    },
+    "TEXT__09_CONTACT_BOOTH_IDENTIFICATION_001": {
+      "node": "TEXT__09_CONTACT_BOOTH_IDENTIFICATION_001",
+      "type": "EMPTY"
+    },
+    "TEXT__CONSOLE_REF_CRT_HEADER_TYPE_001": {
+      "node": "TEXT__CONSOLE_REF_CRT_HEADER_TYPE_001",
+      "type": "EMPTY"
+    },
+    "TEXT__CONSOLE_REF_CRT_SMALL_CHANNEL_1_001": {
+      "node": "TEXT__CONSOLE_REF_CRT_SMALL_CHANNEL_1_001",
+      "type": "EMPTY"
+    },
+    "TEXT__CONSOLE_REF_CRT_SMALL_CHANNEL_2_001": {
+      "node": "TEXT__CONSOLE_REF_CRT_SMALL_CHANNEL_2_001",
+      "type": "EMPTY"
+    },
+    "TEXT__CONSOLE_REF_FUNCTION_GLYPH_001": {
+      "node": "TEXT__CONSOLE_REF_FUNCTION_GLYPH_001",
+      "type": "EMPTY"
+    },
+    "TEXT__CONSOLE_REF_LEGEND_0_001": {
+      "node": "TEXT__CONSOLE_REF_LEGEND_0_001",
+      "type": "EMPTY"
+    },
+    "TEXT__CONSOLE_REF_LEGEND_1_001": {
+      "node": "TEXT__CONSOLE_REF_LEGEND_1_001",
+      "type": "EMPTY"
+    },
+    "TEXT__CONSOLE_REF_LEGEND_2_001": {
+      "node": "TEXT__CONSOLE_REF_LEGEND_2_001",
+      "type": "EMPTY"
+    },
+    "TEXT__CONSOLE_REF_LEGEND_3_001": {
+      "node": "TEXT__CONSOLE_REF_LEGEND_3_001",
+      "type": "EMPTY"
+    },
+    "TEXT__CONSOLE_REF_SELECT_LEGEND_001": {
+      "node": "TEXT__CONSOLE_REF_SELECT_LEGEND_001",
+      "type": "EMPTY"
+    },
+    "TEXT__KIOSK_ENAMEL_STENCIL_001": {
+      "node": "TEXT__KIOSK_ENAMEL_STENCIL_001",
+      "type": "EMPTY"
+    },
+    "TEXT__KIOSK_EQUIPMENT_PLATE_TYPE_001": {
+      "node": "TEXT__KIOSK_EQUIPMENT_PLATE_TYPE_001",
+      "type": "EMPTY"
+    },
+    "TEXT__KIOSK_EQUIPMENT_SUPPLY_NOTE_001": {
+      "node": "TEXT__KIOSK_EQUIPMENT_SUPPLY_NOTE_001",
+      "type": "EMPTY"
+    },
+    "TEXT__KIOSK_SMALL_CONTROL_LABEL_001": {
+      "node": "TEXT__KIOSK_SMALL_CONTROL_LABEL_001",
+      "type": "EMPTY"
+    },
+    "TEXT__PREVIEW_MODE_001": {
+      "node": "TEXT__PREVIEW_MODE_001",
+      "type": "EMPTY"
+    },
+    "TEXT__PREVIEW_NAME_001": {
+      "node": "TEXT__PREVIEW_NAME_001",
+      "type": "EMPTY"
+    },
+    "TEXT__PREVIEW_PORTRAIT_OVERLAY_NOTE_001": {
+      "node": "TEXT__PREVIEW_PORTRAIT_OVERLAY_NOTE_001",
+      "type": "EMPTY"
+    },
+    "TEXT__PREVIEW_TINY_INTRO_001": {
+      "node": "TEXT__PREVIEW_TINY_INTRO_001",
+      "type": "EMPTY"
+    }
+  },
+  "model": "models/courtyard.glb",
+  "axisConversion": "Blender → glTF: (x,z,-y); use actual exported node local axes for transforms.",
+  "warmStartFrame": 1,
+  "ao": "Use the GLB occlusionTexture texture and UV set; apply only to ambient fill in the custom cel renderer.",
+  "dynamicContent": "Kiosk portrait kit included. Project creative, timeline content and photo wall imagery are swappable runtime content, not supplied by this Blender scene."
+}

@@ -1,0 +1,912 @@
+batch_variant,zone,material,output_group_index,source_glb_node
+studio,04 Monitor A and mount,04 Studio • slate,1,04 Arm A / concrete mounting plate.001
+studio,04 Monitor A and mount,04 Studio • slate,1,04 Arm A / elbow pivot.001
+studio,04 Monitor A and mount,04 Studio • slate,1,04 Arm A / wall pivot.001
+studio,04 Monitor A and mount,04 Studio • slate,1,04 Arm A / wrist pivot.001
+studio,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / lower inner frame ferrule.001
+studio,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / lower inner hub ferrule.001
+studio,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / lower outer frame ferrule.001
+studio,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / lower outer hub ferrule.001
+studio,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / upper inner frame ferrule.001
+studio,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / upper inner hub ferrule.001
+studio,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / upper outer frame ferrule.001
+studio,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / upper outer hub ferrule.001
+studio,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / VESA swivel pad.001
+studio,04 Monitor A and mount,04 Studio • ochre,2,04 Arm A / elbow pivot ochre collar.001
+studio,04 Monitor A and mount,04 Studio • ochre,2,04 Arm A / wall pivot ochre collar.001
+studio,04 Monitor A and mount,04 Studio • ochre,2,04 Arm A / wrist pivot ochre collar.001
+studio,04 Monitor A and mount,04 Studio • metal,3,04 Arm A / exposed wall bolt.004
+studio,04 Monitor A and mount,04 Studio • metal,3,04 Arm A / exposed wall bolt.005
+studio,04 Monitor A and mount,04 Studio • metal,3,04 Arm A / exposed wall bolt.006
+studio,04 Monitor A and mount,04 Studio • metal,3,04 Arm A / exposed wall bolt.007
+studio,04 Monitor A and mount,04 Studio • porcelain,4,04 Arm A / front link.002
+studio,04 Monitor A and mount,04 Studio • porcelain,4,04 Arm A / front link.003
+studio,04 Monitor A and mount,04 Studio • porcelain,4,04 Monitor A / floating porcelain bezel.001
+studio,04 Monitor A and mount,04 Studio • petrol,5,04 Arm A / swivel neck.001
+studio,04 Monitor A and mount,04 Studio • petrol,5,04 Arm A / upper fork.002
+studio,04 Monitor A and mount,04 Studio • petrol,5,04 Arm A / upper fork.003
+studio,04 Monitor A and mount,04 Studio • petrol,5,04 Monitor A / lower driver rail.001
+studio,04 Monitor A and mount,04 Studio • petrol,5,04 Monitor A / open-backed perimeter casting.001
+studio,04 Monitor B and mount,04 Studio • slate,6,04 Arm B / concrete mounting plate.001
+studio,04 Monitor B and mount,04 Studio • slate,6,04 Arm B / elbow pivot.001
+studio,04 Monitor B and mount,04 Studio • slate,6,04 Arm B / wall pivot.001
+studio,04 Monitor B and mount,04 Studio • slate,6,04 Arm B / wrist pivot.001
+studio,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / lower inner frame ferrule.001
+studio,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / lower inner hub ferrule.001
+studio,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / lower outer frame ferrule.001
+studio,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / lower outer hub ferrule.001
+studio,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / upper inner frame ferrule.001
+studio,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / upper inner hub ferrule.001
+studio,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / upper outer frame ferrule.001
+studio,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / upper outer hub ferrule.001
+studio,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / VESA swivel pad.001
+studio,04 Monitor B and mount,04 Studio • ochre,7,04 Arm B / elbow pivot ochre collar.001
+studio,04 Monitor B and mount,04 Studio • ochre,7,04 Arm B / wall pivot ochre collar.001
+studio,04 Monitor B and mount,04 Studio • ochre,7,04 Arm B / wrist pivot ochre collar.001
+studio,04 Monitor B and mount,04 Studio • metal,8,04 Arm B / exposed wall bolt.004
+studio,04 Monitor B and mount,04 Studio • metal,8,04 Arm B / exposed wall bolt.005
+studio,04 Monitor B and mount,04 Studio • metal,8,04 Arm B / exposed wall bolt.006
+studio,04 Monitor B and mount,04 Studio • metal,8,04 Arm B / exposed wall bolt.007
+studio,04 Monitor B and mount,04 Studio • porcelain,9,04 Arm B / front link.002
+studio,04 Monitor B and mount,04 Studio • porcelain,9,04 Arm B / front link.003
+studio,04 Monitor B and mount,04 Studio • porcelain,9,04 Monitor B / floating porcelain bezel.001
+studio,04 Monitor B and mount,04 Studio • petrol,10,04 Arm B / swivel neck.001
+studio,04 Monitor B and mount,04 Studio • petrol,10,04 Arm B / upper fork.002
+studio,04 Monitor B and mount,04 Studio • petrol,10,04 Arm B / upper fork.003
+studio,04 Monitor B and mount,04 Studio • petrol,10,04 Monitor B / lower driver rail.001
+studio,04 Monitor B and mount,04 Studio • petrol,10,04 Monitor B / open-backed perimeter casting.001
+studio,04 Desk,04 Studio • metal,11,04 Desk / anchor bolt.004
+studio,04 Desk,04 Studio • metal,11,04 Desk / anchor bolt.005
+studio,04 Desk,04 Studio • metal,11,04 Desk / anchor bolt.006
+studio,04 Desk,04 Studio • metal,11,04 Desk / anchor bolt.007
+studio,04 Desk,04 Studio • metal,11,04 Desk / saddle bracket.002
+studio,04 Desk,04 Studio • metal,11,04 Desk / saddle bracket.003
+studio,04 Desk,04 Studio • slate,12,04 Desk / bolted foot.002
+studio,04 Desk,04 Studio • slate,12,04 Desk / bolted foot.003
+studio,04 Desk,04 Studio • slate,12,04 Desk / long rear cable raceway.001
+studio,04 Desk,04 Console • navy,13,04 Desk / extension cantilever stay.002
+studio,04 Desk,04 Console • navy,13,04 Desk / extension cantilever stay.003
+studio,04 Desk,04 Studio • petrol,14,04 Desk / raked leg.002
+studio,04 Desk,04 Studio • petrol,14,04 Desk / raked leg.003
+studio,04 Desk,04 Studio • petrol,14,04 Desk / shadow fascia.001
+studio,04 Monitor A and mount,04 Studio • blank,15,04 Monitor / framing corner horizontal.008
+studio,04 Monitor A and mount,04 Studio • blank,15,04 Monitor / framing corner horizontal.009
+studio,04 Monitor A and mount,04 Studio • blank,15,04 Monitor / framing corner horizontal.010
+studio,04 Monitor A and mount,04 Studio • blank,15,04 Monitor / framing corner horizontal.011
+studio,04 Monitor A and mount,04 Studio • blank,15,04 Monitor / framing corner vertical.008
+studio,04 Monitor A and mount,04 Studio • blank,15,04 Monitor / framing corner vertical.009
+studio,04 Monitor A and mount,04 Studio • blank,15,04 Monitor / framing corner vertical.010
+studio,04 Monitor A and mount,04 Studio • blank,15,04 Monitor / framing corner vertical.011
+studio,04 Monitor A and mount,04 Studio • ink,16,04 Monitor A / cooling slot.007
+studio,04 Monitor A and mount,04 Studio • ink,16,04 Monitor A / cooling slot.008
+studio,04 Monitor A and mount,04 Studio • ink,16,04 Monitor A / cooling slot.009
+studio,04 Monitor A and mount,04 Studio • ink,16,04 Monitor A / cooling slot.010
+studio,04 Monitor A and mount,04 Studio • ink,16,04 Monitor A / cooling slot.011
+studio,04 Monitor A and mount,04 Studio • ink,16,04 Monitor A / cooling slot.012
+studio,04 Monitor A and mount,04 Studio • ink,16,04 Monitor A / cooling slot.013
+studio,04 Monitor A and mount,04 Studio • ink,16,04 Monitor A / inner gasket.001
+studio,04 Monitor A and mount,04 Studio • Satin graphite support rods,17,04 Monitor A / lower inner thin frame rod.001
+studio,04 Monitor A and mount,04 Studio • Satin graphite support rods,17,04 Monitor A / lower outer thin frame rod.001
+studio,04 Monitor A and mount,04 Studio • Satin graphite support rods,17,04 Monitor A / upper inner thin frame rod.001
+studio,04 Monitor A and mount,04 Studio • Satin graphite support rods,17,04 Monitor A / upper outer thin frame rod.001
+studio,04 Monitor B and mount,04 Studio • blank,18,04 Monitor / framing corner horizontal.012
+studio,04 Monitor B and mount,04 Studio • blank,18,04 Monitor / framing corner horizontal.013
+studio,04 Monitor B and mount,04 Studio • blank,18,04 Monitor / framing corner horizontal.014
+studio,04 Monitor B and mount,04 Studio • blank,18,04 Monitor / framing corner horizontal.015
+studio,04 Monitor B and mount,04 Studio • blank,18,04 Monitor / framing corner vertical.012
+studio,04 Monitor B and mount,04 Studio • blank,18,04 Monitor / framing corner vertical.013
+studio,04 Monitor B and mount,04 Studio • blank,18,04 Monitor / framing corner vertical.014
+studio,04 Monitor B and mount,04 Studio • blank,18,04 Monitor / framing corner vertical.015
+studio,04 Monitor B and mount,04 Studio • ink,19,04 Monitor B / cooling slot.007
+studio,04 Monitor B and mount,04 Studio • ink,19,04 Monitor B / cooling slot.008
+studio,04 Monitor B and mount,04 Studio • ink,19,04 Monitor B / cooling slot.009
+studio,04 Monitor B and mount,04 Studio • ink,19,04 Monitor B / cooling slot.010
+studio,04 Monitor B and mount,04 Studio • ink,19,04 Monitor B / cooling slot.011
+studio,04 Monitor B and mount,04 Studio • ink,19,04 Monitor B / cooling slot.012
+studio,04 Monitor B and mount,04 Studio • ink,19,04 Monitor B / cooling slot.013
+studio,04 Monitor B and mount,04 Studio • ink,19,04 Monitor B / inner gasket.001
+studio,04 Monitor B and mount,04 Studio • Satin graphite support rods,20,04 Monitor B / lower inner thin frame rod.001
+studio,04 Monitor B and mount,04 Studio • Satin graphite support rods,20,04 Monitor B / lower outer thin frame rod.001
+studio,04 Monitor B and mount,04 Studio • Satin graphite support rods,20,04 Monitor B / upper inner thin frame rod.001
+studio,04 Monitor B and mount,04 Studio • Satin graphite support rods,20,04 Monitor B / upper outer thin frame rod.001
+studio,04 Mug,04 Desk Props • glaze,21,Mug / double-walled glazed ceramic.001
+studio,04 Mug,04 Desk Props • glaze,21,Mug / rounded loop handle.001
+studio,04 Console chassis,04 Console Reference • graphite,22,Console ref / graphite lower casting.001
+studio,04 Console chassis,04 Console Reference • graphite,22,Console ref / raised graphite face.001
+studio,04 Console chassis,04 Console Reference • graphite,22,Console ref / rolled hinge rail.001
+studio,04 Console chassis,04 Console Reference • rim green,23,Console ref / hairline lower seam.001
+studio,04 Console chassis,04 Console Reference • rim green,23,Console ref / green undercut perimeter.001
+studio,04 Console chassis,04 Console Reference • charcoal,24,Console ref / auxiliary narrow line.001
+studio,04 Console chassis,04 Console Reference • charcoal,24,Console ref / auxiliary pin.001
+studio,04 Console chassis,04 Console Reference • charcoal,24,Console ref / inset function key pocket.001
+studio,04 Console chassis,04 Console Reference • charcoal,24,Console ref / large dial collar.002
+studio,04 Console chassis,04 Console Reference • charcoal,24,Console ref / large dial collar.003
+studio,04 Console chassis,04 Console Reference • charcoal,24,Console ref / lower right blank service patch.001
+studio,04 Console chassis,04 Console Reference • charcoal,24,Console ref / rounded deep instrument housing.001
+studio,04 Console chassis,04 Console Reference • charcoal,24,Console ref / small toggle base.001
+studio,04 Console chassis,04 Console Reference • charcoal,24,Console ref / tall pill status area.001
+studio,04 Console chassis,04 Console Reference • charcoal,24,Console ref / two black dial caps.002
+studio,04 Console chassis,04 Console Reference • charcoal,24,Console ref / two black dial caps.003
+studio,04 Console chassis,04 Console Reference • charcoal,24,Console ref / rear angled cradle.002
+studio,04 Console chassis,04 Console Reference • charcoal,24,Console ref / rear angled cradle.003
+studio,04 Console chassis,04 Console Reference • charcoal,24,Console ref / rear shadow step.001
+studio,04 Console chassis,04 Console Reference • charcoal,24,Console ref / rounded rubber shoe.001
+studio,04 Console chassis,04 Console Reference • phosphor ghost,25,Console ref / central trace outline.001
+studio,04 Console chassis,04 Console Reference • phosphor ghost,25,Console ref / four tiny green status lights.007
+studio,04 Console CRT,04 Console Reference • phosphor ghost,26,Console ref / CRT bottom data bars.007
+studio,04 Console CRT,04 Console Reference • phosphor ghost,26,Console ref / CRT bottom data bars.008
+studio,04 Console CRT,04 Console Reference • phosphor ghost,26,Console ref / CRT bottom data bars.009
+studio,04 Console CRT,04 Console Reference • phosphor ghost,26,Console ref / CRT bottom data bars.010
+studio,04 Console CRT,04 Console Reference • phosphor ghost,26,Console ref / CRT bottom data bars.011
+studio,04 Console CRT,04 Console Reference • phosphor ghost,26,Console ref / CRT bottom data bars.012
+studio,04 Console CRT,04 Console Reference • phosphor ghost,26,Console ref / CRT bottom data bars.013
+studio,04 Console CRT,04 Console Reference • phosphor ghost,26,Console ref / CRT narrow right feed.001
+studio,04 Console CRT,04 Console Reference • phosphor ghost,26,Console ref / CRT small trace.004
+studio,04 Console CRT,04 Console Reference • phosphor ghost,26,Console ref / CRT small trace.005
+studio,04 Console CRT,04 Console Reference • phosphor ghost,26,Console ref / CRT small trace.006
+studio,04 Console CRT,04 Console Reference • phosphor ghost,26,Console ref / CRT small trace.007
+studio,04 Console CRT,04 Console Reference • legend bright,27,Console ref / CRT small channel 1.001
+studio,04 Console CRT,04 Console Reference • legend bright,27,Console ref / CRT small channel 2.001
+studio,04 Console chassis,04 Console Reference • key plastic,28,Console ref / dial top.002
+studio,04 Console chassis,04 Console Reference • key plastic,28,Console ref / dial top.003
+studio,04 Console chassis,04 Console Reference • key plastic,28,Console ref / single function key.001
+studio,04 Console chassis,04 Console Reference • legend soft,29,Console ref / fine dial index.002
+studio,04 Console chassis,04 Console Reference • legend soft,29,Console ref / fine dial index.003
+studio,04 Console chassis,04 Console Reference • phosphor bright,30,Console ref / four tiny green status lights.004
+studio,04 Console chassis,04 Console Reference • phosphor bright,30,Console ref / four tiny green status lights.005
+studio,04 Console chassis,04 Console Reference • phosphor bright,30,Console ref / four tiny green status lights.006
+studio,04 Console chassis,04 Console Reference • phosphor bright,30,Console ref / three-sided phosphor glyph.003
+studio,04 Console chassis,04 Console Reference • phosphor bright,30,Console ref / three-sided phosphor glyph.004
+studio,04 Console chassis,04 Console Reference • phosphor bright,30,Console ref / three-sided phosphor glyph.005
+studio,04 Console keyboard,04 Console Reference • legend soft,31,Console ref / lower utility dash.003
+studio,04 Console keyboard,04 Console Reference • legend soft,31,Console ref / lower utility dash.004
+studio,04 Console keyboard,04 Console Reference • legend soft,31,Console ref / lower utility dash.005
+studio,04 Console keyboard,04 Console Reference • legend soft,31,Console ref / middle utility dash.006
+studio,04 Console keyboard,04 Console Reference • legend soft,31,Console ref / middle utility dash.007
+studio,04 Console keyboard,04 Console Reference • legend soft,31,Console ref / middle utility dash.008
+studio,04 Console keyboard,04 Console Reference • legend soft,31,Console ref / middle utility dash.009
+studio,04 Console keyboard,04 Console Reference • legend soft,31,Console ref / middle utility dash.010
+studio,04 Console keyboard,04 Console Reference • legend soft,31,Console ref / middle utility dash.011
+studio,04 Console keyboard,04 Console Reference • legend soft,31,Console ref / rear utility dash.002
+studio,04 Console keyboard,04 Console Reference • legend soft,31,Console ref / rear utility dash.003
+studio,04 Console keyboard,04 Console Reference • key plastic,32,Console ref / lower utility key.003
+studio,04 Console keyboard,04 Console Reference • key plastic,32,Console ref / lower utility key.004
+studio,04 Console keyboard,04 Console Reference • key plastic,32,Console ref / lower utility key.005
+studio,04 Console keyboard,04 Console Reference • key plastic,32,Console ref / middle row key.006
+studio,04 Console keyboard,04 Console Reference • key plastic,32,Console ref / middle row key.007
+studio,04 Console keyboard,04 Console Reference • key plastic,32,Console ref / middle row key.008
+studio,04 Console keyboard,04 Console Reference • key plastic,32,Console ref / middle row key.009
+studio,04 Console keyboard,04 Console Reference • key plastic,32,Console ref / middle row key.010
+studio,04 Console keyboard,04 Console Reference • key plastic,32,Console ref / middle row key.011
+studio,04 Console keyboard,04 Console Reference • key plastic,32,Console ref / rear row 1.001
+studio,04 Console keyboard,04 Console Reference • key plastic,32,Console ref / rear row 2.001
+studio,04 Console keyboard,04 Console Reference • key plastic,32,Console ref / rear row 5.001
+studio,04 Console keyboard,04 Console Reference • key plastic,32,Console ref / rear row 6.001
+studio,04 Console keyboard,04 Console Reference • legend soft,33,Console ref / legend 0.001
+studio,04 Console keyboard,04 Console Reference • legend soft,33,Console ref / legend 3.001
+studio,04 Visor,04 Console • silver,34,Visor / brushed brow inlay.001
+studio,04 Visor,04 Console • silver,34,Visor / frosted lens edge.002
+studio,04 Visor,04 Console • silver,34,Visor / frosted lens edge.003
+studio,04 Visor,04 Console • silver,34,Visor / hinge pin.002
+studio,04 Visor,04 Console • silver,34,Visor / hinge pin.003
+studio,04 Visor,04 Console • silver,34,Visor / optical rim.002
+studio,04 Visor,04 Console • silver,34,Visor / optical rim.003
+studio,04 Visor,04 Console • black,35,Visor / continuous graphite eyebrow.001
+studio,04 Visor,04 Console • black,35,Visor / lens core.002
+studio,04 Visor,04 Console • black,35,Visor / lens core.003
+studio,04 Visor,04 Console • black,35,Visor / stepped temple.002
+studio,04 Visor,04 Console • black,35,Visor / stepped temple.003
+studio,04 Visor,04 Console • black,35,Visor / twin optical window.002
+studio,04 Visor,04 Console • black,35,Visor / twin optical window.003
+studio,04 Headphones,04 Console • rubber,36,Headphones / boxy leather cushion.002
+studio,04 Headphones,04 Console • rubber,36,Headphones / boxy leather cushion.003
+studio,04 Headphones,04 Console • rubber,36,Headphones / stitched dark liner.001
+studio,04 Headphones,04 Console • ink,37,Headphones / dark transducer cassette.002
+studio,04 Headphones,04 Console • ink,37,Headphones / dark transducer cassette.003
+studio,04 Headphones,04 Console • silver,38,Headphones / exposed service screw.008
+studio,04 Headphones,04 Console • silver,38,Headphones / exposed service screw.009
+studio,04 Headphones,04 Console • silver,38,Headphones / exposed service screw.010
+studio,04 Headphones,04 Console • silver,38,Headphones / exposed service screw.011
+studio,04 Headphones,04 Console • silver,38,Headphones / smoke-grey service window trim.002
+studio,04 Headphones,04 Console • silver,38,Headphones / stainless yoke.002
+studio,04 Headphones,04 Console • silver,38,Headphones / visible hinge cable.002
+studio,04 Headphones,04 Console • silver,38,Headphones / exposed service screw.012
+studio,04 Headphones,04 Console • silver,38,Headphones / exposed service screw.013
+studio,04 Headphones,04 Console • silver,38,Headphones / exposed service screw.014
+studio,04 Headphones,04 Console • silver,38,Headphones / exposed service screw.015
+studio,04 Headphones,04 Console • silver,38,Headphones / smoke-grey service window trim.003
+studio,04 Headphones,04 Console • silver,38,Headphones / stainless yoke.003
+studio,04 Headphones,04 Console • silver,38,Headphones / visible hinge cable.003
+studio,04 Headphones,04 Console • black,39,Headphones / headband swivel.002
+studio,04 Headphones,04 Console • black,39,Headphones / squared outer face.002
+studio,04 Headphones,04 Console • black,39,Headphones / headband swivel.003
+studio,04 Headphones,04 Console • black,39,Headphones / smoked hardware inset.001
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.021
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.022
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.023
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.024
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.025
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.026
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.027
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.028
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.029
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.030
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.031
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.032
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.033
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.034
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.035
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.036
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.037
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.038
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.039
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.040
+studio,04 Headphones,04 Console • seam,40,Headphones / pierced grille dot.041
+studio,04 Headphones,04 Console • seam,40,Headphones / decorative transducer traces.004
+studio,04 Headphones,04 Console • seam,40,Headphones / decorative transducer traces.005
+studio,04 Headphones,04 Console • seam,40,Headphones / decorative transducer traces.006
+studio,04 Headphones,04 Console • seam,40,Headphones / decorative transducer traces.007
+studio,04 Headphones,04 Console • warning,41,Headphones / amber flex tab.001
+studio,04 Headphones,04 Console • warning,41,Headphones / yellow shroud relief.006
+studio,04 Headphones,04 Console • warning,41,Headphones / yellow shroud relief.007
+studio,04 Headphones,04 Console • warning,41,Headphones / yellow shroud relief.008
+studio,04 Headphones,04 Console • warning,41,Headphones / yellow shroud relief.009
+studio,04 Headphones,04 Console • warning,41,Headphones / yellow shroud relief.010
+studio,04 Headphones,04 Console • warning,41,Headphones / yellow shroud relief.011
+studio,04 Headphones,04 Console • yellow,42,Headphones / sunshine yellow continuous headband.001
+studio,04 Headphones,04 Console • yellow,42,Headphones / yellow end shroud.002
+studio,04 Headphones,04 Console • yellow,42,Headphones / yellow end shroud.003
+local,04 Monitor A and mount,04 Studio • slate,1,04 Arm A / concrete mounting plate.001
+local,04 Monitor A and mount,04 Studio • slate,1,04 Arm A / elbow pivot.001
+local,04 Monitor A and mount,04 Studio • slate,1,04 Arm A / wall pivot.001
+local,04 Monitor A and mount,04 Studio • slate,1,04 Arm A / wrist pivot.001
+local,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / lower inner frame ferrule.001
+local,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / lower inner hub ferrule.001
+local,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / lower outer frame ferrule.001
+local,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / lower outer hub ferrule.001
+local,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / upper inner frame ferrule.001
+local,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / upper inner hub ferrule.001
+local,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / upper outer frame ferrule.001
+local,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / upper outer hub ferrule.001
+local,04 Monitor A and mount,04 Studio • slate,1,04 Monitor A / VESA swivel pad.001
+local,04 Monitor A and mount,04 Studio • ochre,2,04 Arm A / elbow pivot ochre collar.001
+local,04 Monitor A and mount,04 Studio • ochre,2,04 Arm A / wall pivot ochre collar.001
+local,04 Monitor A and mount,04 Studio • ochre,2,04 Arm A / wrist pivot ochre collar.001
+local,04 Monitor A and mount,04 Studio • metal,3,04 Arm A / exposed wall bolt.004
+local,04 Monitor A and mount,04 Studio • metal,3,04 Arm A / exposed wall bolt.005
+local,04 Monitor A and mount,04 Studio • metal,3,04 Arm A / exposed wall bolt.006
+local,04 Monitor A and mount,04 Studio • metal,3,04 Arm A / exposed wall bolt.007
+local,04 Monitor A and mount,04 Studio • porcelain,4,04 Arm A / front link.002
+local,04 Monitor A and mount,04 Studio • porcelain,4,04 Arm A / front link.003
+local,04 Monitor A and mount,04 Studio • porcelain,4,04 Monitor A / floating porcelain bezel.001
+local,04 Monitor A and mount,04 Studio • petrol,5,04 Arm A / swivel neck.001
+local,04 Monitor A and mount,04 Studio • petrol,5,04 Arm A / upper fork.002
+local,04 Monitor A and mount,04 Studio • petrol,5,04 Arm A / upper fork.003
+local,04 Monitor A and mount,04 Studio • petrol,5,04 Monitor A / lower driver rail.001
+local,04 Monitor A and mount,04 Studio • petrol,5,04 Monitor A / open-backed perimeter casting.001
+local,04 Monitor B and mount,04 Studio • slate,6,04 Arm B / concrete mounting plate.001
+local,04 Monitor B and mount,04 Studio • slate,6,04 Arm B / elbow pivot.001
+local,04 Monitor B and mount,04 Studio • slate,6,04 Arm B / wall pivot.001
+local,04 Monitor B and mount,04 Studio • slate,6,04 Arm B / wrist pivot.001
+local,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / lower inner frame ferrule.001
+local,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / lower inner hub ferrule.001
+local,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / lower outer frame ferrule.001
+local,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / lower outer hub ferrule.001
+local,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / upper inner frame ferrule.001
+local,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / upper inner hub ferrule.001
+local,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / upper outer frame ferrule.001
+local,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / upper outer hub ferrule.001
+local,04 Monitor B and mount,04 Studio • slate,6,04 Monitor B / VESA swivel pad.001
+local,04 Monitor B and mount,04 Studio • ochre,7,04 Arm B / elbow pivot ochre collar.001
+local,04 Monitor B and mount,04 Studio • ochre,7,04 Arm B / wall pivot ochre collar.001
+local,04 Monitor B and mount,04 Studio • ochre,7,04 Arm B / wrist pivot ochre collar.001
+local,04 Monitor B and mount,04 Studio • metal,8,04 Arm B / exposed wall bolt.004
+local,04 Monitor B and mount,04 Studio • metal,8,04 Arm B / exposed wall bolt.005
+local,04 Monitor B and mount,04 Studio • metal,8,04 Arm B / exposed wall bolt.006
+local,04 Monitor B and mount,04 Studio • metal,8,04 Arm B / exposed wall bolt.007
+local,04 Monitor B and mount,04 Studio • porcelain,9,04 Arm B / front link.002
+local,04 Monitor B and mount,04 Studio • porcelain,9,04 Arm B / front link.003
+local,04 Monitor B and mount,04 Studio • porcelain,9,04 Monitor B / floating porcelain bezel.001
+local,04 Monitor B and mount,04 Studio • petrol,10,04 Arm B / swivel neck.001
+local,04 Monitor B and mount,04 Studio • petrol,10,04 Arm B / upper fork.002
+local,04 Monitor B and mount,04 Studio • petrol,10,04 Arm B / upper fork.003
+local,04 Monitor B and mount,04 Studio • petrol,10,04 Monitor B / lower driver rail.001
+local,04 Monitor B and mount,04 Studio • petrol,10,04 Monitor B / open-backed perimeter casting.001
+local,04 Desk,04 Studio • metal,11,04 Desk / anchor bolt.004
+local,04 Desk,04 Studio • metal,11,04 Desk / anchor bolt.005
+local,04 Desk,04 Studio • metal,11,04 Desk / anchor bolt.006
+local,04 Desk,04 Studio • metal,11,04 Desk / anchor bolt.007
+local,04 Desk,04 Studio • metal,11,04 Desk / saddle bracket.002
+local,04 Desk,04 Studio • metal,11,04 Desk / saddle bracket.003
+local,04 Desk,04 Studio • slate,12,04 Desk / bolted foot.002
+local,04 Desk,04 Studio • slate,12,04 Desk / bolted foot.003
+local,04 Desk,04 Studio • slate,12,04 Desk / long rear cable raceway.001
+local,04 Desk,04 Console • navy,13,04 Desk / extension cantilever stay.002
+local,04 Desk,04 Console • navy,13,04 Desk / extension cantilever stay.003
+local,04 Desk,04 Studio • petrol,14,04 Desk / raked leg.002
+local,04 Desk,04 Studio • petrol,14,04 Desk / raked leg.003
+local,04 Desk,04 Studio • petrol,14,04 Desk / shadow fascia.001
+local,05 Bench surface tools,Courtyard detail | deep teal,15,05 Detail / Oscilloscope with scope trace and probes
+local,05 Bench surface tools,Courtyard detail | deep teal,15,05 Detail / Screwdrivers and solder reels
+local,05 Bench surface tools,Courtyard detail | ivory,16,05 Detail / Oscilloscope with scope trace and probes
+local,05 Bench surface tools,Courtyard detail | ivory,16,05 Detail / Soldering station with stand and iron
+local,05 Bench surface tools,Courtyard detail | carbon,17,05 Detail / Oscilloscope with scope trace and probes
+local,05 Bench surface tools,Courtyard detail | carbon,17,05 Detail / Screwdrivers and solder reels
+local,05 Bench surface tools,Courtyard detail | carbon,17,05 Detail / Soldering station with stand and iron
+local,05 Bench surface tools,Courtyard detail | display,18,05 Detail / Oscilloscope with scope trace and probes
+local,05 Bench surface tools,Courtyard detail | display,18,05 Detail / Soldering station with stand and iron
+local,05 Bench surface tools,Courtyard detail | teal,19,05 Detail / Oscilloscope with scope trace and probes
+local,05 Bench surface tools,Courtyard detail | teal,19,05 Detail / Soldering station with stand and iron
+local,05 Bench surface tools,Courtyard detail | trace,20,05 Detail / Oscilloscope with scope trace and probes
+local,05 Bench surface tools,Courtyard detail | trace,20,05 Detail / Soldering station with stand and iron
+local,05 Bench surface tools,Courtyard detail | edge,21,05 Detail / Oscilloscope with scope trace and probes
+local,05 Bench surface tools,Courtyard detail | edge,21,05 Detail / Screwdrivers and solder reels
+local,05 Bench surface tools,Courtyard detail | coral,22,05 Detail / Oscilloscope with scope trace and probes
+local,05 Bench surface tools,Courtyard detail | coral,22,05 Detail / Screwdrivers and solder reels
+local,05 Bench surface tools,Courtyard detail | coral,22,05 Detail / Soldering station with stand and iron
+local,05 Bench surface tools,Courtyard detail | silver,23,05 Detail / Oscilloscope with scope trace and probes
+local,05 Bench surface tools,Courtyard detail | silver,23,05 Detail / Screwdrivers and solder reels
+local,05 Bench surface tools,Courtyard detail | silver,23,05 Detail / Soldering station with stand and iron
+local,05 Bench surface tools,Courtyard detail | gold,24,05 Detail / Screwdrivers and solder reels
+local,05 Bench surface tools,Courtyard detail | gold,24,05 Detail / Soldering station with stand and iron
+local,02 Kiosk fasteners and vents,Weathered | Painted | Kiosk Satin hardware,25,Kiosk / captive face screw head.004
+local,02 Kiosk fasteners and vents,Weathered | Painted | Kiosk Satin hardware,25,Kiosk / captive face screw head.005
+local,02 Kiosk fasteners and vents,Weathered | Painted | Kiosk Satin hardware,25,Kiosk / captive face screw head.006
+local,02 Kiosk fasteners and vents,Weathered | Painted | Kiosk Satin hardware,25,Kiosk / captive face screw head.007
+local,02 Kiosk fasteners and vents,Weathered | Painted | Kiosk Satin hardware,25,Kiosk / floor shoe bolt.004
+local,02 Kiosk fasteners and vents,Weathered | Painted | Kiosk Satin hardware,25,Kiosk / floor shoe bolt.005
+local,02 Kiosk fasteners and vents,Weathered | Painted | Kiosk Satin hardware,25,Kiosk / floor shoe bolt.006
+local,02 Kiosk fasteners and vents,Weathered | Painted | Kiosk Satin hardware,25,Kiosk / floor shoe bolt.007
+local,02 Kiosk fasteners and vents,Weathered | Painted | Kiosk Satin hardware,25,Kiosk / hatch captive bolt head.004
+local,02 Kiosk fasteners and vents,Weathered | Painted | Kiosk Satin hardware,25,Kiosk / hatch captive bolt head.005
+local,02 Kiosk fasteners and vents,Weathered | Painted | Kiosk Satin hardware,25,Kiosk / hatch captive bolt head.006
+local,02 Kiosk fasteners and vents,Weathered | Painted | Kiosk Satin hardware,25,Kiosk / hatch captive bolt head.007
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / captive face screw slot.004
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / captive face screw slot.005
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / captive face screw slot.006
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / captive face screw slot.007
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / flank heat sink fin.004
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / flank heat sink fin.005
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / flank heat sink fin.006
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / flank heat sink fin.007
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / hatch captive bolt slot.004
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / hatch captive bolt slot.005
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / hatch captive bolt slot.006
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / hatch captive bolt slot.007
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / horizontal air relief.006
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / horizontal air relief.007
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / horizontal air relief.008
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / horizontal air relief.009
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / horizontal air relief.010
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / horizontal air relief.011
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / recessed vent.012
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / recessed vent.013
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / recessed vent.014
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / recessed vent.015
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / recessed vent.016
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / recessed vent.017
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / recessed vent.018
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / recessed vent.019
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / recessed vent.020
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / recessed vent.021
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / recessed vent.022
+local,02 Kiosk fasteners and vents,Terminal • ink,26,Kiosk / recessed vent.023
+local,02 Kiosk fasteners and vents,Terminal • petrollight,27,Kiosk / folded grille edge.006
+local,02 Kiosk fasteners and vents,Terminal • petrollight,27,Kiosk / folded grille edge.007
+local,02 Kiosk fasteners and vents,Terminal • petrollight,27,Kiosk / folded grille edge.008
+local,02 Kiosk fasteners and vents,Terminal • petrollight,27,Kiosk / folded grille edge.009
+local,02 Kiosk fasteners and vents,Terminal • petrollight,27,Kiosk / folded grille edge.010
+local,02 Kiosk fasteners and vents,Terminal • petrollight,27,Kiosk / folded grille edge.011
+local,02 Kiosk fasteners and vents,Terminal • worn,28,Kiosk / small enamel rub.007
+local,02 Kiosk fasteners and vents,Terminal • worn,28,Kiosk / small enamel rub.008
+local,02 Kiosk fasteners and vents,Terminal • worn,28,Kiosk / small enamel rub.009
+local,02 Kiosk fasteners and vents,Terminal • worn,28,Kiosk / small enamel rub.010
+local,02 Kiosk fasteners and vents,Terminal • worn,28,Kiosk / small enamel rub.011
+local,02 Kiosk fasteners and vents,Terminal • worn,28,Kiosk / small enamel rub.012
+local,02 Kiosk fasteners and vents,Terminal • worn,28,Kiosk / small enamel rub.013
+local,04 Monitor A and mount,04 Studio • blank,29,04 Monitor / framing corner horizontal.008
+local,04 Monitor A and mount,04 Studio • blank,29,04 Monitor / framing corner horizontal.009
+local,04 Monitor A and mount,04 Studio • blank,29,04 Monitor / framing corner horizontal.010
+local,04 Monitor A and mount,04 Studio • blank,29,04 Monitor / framing corner horizontal.011
+local,04 Monitor A and mount,04 Studio • blank,29,04 Monitor / framing corner vertical.008
+local,04 Monitor A and mount,04 Studio • blank,29,04 Monitor / framing corner vertical.009
+local,04 Monitor A and mount,04 Studio • blank,29,04 Monitor / framing corner vertical.010
+local,04 Monitor A and mount,04 Studio • blank,29,04 Monitor / framing corner vertical.011
+local,04 Monitor A and mount,04 Studio • ink,30,04 Monitor A / cooling slot.007
+local,04 Monitor A and mount,04 Studio • ink,30,04 Monitor A / cooling slot.008
+local,04 Monitor A and mount,04 Studio • ink,30,04 Monitor A / cooling slot.009
+local,04 Monitor A and mount,04 Studio • ink,30,04 Monitor A / cooling slot.010
+local,04 Monitor A and mount,04 Studio • ink,30,04 Monitor A / cooling slot.011
+local,04 Monitor A and mount,04 Studio • ink,30,04 Monitor A / cooling slot.012
+local,04 Monitor A and mount,04 Studio • ink,30,04 Monitor A / cooling slot.013
+local,04 Monitor A and mount,04 Studio • ink,30,04 Monitor A / inner gasket.001
+local,04 Monitor A and mount,04 Studio • Satin graphite support rods,31,04 Monitor A / lower inner thin frame rod.001
+local,04 Monitor A and mount,04 Studio • Satin graphite support rods,31,04 Monitor A / lower outer thin frame rod.001
+local,04 Monitor A and mount,04 Studio • Satin graphite support rods,31,04 Monitor A / upper inner thin frame rod.001
+local,04 Monitor A and mount,04 Studio • Satin graphite support rods,31,04 Monitor A / upper outer thin frame rod.001
+local,04 Monitor B and mount,04 Studio • blank,32,04 Monitor / framing corner horizontal.012
+local,04 Monitor B and mount,04 Studio • blank,32,04 Monitor / framing corner horizontal.013
+local,04 Monitor B and mount,04 Studio • blank,32,04 Monitor / framing corner horizontal.014
+local,04 Monitor B and mount,04 Studio • blank,32,04 Monitor / framing corner horizontal.015
+local,04 Monitor B and mount,04 Studio • blank,32,04 Monitor / framing corner vertical.012
+local,04 Monitor B and mount,04 Studio • blank,32,04 Monitor / framing corner vertical.013
+local,04 Monitor B and mount,04 Studio • blank,32,04 Monitor / framing corner vertical.014
+local,04 Monitor B and mount,04 Studio • blank,32,04 Monitor / framing corner vertical.015
+local,04 Monitor B and mount,04 Studio • ink,33,04 Monitor B / cooling slot.007
+local,04 Monitor B and mount,04 Studio • ink,33,04 Monitor B / cooling slot.008
+local,04 Monitor B and mount,04 Studio • ink,33,04 Monitor B / cooling slot.009
+local,04 Monitor B and mount,04 Studio • ink,33,04 Monitor B / cooling slot.010
+local,04 Monitor B and mount,04 Studio • ink,33,04 Monitor B / cooling slot.011
+local,04 Monitor B and mount,04 Studio • ink,33,04 Monitor B / cooling slot.012
+local,04 Monitor B and mount,04 Studio • ink,33,04 Monitor B / cooling slot.013
+local,04 Monitor B and mount,04 Studio • ink,33,04 Monitor B / inner gasket.001
+local,04 Monitor B and mount,04 Studio • Satin graphite support rods,34,04 Monitor B / lower inner thin frame rod.001
+local,04 Monitor B and mount,04 Studio • Satin graphite support rods,34,04 Monitor B / lower outer thin frame rod.001
+local,04 Monitor B and mount,04 Studio • Satin graphite support rods,34,04 Monitor B / upper inner thin frame rod.001
+local,04 Monitor B and mount,04 Studio • Satin graphite support rods,34,04 Monitor B / upper outer thin frame rod.001
+local,04 Mug,04 Desk Props • glaze,35,Mug / double-walled glazed ceramic.001
+local,04 Mug,04 Desk Props • glaze,35,Mug / rounded loop handle.001
+local,04 Console chassis,04 Console Reference • graphite,36,Console ref / graphite lower casting.001
+local,04 Console chassis,04 Console Reference • graphite,36,Console ref / raised graphite face.001
+local,04 Console chassis,04 Console Reference • graphite,36,Console ref / rolled hinge rail.001
+local,04 Console chassis,04 Console Reference • rim green,37,Console ref / hairline lower seam.001
+local,04 Console chassis,04 Console Reference • rim green,37,Console ref / green undercut perimeter.001
+local,04 Console chassis,04 Console Reference • charcoal,38,Console ref / auxiliary narrow line.001
+local,04 Console chassis,04 Console Reference • charcoal,38,Console ref / auxiliary pin.001
+local,04 Console chassis,04 Console Reference • charcoal,38,Console ref / inset function key pocket.001
+local,04 Console chassis,04 Console Reference • charcoal,38,Console ref / large dial collar.002
+local,04 Console chassis,04 Console Reference • charcoal,38,Console ref / large dial collar.003
+local,04 Console chassis,04 Console Reference • charcoal,38,Console ref / lower right blank service patch.001
+local,04 Console chassis,04 Console Reference • charcoal,38,Console ref / rounded deep instrument housing.001
+local,04 Console chassis,04 Console Reference • charcoal,38,Console ref / small toggle base.001
+local,04 Console chassis,04 Console Reference • charcoal,38,Console ref / tall pill status area.001
+local,04 Console chassis,04 Console Reference • charcoal,38,Console ref / two black dial caps.002
+local,04 Console chassis,04 Console Reference • charcoal,38,Console ref / two black dial caps.003
+local,04 Console chassis,04 Console Reference • charcoal,38,Console ref / rear angled cradle.002
+local,04 Console chassis,04 Console Reference • charcoal,38,Console ref / rear angled cradle.003
+local,04 Console chassis,04 Console Reference • charcoal,38,Console ref / rear shadow step.001
+local,04 Console chassis,04 Console Reference • charcoal,38,Console ref / rounded rubber shoe.001
+local,04 Console chassis,04 Console Reference • phosphor ghost,39,Console ref / central trace outline.001
+local,04 Console chassis,04 Console Reference • phosphor ghost,39,Console ref / four tiny green status lights.007
+local,04 Console CRT,04 Console Reference • phosphor ghost,40,Console ref / CRT bottom data bars.007
+local,04 Console CRT,04 Console Reference • phosphor ghost,40,Console ref / CRT bottom data bars.008
+local,04 Console CRT,04 Console Reference • phosphor ghost,40,Console ref / CRT bottom data bars.009
+local,04 Console CRT,04 Console Reference • phosphor ghost,40,Console ref / CRT bottom data bars.010
+local,04 Console CRT,04 Console Reference • phosphor ghost,40,Console ref / CRT bottom data bars.011
+local,04 Console CRT,04 Console Reference • phosphor ghost,40,Console ref / CRT bottom data bars.012
+local,04 Console CRT,04 Console Reference • phosphor ghost,40,Console ref / CRT bottom data bars.013
+local,04 Console CRT,04 Console Reference • phosphor ghost,40,Console ref / CRT narrow right feed.001
+local,04 Console CRT,04 Console Reference • phosphor ghost,40,Console ref / CRT small trace.004
+local,04 Console CRT,04 Console Reference • phosphor ghost,40,Console ref / CRT small trace.005
+local,04 Console CRT,04 Console Reference • phosphor ghost,40,Console ref / CRT small trace.006
+local,04 Console CRT,04 Console Reference • phosphor ghost,40,Console ref / CRT small trace.007
+local,04 Console CRT,04 Console Reference • legend bright,41,Console ref / CRT small channel 1.001
+local,04 Console CRT,04 Console Reference • legend bright,41,Console ref / CRT small channel 2.001
+local,04 Console chassis,04 Console Reference • key plastic,42,Console ref / dial top.002
+local,04 Console chassis,04 Console Reference • key plastic,42,Console ref / dial top.003
+local,04 Console chassis,04 Console Reference • key plastic,42,Console ref / single function key.001
+local,04 Console chassis,04 Console Reference • legend soft,43,Console ref / fine dial index.002
+local,04 Console chassis,04 Console Reference • legend soft,43,Console ref / fine dial index.003
+local,04 Console chassis,04 Console Reference • phosphor bright,44,Console ref / four tiny green status lights.004
+local,04 Console chassis,04 Console Reference • phosphor bright,44,Console ref / four tiny green status lights.005
+local,04 Console chassis,04 Console Reference • phosphor bright,44,Console ref / four tiny green status lights.006
+local,04 Console chassis,04 Console Reference • phosphor bright,44,Console ref / three-sided phosphor glyph.003
+local,04 Console chassis,04 Console Reference • phosphor bright,44,Console ref / three-sided phosphor glyph.004
+local,04 Console chassis,04 Console Reference • phosphor bright,44,Console ref / three-sided phosphor glyph.005
+local,04 Console keyboard,04 Console Reference • legend soft,45,Console ref / lower utility dash.003
+local,04 Console keyboard,04 Console Reference • legend soft,45,Console ref / lower utility dash.004
+local,04 Console keyboard,04 Console Reference • legend soft,45,Console ref / lower utility dash.005
+local,04 Console keyboard,04 Console Reference • legend soft,45,Console ref / middle utility dash.006
+local,04 Console keyboard,04 Console Reference • legend soft,45,Console ref / middle utility dash.007
+local,04 Console keyboard,04 Console Reference • legend soft,45,Console ref / middle utility dash.008
+local,04 Console keyboard,04 Console Reference • legend soft,45,Console ref / middle utility dash.009
+local,04 Console keyboard,04 Console Reference • legend soft,45,Console ref / middle utility dash.010
+local,04 Console keyboard,04 Console Reference • legend soft,45,Console ref / middle utility dash.011
+local,04 Console keyboard,04 Console Reference • legend soft,45,Console ref / rear utility dash.002
+local,04 Console keyboard,04 Console Reference • legend soft,45,Console ref / rear utility dash.003
+local,04 Console keyboard,04 Console Reference • key plastic,46,Console ref / lower utility key.003
+local,04 Console keyboard,04 Console Reference • key plastic,46,Console ref / lower utility key.004
+local,04 Console keyboard,04 Console Reference • key plastic,46,Console ref / lower utility key.005
+local,04 Console keyboard,04 Console Reference • key plastic,46,Console ref / middle row key.006
+local,04 Console keyboard,04 Console Reference • key plastic,46,Console ref / middle row key.007
+local,04 Console keyboard,04 Console Reference • key plastic,46,Console ref / middle row key.008
+local,04 Console keyboard,04 Console Reference • key plastic,46,Console ref / middle row key.009
+local,04 Console keyboard,04 Console Reference • key plastic,46,Console ref / middle row key.010
+local,04 Console keyboard,04 Console Reference • key plastic,46,Console ref / middle row key.011
+local,04 Console keyboard,04 Console Reference • key plastic,46,Console ref / rear row 1.001
+local,04 Console keyboard,04 Console Reference • key plastic,46,Console ref / rear row 2.001
+local,04 Console keyboard,04 Console Reference • key plastic,46,Console ref / rear row 5.001
+local,04 Console keyboard,04 Console Reference • key plastic,46,Console ref / rear row 6.001
+local,04 Console keyboard,04 Console Reference • legend soft,47,Console ref / legend 0.001
+local,04 Console keyboard,04 Console Reference • legend soft,47,Console ref / legend 3.001
+local,04 Visor,04 Console • silver,48,Visor / brushed brow inlay.001
+local,04 Visor,04 Console • silver,48,Visor / frosted lens edge.002
+local,04 Visor,04 Console • silver,48,Visor / frosted lens edge.003
+local,04 Visor,04 Console • silver,48,Visor / hinge pin.002
+local,04 Visor,04 Console • silver,48,Visor / hinge pin.003
+local,04 Visor,04 Console • silver,48,Visor / optical rim.002
+local,04 Visor,04 Console • silver,48,Visor / optical rim.003
+local,04 Visor,04 Console • black,49,Visor / continuous graphite eyebrow.001
+local,04 Visor,04 Console • black,49,Visor / lens core.002
+local,04 Visor,04 Console • black,49,Visor / lens core.003
+local,04 Visor,04 Console • black,49,Visor / stepped temple.002
+local,04 Visor,04 Console • black,49,Visor / stepped temple.003
+local,04 Visor,04 Console • black,49,Visor / twin optical window.002
+local,04 Visor,04 Console • black,49,Visor / twin optical window.003
+local,04 Headphones,04 Console • rubber,50,Headphones / boxy leather cushion.002
+local,04 Headphones,04 Console • rubber,50,Headphones / boxy leather cushion.003
+local,04 Headphones,04 Console • rubber,50,Headphones / stitched dark liner.001
+local,04 Headphones,04 Console • ink,51,Headphones / dark transducer cassette.002
+local,04 Headphones,04 Console • ink,51,Headphones / dark transducer cassette.003
+local,04 Headphones,04 Console • silver,52,Headphones / exposed service screw.008
+local,04 Headphones,04 Console • silver,52,Headphones / exposed service screw.009
+local,04 Headphones,04 Console • silver,52,Headphones / exposed service screw.010
+local,04 Headphones,04 Console • silver,52,Headphones / exposed service screw.011
+local,04 Headphones,04 Console • silver,52,Headphones / smoke-grey service window trim.002
+local,04 Headphones,04 Console • silver,52,Headphones / stainless yoke.002
+local,04 Headphones,04 Console • silver,52,Headphones / visible hinge cable.002
+local,04 Headphones,04 Console • silver,52,Headphones / exposed service screw.012
+local,04 Headphones,04 Console • silver,52,Headphones / exposed service screw.013
+local,04 Headphones,04 Console • silver,52,Headphones / exposed service screw.014
+local,04 Headphones,04 Console • silver,52,Headphones / exposed service screw.015
+local,04 Headphones,04 Console • silver,52,Headphones / smoke-grey service window trim.003
+local,04 Headphones,04 Console • silver,52,Headphones / stainless yoke.003
+local,04 Headphones,04 Console • silver,52,Headphones / visible hinge cable.003
+local,04 Headphones,04 Console • black,53,Headphones / headband swivel.002
+local,04 Headphones,04 Console • black,53,Headphones / squared outer face.002
+local,04 Headphones,04 Console • black,53,Headphones / headband swivel.003
+local,04 Headphones,04 Console • black,53,Headphones / smoked hardware inset.001
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.021
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.022
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.023
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.024
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.025
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.026
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.027
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.028
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.029
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.030
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.031
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.032
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.033
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.034
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.035
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.036
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.037
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.038
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.039
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.040
+local,04 Headphones,04 Console • seam,54,Headphones / pierced grille dot.041
+local,04 Headphones,04 Console • seam,54,Headphones / decorative transducer traces.004
+local,04 Headphones,04 Console • seam,54,Headphones / decorative transducer traces.005
+local,04 Headphones,04 Console • seam,54,Headphones / decorative transducer traces.006
+local,04 Headphones,04 Console • seam,54,Headphones / decorative transducer traces.007
+local,04 Headphones,04 Console • warning,55,Headphones / amber flex tab.001
+local,04 Headphones,04 Console • warning,55,Headphones / yellow shroud relief.006
+local,04 Headphones,04 Console • warning,55,Headphones / yellow shroud relief.007
+local,04 Headphones,04 Console • warning,55,Headphones / yellow shroud relief.008
+local,04 Headphones,04 Console • warning,55,Headphones / yellow shroud relief.009
+local,04 Headphones,04 Console • warning,55,Headphones / yellow shroud relief.010
+local,04 Headphones,04 Console • warning,55,Headphones / yellow shroud relief.011
+local,04 Headphones,04 Console • yellow,56,Headphones / sunshine yellow continuous headband.001
+local,04 Headphones,04 Console • yellow,56,Headphones / yellow end shroud.002
+local,04 Headphones,04 Console • yellow,56,Headphones / yellow end shroud.003
+local,07 Photo frames,07 Photos • warm instant-photo stock,57,07 Print / ivory instant-film frame.008
+local,07 Photo frames,07 Photos • warm instant-photo stock,57,07 Print / ivory instant-film frame.009
+local,07 Photo frames,07 Photos • warm instant-photo stock,57,07 Print / ivory instant-film frame.010
+local,07 Photo frames,07 Photos • warm instant-photo stock,57,07 Print / ivory instant-film frame.011
+local,07 Photo frames,07 Photos • warm instant-photo stock,57,07 Print / ivory instant-film frame.012
+local,07 Photo frames,07 Photos • warm instant-photo stock,57,07 Print / ivory instant-film frame.013
+local,07 Photo frames,07 Photos • warm instant-photo stock,57,07 Print / ivory instant-film frame.014
+local,07 Photo frames,07 Photos • warm instant-photo stock,57,07 Print / ivory instant-film frame.015
+local,07 Photo frames,07 Photos • faded amber paper tape,58,07 Print / narrow strip of tape.004
+local,07 Photo frames,07 Photos • faded amber paper tape,58,07 Print / narrow strip of tape.005
+local,07 Photo frames,07 Photos • faded amber paper tape,58,07 Print / narrow strip of tape.006
+local,07 Photo frames,07 Photos • faded amber paper tape,58,07 Print / narrow strip of tape.007
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.027
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.028
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.029
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.030
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.031
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.032
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.033
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.034
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.035
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.036
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.037
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.038
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.039
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.040
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.041
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.042
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.043
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.044
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.045
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.046
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.047
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.048
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.049
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.050
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.051
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.052
+local,09 Contact felt,09 Booth • felt fine,59,Booth / fine felt relief.053
+local,09 Contact floor,Painted | Solid oak,60,Booth / floor plank.007
+local,09 Contact floor,Painted | Solid oak,60,Booth / floor plank.008
+local,09 Contact floor,Painted | Solid oak,60,Booth / floor plank.009
+local,09 Contact floor,Painted | Solid oak,60,Booth / floor plank.010
+local,09 Contact floor,Painted | Solid oak,60,Booth / floor plank.011
+local,09 Contact floor,Painted | Solid oak,60,Booth / floor plank.012
+local,09 Contact floor,Painted | Solid oak,60,Booth / floor plank.013
+local,09 Contact vent,09 Booth • felt fine,61,Booth / return vent slit.005
+local,09 Contact vent,09 Booth • felt fine,61,Booth / return vent slit.006
+local,09 Contact vent,09 Booth • felt fine,61,Booth / return vent slit.007
+local,09 Contact vent,09 Booth • felt fine,61,Booth / return vent slit.008
+local,09 Contact vent,09 Booth • felt fine,61,Booth / return vent slit.009
+coarse,04 Combined across studio,04 Studio • ink,1,04 Arm A / cable.001
+coarse,04 Combined across studio,04 Studio • ink,1,04 Arm B / cable.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Arm A / concrete mounting plate.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Arm A / elbow pivot.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Arm A / wall pivot.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Arm A / wrist pivot.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Arm B / concrete mounting plate.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Arm B / elbow pivot.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Arm B / wall pivot.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Arm B / wrist pivot.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Desk / bolted foot.002
+coarse,04 Combined across studio,04 Studio • slate,2,04 Desk / bolted foot.003
+coarse,04 Combined across studio,04 Studio • slate,2,04 Desk / long rear cable raceway.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor A / lower inner frame ferrule.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor A / lower inner hub ferrule.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor A / lower outer frame ferrule.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor A / lower outer hub ferrule.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor A / upper inner frame ferrule.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor A / upper inner hub ferrule.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor A / upper outer frame ferrule.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor A / upper outer hub ferrule.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor A / VESA swivel pad.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor B / lower inner frame ferrule.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor B / lower inner hub ferrule.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor B / lower outer frame ferrule.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor B / lower outer hub ferrule.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor B / upper inner frame ferrule.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor B / upper inner hub ferrule.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor B / upper outer frame ferrule.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor B / upper outer hub ferrule.001
+coarse,04 Combined across studio,04 Studio • slate,2,04 Monitor B / VESA swivel pad.001
+coarse,04 Combined across studio,04 Studio • ochre,3,04 Arm A / elbow pivot ochre collar.001
+coarse,04 Combined across studio,04 Studio • ochre,3,04 Arm A / wall pivot ochre collar.001
+coarse,04 Combined across studio,04 Studio • ochre,3,04 Arm A / wrist pivot ochre collar.001
+coarse,04 Combined across studio,04 Studio • ochre,3,04 Arm B / elbow pivot ochre collar.001
+coarse,04 Combined across studio,04 Studio • ochre,3,04 Arm B / wall pivot ochre collar.001
+coarse,04 Combined across studio,04 Studio • ochre,3,04 Arm B / wrist pivot ochre collar.001
+coarse,04 Combined across studio,04 Studio • metal,4,04 Arm A / exposed wall bolt.004
+coarse,04 Combined across studio,04 Studio • metal,4,04 Arm A / exposed wall bolt.005
+coarse,04 Combined across studio,04 Studio • metal,4,04 Arm A / exposed wall bolt.006
+coarse,04 Combined across studio,04 Studio • metal,4,04 Arm A / exposed wall bolt.007
+coarse,04 Combined across studio,04 Studio • metal,4,04 Arm B / exposed wall bolt.004
+coarse,04 Combined across studio,04 Studio • metal,4,04 Arm B / exposed wall bolt.005
+coarse,04 Combined across studio,04 Studio • metal,4,04 Arm B / exposed wall bolt.006
+coarse,04 Combined across studio,04 Studio • metal,4,04 Arm B / exposed wall bolt.007
+coarse,04 Combined across studio,04 Studio • metal,4,04 Desk / anchor bolt.004
+coarse,04 Combined across studio,04 Studio • metal,4,04 Desk / anchor bolt.005
+coarse,04 Combined across studio,04 Studio • metal,4,04 Desk / anchor bolt.006
+coarse,04 Combined across studio,04 Studio • metal,4,04 Desk / anchor bolt.007
+coarse,04 Combined across studio,04 Studio • metal,4,04 Desk / saddle bracket.002
+coarse,04 Combined across studio,04 Studio • metal,4,04 Desk / saddle bracket.003
+coarse,04 Combined across studio,04 Studio • porcelain,5,04 Arm A / front link.002
+coarse,04 Combined across studio,04 Studio • porcelain,5,04 Arm A / front link.003
+coarse,04 Combined across studio,04 Studio • porcelain,5,04 Arm B / front link.002
+coarse,04 Combined across studio,04 Studio • porcelain,5,04 Arm B / front link.003
+coarse,04 Combined across studio,04 Studio • porcelain,5,04 Desk / rear service upstand.001
+coarse,04 Combined across studio,04 Studio • porcelain,5,04 Monitor A / floating porcelain bezel.001
+coarse,04 Combined across studio,04 Studio • porcelain,5,04 Monitor B / floating porcelain bezel.001
+coarse,04 Combined across studio,04 Studio • petrol,6,04 Arm A / swivel neck.001
+coarse,04 Combined across studio,04 Studio • petrol,6,04 Arm A / upper fork.002
+coarse,04 Combined across studio,04 Studio • petrol,6,04 Arm A / upper fork.003
+coarse,04 Combined across studio,04 Studio • petrol,6,04 Arm B / swivel neck.001
+coarse,04 Combined across studio,04 Studio • petrol,6,04 Arm B / upper fork.002
+coarse,04 Combined across studio,04 Studio • petrol,6,04 Arm B / upper fork.003
+coarse,04 Combined across studio,04 Studio • petrol,6,04 Desk / raked leg.002
+coarse,04 Combined across studio,04 Studio • petrol,6,04 Desk / raked leg.003
+coarse,04 Combined across studio,04 Studio • petrol,6,04 Desk / shadow fascia.001
+coarse,04 Combined across studio,04 Studio • petrol,6,04 Monitor A / lower driver rail.001
+coarse,04 Combined across studio,04 Studio • petrol,6,04 Monitor A / open-backed perimeter casting.001
+coarse,04 Combined across studio,04 Studio • petrol,6,04 Monitor B / lower driver rail.001
+coarse,04 Combined across studio,04 Studio • petrol,6,04 Monitor B / open-backed perimeter casting.001
+coarse,04 Combined across studio,04 Console • navy,7,04 Desk / extension cantilever stay.002
+coarse,04 Combined across studio,04 Console • navy,7,04 Desk / extension cantilever stay.003
+coarse,04 Combined across studio,04 Studio • blank,8,04 Monitor / framing corner horizontal.008
+coarse,04 Combined across studio,04 Studio • blank,8,04 Monitor / framing corner horizontal.009
+coarse,04 Combined across studio,04 Studio • blank,8,04 Monitor / framing corner horizontal.010
+coarse,04 Combined across studio,04 Studio • blank,8,04 Monitor / framing corner horizontal.011
+coarse,04 Combined across studio,04 Studio • blank,8,04 Monitor / framing corner vertical.008
+coarse,04 Combined across studio,04 Studio • blank,8,04 Monitor / framing corner vertical.009
+coarse,04 Combined across studio,04 Studio • blank,8,04 Monitor / framing corner vertical.010
+coarse,04 Combined across studio,04 Studio • blank,8,04 Monitor / framing corner vertical.011
+coarse,04 Combined across studio,04 Studio • blank,8,04 Monitor / framing corner horizontal.012
+coarse,04 Combined across studio,04 Studio • blank,8,04 Monitor / framing corner horizontal.013
+coarse,04 Combined across studio,04 Studio • blank,8,04 Monitor / framing corner horizontal.014
+coarse,04 Combined across studio,04 Studio • blank,8,04 Monitor / framing corner horizontal.015
+coarse,04 Combined across studio,04 Studio • blank,8,04 Monitor / framing corner vertical.012
+coarse,04 Combined across studio,04 Studio • blank,8,04 Monitor / framing corner vertical.013
+coarse,04 Combined across studio,04 Studio • blank,8,04 Monitor / framing corner vertical.014
+coarse,04 Combined across studio,04 Studio • blank,8,04 Monitor / framing corner vertical.015
+coarse,04 Combined across studio,04 Studio • ink,9,04 Monitor A / cooling slot.007
+coarse,04 Combined across studio,04 Studio • ink,9,04 Monitor A / cooling slot.008
+coarse,04 Combined across studio,04 Studio • ink,9,04 Monitor A / cooling slot.009
+coarse,04 Combined across studio,04 Studio • ink,9,04 Monitor A / cooling slot.010
+coarse,04 Combined across studio,04 Studio • ink,9,04 Monitor A / cooling slot.011
+coarse,04 Combined across studio,04 Studio • ink,9,04 Monitor A / cooling slot.012
+coarse,04 Combined across studio,04 Studio • ink,9,04 Monitor A / cooling slot.013
+coarse,04 Combined across studio,04 Studio • ink,9,04 Monitor A / inner gasket.001
+coarse,04 Combined across studio,04 Studio • ink,9,04 Monitor B / cooling slot.007
+coarse,04 Combined across studio,04 Studio • ink,9,04 Monitor B / cooling slot.008
+coarse,04 Combined across studio,04 Studio • ink,9,04 Monitor B / cooling slot.009
+coarse,04 Combined across studio,04 Studio • ink,9,04 Monitor B / cooling slot.010
+coarse,04 Combined across studio,04 Studio • ink,9,04 Monitor B / cooling slot.011
+coarse,04 Combined across studio,04 Studio • ink,9,04 Monitor B / cooling slot.012
+coarse,04 Combined across studio,04 Studio • ink,9,04 Monitor B / cooling slot.013
+coarse,04 Combined across studio,04 Studio • ink,9,04 Monitor B / inner gasket.001
+coarse,04 Combined across studio,04 Studio • Satin graphite support rods,10,04 Monitor A / lower inner thin frame rod.001
+coarse,04 Combined across studio,04 Studio • Satin graphite support rods,10,04 Monitor A / lower outer thin frame rod.001
+coarse,04 Combined across studio,04 Studio • Satin graphite support rods,10,04 Monitor A / upper inner thin frame rod.001
+coarse,04 Combined across studio,04 Studio • Satin graphite support rods,10,04 Monitor A / upper outer thin frame rod.001
+coarse,04 Combined across studio,04 Studio • Satin graphite support rods,10,04 Monitor B / lower inner thin frame rod.001
+coarse,04 Combined across studio,04 Studio • Satin graphite support rods,10,04 Monitor B / lower outer thin frame rod.001
+coarse,04 Combined across studio,04 Studio • Satin graphite support rods,10,04 Monitor B / upper inner thin frame rod.001
+coarse,04 Combined across studio,04 Studio • Satin graphite support rods,10,04 Monitor B / upper outer thin frame rod.001
+coarse,04 Combined across studio,04 Studio • opal,11,04 Monitor A / standby bar.001
+coarse,04 Combined across studio,04 Studio • opal,11,04 Monitor B / standby bar.001
+coarse,04 Combined across studio,04 Desk Props • glaze,12,Mug / double-walled glazed ceramic.001
+coarse,04 Combined across studio,04 Desk Props • glaze,12,Mug / rounded loop handle.001
+coarse,04 Combined across studio,04 Console Reference • graphite,13,Console ref / graphite lower casting.001
+coarse,04 Combined across studio,04 Console Reference • graphite,13,Console ref / raised graphite face.001
+coarse,04 Combined across studio,04 Console Reference • graphite,13,Console ref / rolled hinge rail.001
+coarse,04 Combined across studio,04 Console Reference • rim green,14,Console ref / hairline lower seam.001
+coarse,04 Combined across studio,04 Console Reference • rim green,14,Console ref / green undercut perimeter.001
+coarse,04 Combined across studio,04 Console Reference • charcoal,15,Console ref / auxiliary narrow line.001
+coarse,04 Combined across studio,04 Console Reference • charcoal,15,Console ref / auxiliary pin.001
+coarse,04 Combined across studio,04 Console Reference • charcoal,15,Console ref / inset function key pocket.001
+coarse,04 Combined across studio,04 Console Reference • charcoal,15,Console ref / large dial collar.002
+coarse,04 Combined across studio,04 Console Reference • charcoal,15,Console ref / large dial collar.003
+coarse,04 Combined across studio,04 Console Reference • charcoal,15,Console ref / left CRT rubber surround.001
+coarse,04 Combined across studio,04 Console Reference • charcoal,15,Console ref / lower right blank service patch.001
+coarse,04 Combined across studio,04 Console Reference • charcoal,15,Console ref / rounded deep instrument housing.001
+coarse,04 Combined across studio,04 Console Reference • charcoal,15,Console ref / small toggle base.001
+coarse,04 Combined across studio,04 Console Reference • charcoal,15,Console ref / tall pill status area.001
+coarse,04 Combined across studio,04 Console Reference • charcoal,15,Console ref / two black dial caps.002
+coarse,04 Combined across studio,04 Console Reference • charcoal,15,Console ref / two black dial caps.003
+coarse,04 Combined across studio,04 Console Reference • charcoal,15,Console ref / rear angled cradle.002
+coarse,04 Combined across studio,04 Console Reference • charcoal,15,Console ref / rear angled cradle.003
+coarse,04 Combined across studio,04 Console Reference • charcoal,15,Console ref / black keywell.001
+coarse,04 Combined across studio,04 Console Reference • charcoal,15,Console ref / rear shadow step.001
+coarse,04 Combined across studio,04 Console Reference • charcoal,15,Console ref / rounded rubber shoe.001
+coarse,04 Combined across studio,04 Console Reference • phosphor bright,16,Console ref / bright green CRT header.001
+coarse,04 Combined across studio,04 Console Reference • phosphor bright,16,Console ref / four tiny green status lights.004
+coarse,04 Combined across studio,04 Console Reference • phosphor bright,16,Console ref / four tiny green status lights.005
+coarse,04 Combined across studio,04 Console Reference • phosphor bright,16,Console ref / four tiny green status lights.006
+coarse,04 Combined across studio,04 Console Reference • phosphor bright,16,Console ref / three-sided phosphor glyph.003
+coarse,04 Combined across studio,04 Console Reference • phosphor bright,16,Console ref / three-sided phosphor glyph.004
+coarse,04 Combined across studio,04 Console Reference • phosphor bright,16,Console ref / three-sided phosphor glyph.005
+coarse,04 Combined across studio,04 Console Reference • phosphor ghost,17,Console ref / central trace outline.001
+coarse,04 Combined across studio,04 Console Reference • phosphor ghost,17,Console ref / CRT bottom data bars.007
+coarse,04 Combined across studio,04 Console Reference • phosphor ghost,17,Console ref / CRT bottom data bars.008
+coarse,04 Combined across studio,04 Console Reference • phosphor ghost,17,Console ref / CRT bottom data bars.009
+coarse,04 Combined across studio,04 Console Reference • phosphor ghost,17,Console ref / CRT bottom data bars.010
+coarse,04 Combined across studio,04 Console Reference • phosphor ghost,17,Console ref / CRT bottom data bars.011
+coarse,04 Combined across studio,04 Console Reference • phosphor ghost,17,Console ref / CRT bottom data bars.012
+coarse,04 Combined across studio,04 Console Reference • phosphor ghost,17,Console ref / CRT bottom data bars.013
+coarse,04 Combined across studio,04 Console Reference • phosphor ghost,17,Console ref / CRT narrow right feed.001
+coarse,04 Combined across studio,04 Console Reference • phosphor ghost,17,Console ref / CRT small trace.004
+coarse,04 Combined across studio,04 Console Reference • phosphor ghost,17,Console ref / CRT small trace.005
+coarse,04 Combined across studio,04 Console Reference • phosphor ghost,17,Console ref / CRT small trace.006
+coarse,04 Combined across studio,04 Console Reference • phosphor ghost,17,Console ref / CRT small trace.007
+coarse,04 Combined across studio,04 Console Reference • phosphor ghost,17,Console ref / four tiny green status lights.007
+coarse,04 Combined across studio,04 Console Reference • phosphor dark,18,Console ref / central trace recess.001
+coarse,04 Combined across studio,04 Console Reference • phosphor dark,18,Console ref / dark CRT face.001
+coarse,04 Combined across studio,04 Console Reference • legend bright,19,Console ref / CRT small channel 1.001
+coarse,04 Combined across studio,04 Console Reference • legend bright,19,Console ref / CRT small channel 2.001
+coarse,04 Combined across studio,04 Console Reference • key plastic,20,Console ref / dial top.002
+coarse,04 Combined across studio,04 Console Reference • key plastic,20,Console ref / dial top.003
+coarse,04 Combined across studio,04 Console Reference • key plastic,20,Console ref / single function key.001
+coarse,04 Combined across studio,04 Console Reference • key plastic,20,Console ref / lower utility key.003
+coarse,04 Combined across studio,04 Console Reference • key plastic,20,Console ref / lower utility key.004
+coarse,04 Combined across studio,04 Console Reference • key plastic,20,Console ref / lower utility key.005
+coarse,04 Combined across studio,04 Console Reference • key plastic,20,Console ref / middle row key.006
+coarse,04 Combined across studio,04 Console Reference • key plastic,20,Console ref / middle row key.007
+coarse,04 Combined across studio,04 Console Reference • key plastic,20,Console ref / middle row key.008
+coarse,04 Combined across studio,04 Console Reference • key plastic,20,Console ref / middle row key.009
+coarse,04 Combined across studio,04 Console Reference • key plastic,20,Console ref / middle row key.010
+coarse,04 Combined across studio,04 Console Reference • key plastic,20,Console ref / middle row key.011
+coarse,04 Combined across studio,04 Console Reference • key plastic,20,Console ref / rear row 1.001
+coarse,04 Combined across studio,04 Console Reference • key plastic,20,Console ref / rear row 2.001
+coarse,04 Combined across studio,04 Console Reference • key plastic,20,Console ref / rear row 5.001
+coarse,04 Combined across studio,04 Console Reference • key plastic,20,Console ref / rear row 6.001
+coarse,04 Combined across studio,04 Console Reference • legend soft,21,Console ref / fine dial index.002
+coarse,04 Combined across studio,04 Console Reference • legend soft,21,Console ref / fine dial index.003
+coarse,04 Combined across studio,04 Console Reference • legend soft,21,Console ref / lower utility dash.003
+coarse,04 Combined across studio,04 Console Reference • legend soft,21,Console ref / lower utility dash.004
+coarse,04 Combined across studio,04 Console Reference • legend soft,21,Console ref / lower utility dash.005
+coarse,04 Combined across studio,04 Console Reference • legend soft,21,Console ref / middle utility dash.006
+coarse,04 Combined across studio,04 Console Reference • legend soft,21,Console ref / middle utility dash.007
+coarse,04 Combined across studio,04 Console Reference • legend soft,21,Console ref / middle utility dash.008
+coarse,04 Combined across studio,04 Console Reference • legend soft,21,Console ref / middle utility dash.009
+coarse,04 Combined across studio,04 Console Reference • legend soft,21,Console ref / middle utility dash.010
+coarse,04 Combined across studio,04 Console Reference • legend soft,21,Console ref / middle utility dash.011
+coarse,04 Combined across studio,04 Console Reference • legend soft,21,Console ref / rear utility dash.002
+coarse,04 Combined across studio,04 Console Reference • legend soft,21,Console ref / rear utility dash.003
+coarse,04 Combined across studio,04 Console • silver,22,Console ref / small toggle pin.001
+coarse,04 Combined across studio,04 Console • silver,22,Visor / brushed brow inlay.001
+coarse,04 Combined across studio,04 Console • silver,22,Visor / frosted lens edge.002
+coarse,04 Combined across studio,04 Console • silver,22,Visor / frosted lens edge.003
+coarse,04 Combined across studio,04 Console • silver,22,Visor / hinge pin.002
+coarse,04 Combined across studio,04 Console • silver,22,Visor / hinge pin.003
+coarse,04 Combined across studio,04 Console • silver,22,Visor / optical rim.002
+coarse,04 Combined across studio,04 Console • silver,22,Visor / optical rim.003
+coarse,04 Combined across studio,04 Console • silver,22,Headphones / exposed service screw.008
+coarse,04 Combined across studio,04 Console • silver,22,Headphones / exposed service screw.009
+coarse,04 Combined across studio,04 Console • silver,22,Headphones / exposed service screw.010
+coarse,04 Combined across studio,04 Console • silver,22,Headphones / exposed service screw.011
+coarse,04 Combined across studio,04 Console • silver,22,Headphones / smoke-grey service window trim.002
+coarse,04 Combined across studio,04 Console • silver,22,Headphones / stainless yoke.002
+coarse,04 Combined across studio,04 Console • silver,22,Headphones / visible hinge cable.002
+coarse,04 Combined across studio,04 Console • silver,22,Headphones / exposed service screw.012
+coarse,04 Combined across studio,04 Console • silver,22,Headphones / exposed service screw.013
+coarse,04 Combined across studio,04 Console • silver,22,Headphones / exposed service screw.014
+coarse,04 Combined across studio,04 Console • silver,22,Headphones / exposed service screw.015
+coarse,04 Combined across studio,04 Console • silver,22,Headphones / smoke-grey service window trim.003
+coarse,04 Combined across studio,04 Console • silver,22,Headphones / stainless yoke.003
+coarse,04 Combined across studio,04 Console • silver,22,Headphones / visible hinge cable.003
+coarse,04 Combined across studio,04 Console Reference • legend soft,23,Console ref / legend 0.001
+coarse,04 Combined across studio,04 Console Reference • legend soft,23,Console ref / legend 3.001
+coarse,04 Combined across studio,04 Console • black,24,Visor / continuous graphite eyebrow.001
+coarse,04 Combined across studio,04 Console • black,24,Visor / lens core.002
+coarse,04 Combined across studio,04 Console • black,24,Visor / lens core.003
+coarse,04 Combined across studio,04 Console • black,24,Visor / stepped temple.002
+coarse,04 Combined across studio,04 Console • black,24,Visor / stepped temple.003
+coarse,04 Combined across studio,04 Console • black,24,Visor / twin optical window.002
+coarse,04 Combined across studio,04 Console • black,24,Visor / twin optical window.003
+coarse,04 Combined across studio,04 Console • black,24,Headphones / headband swivel.002
+coarse,04 Combined across studio,04 Console • black,24,Headphones / squared outer face.002
+coarse,04 Combined across studio,04 Console • black,24,Headphones / headband swivel.003
+coarse,04 Combined across studio,04 Console • black,24,Headphones / smoked hardware inset.001
+coarse,04 Combined across studio,04 Console • rubber,25,Headphones / boxy leather cushion.002
+coarse,04 Combined across studio,04 Console • rubber,25,Headphones / boxy leather cushion.003
+coarse,04 Combined across studio,04 Console • rubber,25,Headphones / stitched dark liner.001
+coarse,04 Combined across studio,04 Console • ink,26,Headphones / dark transducer cassette.002
+coarse,04 Combined across studio,04 Console • ink,26,Headphones / dark transducer cassette.003
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.021
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.022
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.023
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.024
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.025
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.026
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.027
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.028
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.029
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.030
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.031
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.032
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.033
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.034
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.035
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.036
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.037
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.038
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.039
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.040
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / pierced grille dot.041
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / decorative transducer traces.004
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / decorative transducer traces.005
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / decorative transducer traces.006
+coarse,04 Combined across studio,04 Console • seam,27,Headphones / decorative transducer traces.007
+coarse,04 Combined across studio,04 Console • warning,28,Headphones / amber flex tab.001
+coarse,04 Combined across studio,04 Console • warning,28,Headphones / yellow shroud relief.006
+coarse,04 Combined across studio,04 Console • warning,28,Headphones / yellow shroud relief.007
+coarse,04 Combined across studio,04 Console • warning,28,Headphones / yellow shroud relief.008
+coarse,04 Combined across studio,04 Console • warning,28,Headphones / yellow shroud relief.009
+coarse,04 Combined across studio,04 Console • warning,28,Headphones / yellow shroud relief.010
+coarse,04 Combined across studio,04 Console • warning,28,Headphones / yellow shroud relief.011
+coarse,04 Combined across studio,04 Console • yellow,29,Headphones / sunshine yellow continuous headband.001
+coarse,04 Combined across studio,04 Console • yellow,29,Headphones / yellow end shroud.002
+coarse,04 Combined across studio,04 Console • yellow,29,Headphones / yellow end shroud.003
