@@ -1,0 +1,114 @@
+# Spec 03 — Basic Site UI
+
+Build the shared interface for the Courtyard: route entry and Back behavior, both loading screens, the navbar, the résumé printer panel, and the reusable UI for section interactions. Set up Velite and MDX for editable text. Start from [Base](01-base.md) and [Lazy Loading](02-lazy-loading.md); use [design.md](../design.md) for the visual language. The section specs supply their own content, scene interactions, and transition treatments.
+
+## 1. UI boundaries
+
+Use the Base client shell to coordinate which UI is visible and who receives input. Put **each section's on-screen UI in its own `.tsx` file** as that section is implemented. Give each distinct shared UI its own `.tsx` file as well. The page and client shell assemble these components; they do not contain their markup.
+
+```text
+content/                             # editable copy and write-ups in MDX
+velite.config.ts
+public/loaders/
+  courtyard.html                     # standalone initials loader
+  gallery.html                       # standalone art-account logo loader
+src/
+  server/
+    published-content.ts             # published Velite content
+    PublishedContent.tsx             # readable HTML response for non-human requests
+  features/courtyard/
+    CourtyardClient.tsx              # existing route coordinator
+    courtyard-store.ts               # shared UI and journey state
+    navigation/
+      section-entry.ts               # section hash to stop mapping
+      journey-history.ts             # same-URL views, Back, and return handling
+    ui/
+      LoadingScreenHost.tsx          # connects HTML loaders to app readiness
+      Navbar.tsx
+      ConfirmationDialog.tsx
+      ResumePanel.tsx
+      ResumePrinter.tsx
+      FullScreenView.tsx
+      Dialogue.tsx
+      WorldCursor.tsx
+    sections/                        # individual section UI files, added in order
+```
+
+Keep URL and history state in the navigation layer. Use the existing Zustand store for cross-component state such as readiness, current section, active view, return snapshot, résumé panel state, and pending confirmation. Transient camera, pointer, and animation data stay with their runtime owners. The rail controller still owns all camera changes; UI issues commands rather than writing camera poses.
+
+## 2. Routes, section entry, and Back
+
+There are two visitor routes: `/` and `/gallery`. Use `#section` hashes on `/` for published section stops. Individual write-ups and other full-screen content have no route or hash of their own. Keep the hash-to-stop mapping in one place; the test-only closing view must never be an entry target.
+
+- **Plain `/`:** Start at the kiosk.
+- **Open or reload a valid section hash:** Ask the load coordinator for that stop, then reveal its ready view at the preset pose. Do not replay camera travel or restore an open full-screen view on reload. An absent or unrecognized hash uses the normal kiosk entry.
+- **Scroll travel:** Keep the URL aligned with settled section changes without adding a Back step at each stop. Opening and closing a full-screen view must leave its originating hash unchanged.
+- **Open a full-screen 2D view on `/`:** Record the origin section, exact rail pose, and relevant selection. The normal view consumes one same-URL history step. Browser Back closes it and restores its origin without an exit prompt. If the view has an on-screen close action, use the same return path so the next Back does not close an already closed view.
+- **A Life Beyond photos are the exception:** The first Browser Back leaves the photo view and its scroll position unchanged. The second exits to the originating 3D stop, with no exit prompt. Provide the history mechanism here; Spec 09 connects it to the photo view and owns its scroll entry and exit. That view has no on-screen close action.
+- **Browser Back elsewhere on `/`:** Ask for confirmation before exit. Cancel keeps the current section, camera pose, and selection. Keep this guard separate from the same-document steps used to close views. Use browser confirmation for document exit where available; browsers control whether the prompt appears and what it says. Do not rely on canceling an already completed history traversal or guarantee a custom prompt for a browser-controlled exit.
+- **Browser Back from `/gallery`:** Return to plain `/` at the hero kiosk by default, not to the crossroads. Spec 10 wires the route handoff so a browser-restored Courtyard session does not override that return destination. Do not create or prefetch the gallery experience here.
+
+### Full-screen view handoff
+
+`FullScreenView.tsx` provides the shared DOM layer and focus handling. When a section's transition finishes and the flat view takes over, suspend Courtyard rendering and stop camera input. Keep the return snapshot and the required scene resources. On exit, restore the origin and selection, resume rendering, and reveal the world when the restored view is ready. Restore focus to the opening control where applicable. Section specs own how the camera and transition look; the shared shell owns input, render suspension, and return.
+
+## 3. Standalone loading screens
+
+Implement **two independent HTML files**. Each owns its markup, styling, and animation. The React host only presents the file and connects progress, readiness, and completion to the app. These are static assets, not additional portfolio routes. The host must not contribute its own Browser Back steps.
+
+| File | What it presents | When it clears |
+| --- | --- | --- |
+| `courtyard.html` | Enlarged centered initials that fill as the opening becomes ready, then zoom into the Courtyard. Hide the navbar while the loader is visible. | On normal `/` entry, run the exit after the opening scene, camera controls, and full first-gesture kiosk swipe are ready. For a direct section hash, wait for that stop's ready view and reveal it without an ascent. |
+| `gallery.html` | The separate art-account logo animation. Use the art-account logo reference for its own treatment. | The gallery host clears it when its destination is ready. Prepare the HTML now; mount it only on explicit gallery entry once that route is wired. Never load it or its media from the main journey. |
+
+Use the [load coordinator's readiness](02-lazy-loading.md#1-loading-and-readiness) rather than a timer to decide when to reveal. Animate progress toward work the coordinator has reported; completion of the animation alone cannot release the loader. If required work fails, keep the destination covered and expose a retry rather than pretending it is ready. Use the same loader for ordinary entry and benchmark capture.
+
+Emit the loader-cleared signal after the exit transition is actually out of view. Spec 04 provides the full-swipe readiness signal; until then the temporary kiosk can be used to test the loader, but its startup does not count as **first usable hero**. Enable the reserved dev `Q` shortcut to test the main loader without adding a public route or contaminating an active benchmark. Keep Base's dev flag behavior.
+
+## 4. Navbar and confirmation
+
+Keep the navbar understated. Its left side contains only **`As`** and a subtle section number. Its right side contains only **Contact** and **Résumé**.
+
+| Main-journey state | Contact and Résumé |
+| --- | --- |
+| Selected Work, More of My Work, Contact | 100% opacity |
+| Other active stops, including kiosk, Experience, and crossroads | 40% opacity |
+| Loading and the separate gallery experience | Hidden |
+
+Each button individually goes to 100% on hover or keyboard focus and plays a simple animated underline, even if the stop already gives it full opacity. Keep the rest of the navbar quiet. When a full-screen view owns input, the world and its navbar must not receive it.
+
+**Contact** opens the shared confirmation dialogue. While it is open, hold the current pose through the rail controller and do not queue new travel input. Cancel leaves camera, section, and selection unchanged. Confirm issues a single request for the Contact bypass; Spec 10 implements continuous travel along the remaining rail at its distinct speed, without activating intermediate stops or showing the crossroads choice. Spec 03 provides the UI and command boundary. Do not substitute a jump to Contact before the bypass exists.
+
+`ConfirmationDialog.tsx` owns explicit confirm/cancel actions and focus return. It is distinct from `Dialogue.tsx`, which displays copy for object interactions.
+
+## 5. Résumé panel and printer
+
+Open a panel that slides in from the **right**, **25% of the viewport width on desktop** and **the full viewport on mobile**. On mobile use the ordinary one-Back full-screen behavior. A desktop side panel is not a full-screen history step. Restore focus to Résumé when the panel closes.
+
+1. Show a 3D printer prop as the actionable object. Opening the panel does not print.
+2. On activation, visibly feed paper out of the printer over approximately 3–4 seconds. A second activation during the animation must not start another print.
+3. Once the print finishes, show separate **View** and **Download** actions for the résumé. If View opens another full-screen view on `/`, it uses the normal one-Back return to the panel.
+
+**Asset needed:** the final printer model. If it has not been supplied, use a cuboid stand-in with an explicit paper exit point so the paper animation and controls can be kept when the model is swapped. Keep the real model as an outstanding asset, and use the actual résumé document for View and Download once supplied. This interaction does not depend on audio.
+
+## 6. Object dialogue and cursors
+
+- **`Dialogue.tsx`:** Reusable display-only text for object interactions, sourced from Velite/MDX. It is not a confirmation, reading page, or navigation control. Do not add buttons or links unless the relevant section spec explicitly calls for them. Each section owns the object mapping, placement, and dismissal behavior. Showing display-only dialogue does not add a history step.
+- **`WorldCursor.tsx`:** Give every in-world interactable a dedicated selection-hover cursor while it can be acted on, regardless of whether the optional site-wide custom cursor is kept. Read the interaction system's current target rather than maintaining a separate hit map. Clear the state when the target, section, or input owner changes so the cursor does not carry into unrelated UI. Trial an optional custom cursor for general navigation separately. Touch interactions must work without hover.
+
+## 7. Velite and MDX
+
+Set up a minimal validated content collection for editable text and one for write-ups. Use stable IDs to look up section copy, labels, dialogue, prompts, captions, and previews. Use MDX bodies for long-form content and structured fields where the same short text is needed in scene and DOM UI. Add content fixtures as needed to prove the setup; section specs supply real copy. Do not treat fallback copy from scene bindings as the published content source.
+
+- Make the Velite output available during development and before the app build consumes it. Keep drafts out of both the visitor experience and the published response.
+- Keep the full content collection server-side. Pass the client UI only the text and view content it needs; do not bundle all write-ups into the Courtyard startup. Use a shared MDX component mapping for supported editorial elements.
+- Connect Base's non-human `/` response to **all available published MDX**, including complete write-ups rendered as readable HTML without client JavaScript or 3D requests. Preserve Base's response separation. Human visitors still get the 3D experience.
+- Keep photos and videos in Sanity per [Spec 02](02-lazy-loading.md#2-sanity-media-setup). MDX can reference media and contain its editable captions. Keep presentation in the UI: Fraunces for expressive and editorial headings, Atkinson Hyperlegible for in-world text and numerals, Plus Jakarta Sans for UI and body copy where applicable.
+
+## 8. Verify before completing Spec 03
+
+1. Open `/` and a valid section hash cold. Verify readiness drives each entrance, hash entry starts at its stop without replaying travel, and refresh does not reopen full-screen content. Check that the main route never requests the gallery loader or its logo media. Test the gallery HTML independently before its route is connected.
+2. Use a test view to exercise one-Back close, the two-Back photo mode, restoration of pose and selection, and suspension of the render loop while a flat view is active. Verify the hash does not change and no exit prompt appears when closing a view. Check the exit confirmation and cancellation in supported browsers. Recheck the gallery return with Spec 10.
+3. Verify navbar contents and stop opacities during forward and reverse travel, and hover/focus behavior even at full opacity. Check Contact cancel leaves the journey untouched and Confirm emits only one request.
+4. Verify the printer sequence, View and Download, and the desktop/mobile panel widths. Check mobile Back returns to the originating view. Verify the selection cursor clears when control passes to UI and display-only dialogues add no actions or history steps.
+5. Edit a content fixture and verify the intended UI reads the change. Compare normal and recognized non-human requests to `/`: the latter includes full published write-ups in HTML, with no drafts, client JavaScript, or 3D startup. With dev mode off, confirm `Q` is inactive.
