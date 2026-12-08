@@ -24,4 +24,4 @@ Notes:
 
 1. Through the journey after the hero section, a persistent resume button is to be given that will open a side panel with a resume printing machine, clicking said machine prints out my resume through a satisfying animation of about 3-4s and allows the user to view and/or download my resume after the animation concludes. Through sections 4-6 both included we keep it on the upper right corner with full opacity while for sections 2, 3, 7 and 9 we keep it at low opacity (say 40%). Sections 1 and 8 are not to show this button.
 
-Tech Stack: Next.js (app router), React Three Fiber, Three.js, WebGL, Zustand, Velite + MDX, Zustand, Sanity CMS, r3d-perf, Spector.js
+Tech Stack: Next.js (app router), React Three Fiber, Three.js, WebGL, Zustand, Velite + MDX, Zustand, Sanity CMS, r3f-perf, Spector.js
