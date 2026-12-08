@@ -1,4 +1,4 @@
-# Courtyard Detail Pass — geometry and batching scout
+# Performance Check 2 — Detail Pass geometry and batching scout
 
 **Recommendation:** Batch Section 04 by prop and material first. Next batch passive kiosk and booth hardware. Reduce geometry separately: replace the root-court shrubs’ dense inner volume with a lower-density version and simplify the workshop’s repeated tool details. Do not optimize the sakura first.
 

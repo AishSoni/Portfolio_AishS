@@ -1,14 +1,6 @@
-# The Stairwell — Performance SLO notes
+# Performance Check 3 — Phone and full-effects benchmark
 
-**Status:** Provisional production objectives and a pre-production baseline. The private Courtyard benchmark is useful for comparison; it is not a launch acceptance test. No production user percentile or hard launch gate is established here.
-
-## Objectives and measurement
-
-| Area | Objective or guardrail | How to measure |
-|---|---|---|
-| Initial experience | Aim for **8–10 seconds** to a usable opening; **15–20 seconds** is the earlier upper tolerance, not a target or a hard gate. | On a cold navigation, measure from navigation start until the opening hero is visible, the first supported input responds, and the user can begin the journey. Also record full-load time separately. Use the documented Fast 4G profile for repeatable comparison. |
-| Mobile motion | Aim for **60 fps** on the reference 60 Hz phone during the real scroll journey, with p95 frame interval near **16.7 ms** and rare **>50 ms** intervals. No hard miss-rate threshold has been set. | Record average FPS, p95/p99 browser `requestAnimationFrame` interval, count of intervals over 50 ms, peak draws, and the scene/frame where spikes occur. Include transitions and use the real mobile camera and effects. These intervals are not GPU timer results. |
-| Draw calls | Keep **<200 desktop** and **<150 portrait** as **soft per-rendered-frame goals**, not GLB primitive limits or launch blockers. | Report geometry-only draws for comparison with the existing sweep and total submissions across active render passes for the real site. Check the opening and closing transitions; a whole-route total is not a frame budget. |
+Pre-production results from the private Courtyard benchmark. See the [Performance SLO](../performance-slo.md) for production objectives and measurement.
 
 ## Physical phone results — user reported
 
@@ -30,8 +22,6 @@ The raw phone JSON and Network waterfall were not supplied. The Full effects pas
 - The Full effects pipeline was exercised in desktop Chrome emulation at native DPR. At the fixed Pass 2 portrait hotspot f1157, it submitted **194 draws vs. 190 geometry-only**. The separate, one-time static shadow build is not part of steady-state frames. This fixed-frame result is not a ceiling for the physical phone.
 - Verified private Pass 2 GLB: **9,700,780 bytes** (SHA-256 `54f6f17da7ea6bb121b2f37bff723142fe869b884caa1071cf46d5597d9f1044`), including **5,974,544 bytes** of uncompressed geometry and **3,353,801 bytes** of embedded PNGs. Full effects requests **2,823,754 bytes** for the two portraits. That is **12,524,534 bytes (~12.5 MB)** for the model and portraits alone, equivalent to **~12.4 seconds** of ideal transfer at the stated 8.1 Mbps before other requests, latency, decode and shader setup.
 
-## Production follow-up
+## Benchmark follow-up
 
-- **Add lazy loading in the real portfolio**, not to the reference benchmark. Load the opening UI and the assets needed for the first usable hero first. Defer the alternate portrait and nonessential effects, then prefetch later stops before the visitor reaches them. Keep the optional gallery off the entry critical path. Benchmark compression only if the measured startup experience still misses the design goal; compression is not a current blocker.
-- On the Nothing Phone (1), compare the same **Pass 2** route in **Full effects at native DPR**, **Cel + sun at native DPR**, and **Full effects at a 1.5 DPR cap** if pacing needs work. Run one warm-up and two measured 40-second sweeps at matched orientation and refresh settings. Capture JSON. Keep network throttling off for rendering tests.
-- On the implemented site, measure cold-start **time to first usable hero** and **full-load time** independently under the same Fast 4G preset. Keep cache off for the cold comparison, record transfer sizes and the Network waterfall, and retest with optional assets deferred. Capture Slow 4G separately if the production audience or observed results justify it.
+On the Nothing Phone (1), compare the same **Pass 2** route in **Full effects at native DPR**, **Cel + sun at native DPR**, and **Full effects at a 1.5 DPR cap** if pacing needs work. Run one warm-up and two measured 40-second sweeps at matched orientation and refresh settings. Capture JSON. Keep network throttling off for rendering tests.

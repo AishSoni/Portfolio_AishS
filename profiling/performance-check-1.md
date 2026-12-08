@@ -1,4 +1,4 @@
-# Courtyard geometry budget — historical pre-ivy baseline
+# Performance Check 1 — Pre-ivy geometry baseline
 
 These figures are for the retired scene, not the official `Courtyard v04 • Detail Pass`. See the [modelling report](../modelling-report.md) for the current export source and verification status.
 

@@ -736,9 +736,7 @@ A route/hash and session-state approach is a possible implementation, but the ex
 - Ensure loading progress reflects the assets needed for the initial experience; avoid making optional gallery assets a prerequisite for entering the main portfolio.
 - Test mouse, trackpad, touch and keyboard input, including aggressive scrolling and interrupted transitions.
 
-Earlier portfolio planning established a preference for an initial load around 8–10 seconds, with 15–20 seconds as an upper tolerance rather than a desirable target. Treat these as provisional experience goals until tested on representative devices and network conditions, not as measured results.
-
-The [performance SLO notes](profiling/performance-slo.md) record the Nothing Phone (1) baseline, Fast 4G profile, and per-frame draw-call guardrails. For the production portfolio, measure **time to first usable hero** separately from full-load time. Lazy-load optional assets in the production build; keep the full-load benchmark as the comparison baseline.
+The [Performance SLO](performance-slo.md) defines the desktop and mobile performance objectives and what counts as a usable opening.
 
 ---
 
