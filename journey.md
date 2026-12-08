@@ -10,7 +10,7 @@ Portfolio Journey:
 
 5. More of my work: A rotating circular menu made with words, projected at runtime from a puck at the scene's menu anchor. See the example in experiments. These options would be github links to these projects and a short description.
 
-6. Experience, A story in the making: An in-world archive timeline screen and per-role dossiers (PLUM and RE Sustainability) opening into a timeline like view talking about my two work experiences in a detailed write up.
+6. Experience, A story in the making: An in-world archive timeline screen and per-role dossiers (Plum and ReSustainability) opening into a timeline like view talking about my two work experiences in a detailed write up.
 
 7. A life Beyond Academics: To be represented as a horizontally scrollable section of eight replaceable in-world photo planes with my own photos, location tags and one phrase describing my numerous extracariculars in one short go providing glimpses.
 
