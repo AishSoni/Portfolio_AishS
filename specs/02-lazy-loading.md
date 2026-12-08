@@ -6,15 +6,23 @@ The [Performance SLO](../performance-slo.md) owns the soft targets and test cond
 
 ## 1. Loading and readiness
 
-Maintain a list of the asset groups needed at entry and along the rail. A group is ready only when its required assets can be used, not merely when their downloads finish. Share in-flight requests across consumers, and keep successful loads available for the rest of the Courtyard visit so reversing direction does not refetch scenery.
+Maintain a list of the asset groups needed at entry and along the rail. Track transfer, decode or parse, renderer preparation, and readiness separately. Share in-flight fetch and decode or parse work across consumers, and keep successful loads available for the rest of the Courtyard visit so reversing direction does not refetch scenery.
+
+The load coordinator schedules work; the renderer prepares the required textures and shaders for the active passes and reports when they are usable. A group is ready when its required scenery can be drawn and its required controls and interactions can be used without waiting for more loading or setup. Prepare later groups in bounded batches so prefetch does not cause a large upload or shader setup hitch during travel.
 
 | When | What to load |
 | --- | --- |
 | **Plain `/`** | The kiosk and its surroundings, enough shared scenery to begin moving toward Philosophy, the rail and journey controls, and both kiosk portraits. Start the next reachable group early enough for travel at the normal scroll cap. |
-| **Direct section hash** | The target pose and everything required to render and use that stop, including the scenery visible around it. Enter at that pose when ready, without replaying the ascent or opening a write-up. Spec 03 owns the URL and history behavior; this spec provides destination readiness. |
+| **Direct section hash** | The target pose and everything required to render and use that stop, including the scenery visible around it. Wait for the destination's first rendered view and required controls, without gating on unrelated kiosk assets. Enter without replaying the ascent or opening a write-up. Spec 03 owns URL and history behavior. |
 | **Travel** | Prioritize the next reachable stretch in the direction of travel. Use rail segments between stops, not only stop frames, to decide which assets must already be visible. A change of direction reuses completed and in-flight work. |
 | **Contact** | Load Contact assets before the Contact approach. The later navbar bypass still traverses the remaining rail; it needs scenery for the stretches it passes through without activating the intermediate section UI. Spec 10 owns that travel behavior. |
 | **Gallery** | `/` loads the physical door and assets for its main-route interaction only. No `/gallery` asset requests, media queries, or route prefetch on approach or at the crossroads. Start gallery loading only after explicit entry, on `/gallery`, behind its own loader. |
+
+### Resolve the entry before loading
+
+The server does not receive `#section`. Before scheduling staged startup, the browser uses Spec 03's shared hash mapping to resolve the stable stop ID and passes that destination to the load coordinator. An absent or unknown hash selects the kiosk. The coordinator selects its entry group, starts its scene requests, and requests any required published media references for that group from the app server in parallel. A direct entry that does not need the kiosk must not query or fetch its portraits or initialize the swipe.
+
+Retry keeps the selected entry and URL. Start a fresh attempt for failed work and reuse successful loads and matching work already in flight.
 
 ### First usable hero
 
@@ -22,7 +30,7 @@ The start of the journey needs three signals: the opening scene has rendered, ca
 
 Base provides the temporary loading status. Spec 03 supplies the initials loader and its completion signal; Spec 04 supplies real kiosk effect readiness. Wire these separately from asset download progress. Until those specs land, report the available setup milestones but leave **first usable hero** unreported rather than substituting the Base startup time. In production, the timer ends only after the initials transition clears and the hero meets the SLO readiness definition.
 
-For a later group that falls behind, keep the camera within ready scenery rather than revealing missing geometry or starting a second full-screen loader. Allow backward travel through loaded scenery, and release the forward hold when the required assets are ready. Report failed required loads and allow retry; a failed request must not count as a ready group. Optional media that fails should not block unrelated stops.
+For a later group that falls behind, keep the camera within ready scenery rather than revealing missing geometry or starting a second full-screen loader. Allow backward travel through loaded scenery, and release the forward hold when the required assets are ready. Report required load failures and keep failed groups unready and retryable. On `/`, send entry group failures to the [startup failsafe](03-basic-site-ui.md#3-standalone-loading-screens). Optional media does not block group readiness.
 
 ### Scene packaging
 
@@ -34,7 +42,7 @@ Keep the intact foreground as the default starting point. If it prevents meaning
 
 - Set up a Sanity project and dataset, a Studio configuration, and a minimal media schema in a separate `studio/` folder. Do not add a Studio route to the portfolio. Hosting and deployment are covered in Spec 13.
 - Use Sanity for all photos and videos, including both kiosk portraits. Model an explicit natural/solarpunk portrait pair so a missing asset can be detected before startup. Preserve the alignment and transparency both images need for the same silhouette. Other media can use stable references; their placement and editorial text remain in the applicable section spec or Velite/MDX.
-- Resolve the published media references on the server and pass only the references needed for the requested asset group to the browser. Have the opening portrait URLs available with the entry data so the browser need not wait for a separate client-side CMS query. Read published documents only and keep any credentials server-side. The renderer should receive usable asset references and have no dependency on the CMS client.
+- Serve published media references from the app server by a validated asset-group ID. For kiosk entry, return both portrait URLs together. Read published documents only and keep any credentials server-side. The browser requests references from the app, not from the CMS; the renderer receives usable asset references and has no dependency on the CMS client.
 - Fetch later images and videos only when their group needs them. Fetch neither gallery media references nor gallery files from `/`. Scene geometry, baked textures, and environment data continue to come from the shipped bundle. The bundled kiosk images can serve as reference fixtures for development; published kiosk media comes from Sanity.
 
 ## 3. File structure
@@ -74,7 +82,7 @@ Apply dev settings before the startup requests for a fresh navigation so an eage
 
 ### Load benchmark
 
-Extend Base's **Run benchmark** action with a **Load** mode alongside the existing render-only mode. Arm the next navigation with the selected loading strategy and prefetch setting, then navigate to `/` or the section hash under test. Carry the run ID and settings across that navigation so capture includes startup. Keep the normal loader, renderer, and readiness rules in effect.
+Extend Base's **Run benchmark** action with a **Load** mode alongside the existing render-only mode. Arm the next navigation with the selected loading strategy and prefetch setting, then load a fresh document at `/` or the section hash under test. Changing only the fragment within the current document is not a startup run. Carry the run ID and settings across that navigation so capture includes startup. Keep the normal loader, renderer, and readiness rules in effect.
 
 - **Entry run:** Measure from navigation start to the first usable hero or the requested section's ready view. Before Specs 03 and 04 supply their signals, report only completed milestones and flag first usable hero as unavailable.
 - **Full main-journey run:** Capture the same startup milestones, then follow a repeatable itinerary through the declared main-journey groups at a fixed scroll pace within the normal cap. Use normal loading priorities and readiness holds. No eager warm-up for staged runs, no gallery entry, and no opening optional detail views. If required groups or the Contact path are not implemented yet, report which portions ran and leave full main-journey load pending. The result includes the itinerary and any time spent waiting for scenery; it is comparable only across matching itineraries.
@@ -111,6 +119,6 @@ Provide a downloadable JSON report with the run conditions, milestone times, wat
 ## 5. Verification
 
 - **Unit:** Use three tiny fake groups for opening, next stretch, and gallery. Verify that competing requests for the next stretch share one load, and that none of the main-route entry or prefetch paths schedule the gallery group. With synthetic timestamps, check that a missing readiness signal leaves the associated result pending and overlapping work is not double-counted. Use no real network or clock timing assertions.
-- **Browser:** Run cold eager and staged benchmarks with matching conditions. Check that the settings survive startup, the early document and asset requests appear in the exported waterfall, and `/gallery` stays out of it even at the crossroads. Compare the waterfall with the browser's network panel. Run a direct section entry and verify it reports only that stop's entry time, without an ascent or a hero result.
-- **Travel:** Move forward at the normal cap and reverse mid-segment in desktop and portrait. Check for missing visible scenery, avoidable holds, repeat requests, and hitches. Exercise a delayed and a failed required group to verify that waiting and retry behave as specified without a second full-screen loader.
+- **Browser:** Run cold eager and staged benchmarks with matching conditions. Check that the settings survive startup, the early document and asset requests appear in the exported waterfall, and `/gallery` stays out of it even at the crossroads. Compare the waterfall with the browser's network panel. In staged mode, open a direct section hash that does not need the kiosk and verify that the stop renders and its controls work without querying or fetching the portraits or starting the swipe effect. Report only that stop's entry time, without an ascent or a hero result.
+- **Travel:** Move forward at the normal cap and reverse mid-segment in desktop and portrait. Check for missing visible scenery, avoidable holds, repeat requests, and hitches. Load a later scenery group after the opening has rendered; verify that its geometry appears on the first frame where it is needed, through the screen-space cel effect and with baked shadows intact. Exercise a delayed and a failed required group to verify that waiting and retry behave as specified without a second full-screen loader.
 - **Readiness:** Once Specs 03 and 04 land, confirm the first swipe works immediately after the initials transition on both SLO tiers. Check both portrait inputs come from published Sanity media and the load dashboard reports first usable hero independently of full main-journey load. Carry the final production comparison to Spec 12.

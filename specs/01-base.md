@@ -10,7 +10,7 @@ Use one Next.js App Router app at the repo root. The `/` server entry chooses be
 | --- | --- |
 | **Scene loader** | Load the main-world assets, rail data, and environment; report readiness or failure to the client shell. Spec 02 changes when assets load without moving camera or renderer logic into the loader. |
 | **Rail controller** | Convert input or explicit seek commands into camera poses and section changes. This is the only code that writes the camera pose. The dashboard and benchmark send commands through it. |
-| **Render pipeline** | Own the frame scheduler, FPS cap, DPR, and render passes. On each render tick, give the rail controller elapsed time to update the camera, then draw with that camera. The benchmark observes this same loop; it does not start a second renderer. |
+| **Render pipeline** | Own the frame scheduler, FPS cap, DPR, and render passes. The benchmark observes this same loop. |
 | **Shared state** | Use Zustand for cross-component state such as readiness and the current section. Keep per-frame poses, scroll input, animation clocks, and frame samples in their owning runtime code. |
 | **Dev tools** | Read renderer metrics and issue camera or setting commands. Keep the dashboard, benchmark, shortcuts, and profiling packages behind the dev flag; the public runtime must not depend on them. |
 
@@ -24,7 +24,7 @@ src/
   server/
     request-audience.ts             # User-Agent classification
     published-content.ts            # published content source; Spec 03 connects MDX
-    PublishedContent.tsx            # server-rendered content for non-human requests
+    PublishedContent.tsx            # content markup for the raw HTML response
   features/
     courtyard/
       CourtyardClient.tsx           # client shell and readiness coordination
@@ -63,19 +63,19 @@ Keep the route entry thin. Scene, rail, and rendering modules must not import da
 ### Scene loading
 
 - Load all four models in the [scene manifest](../public/assets/stairwell/manifest.json): `courtyard.glb`, `courtyard-sakura.glb`, `backdrop.glb`, and `steppe-towers.glb`. Load the camera data and environment inputs needed to render them, using one sky representation. Use the installed assets in their shared world coordinates without recentering individual models.
-- In Base, request every required scene asset at startup regardless of the first stop. Enable travel once the scene, rail, and initial rendered view are ready. A failed load must leave readiness false and report the error. Base may use a simple loading status; the two standalone HTML loading screens come in Spec 03.
+- In Base, request every required scene asset at startup regardless of the first stop. Enable travel once the scene, rail, and initial rendered view are ready. If WebGL cannot initialize or a required load fails, leave readiness false and report the startup failure to the client shell. Base may use a simple status; [Spec 03](03-basic-site-ui.md#3-standalone-loading-screens) supplies the standalone loaders and the visitor-facing failsafe.
 - Preserve the IDs in [the binding map](../public/assets/stairwell/camera/bindings.json) for later interactions. Use the kiosk's standby display for Base; the portraits and full swipe are part of the later hero readiness contract in the [SLO](../performance-slo.md).
 - Load the physical gallery portal with the Courtyard. Do not load or prefetch `/gallery` or any of its interior assets from `/`. There is no alternate 2D portfolio for human visitors.
 
-### Non-human requests
+### Crawler and AI-agent requests
 
-Classify requests on the server using the `User-Agent` header. For recognized crawlers and other non-human clients, serve **all available published MDX content** as readable HTML in the response to `/`, including complete write-ups. The response must work without client JavaScript and must not start the canvas or request 3D assets. Unrecognized or absent user agents receive the normal 3D route. Ensure caching cannot serve one response variant to the other audience.
+Classify requests on the server using the `User-Agent` header. For recognized crawlers and AI agents, return a **raw HTML document** at `/` with all available published MDX content, including complete write-ups. Send no scripts, framework bootstrap payload, or 3D asset references. Unrecognized or absent user agents receive the normal 3D route. Bypass shared caching for the audience-dependent `/` responses so neither variant can be served to the other audience. This does not prevent caching content data or scene assets separately.
 
-Base owns the request classification and content response. Spec 03 supplies the Velite/MDX content source; connect it when available so newly published MDX appears automatically. This does not add a public route or a 2D fallback for visitors.
+Base owns request classification and the raw response. Spec 03 supplies the Velite/MDX source; connect it when available so newly published MDX appears automatically. The exact HTML format will be defined separately. Keep this response separate from the failsafe shown to visitors on `/`.
 
 ## 2. Rail and scroll
 
-Use [rail.csv](../public/assets/stairwell/camera/rail.csv) and [rail.json](../public/assets/stairwell/camera/rail.json) as the source for poses, lens, clipping planes, and stops. The export is already Y-up, with `x, y, z, w` quaternion order. Interpolate position, orientation, and lens between samples. Use frame or time to identify exact poses and distinguish stationary holds; `route_u` is distance progress and cannot distinguish poses with the same position.
+Use [rail.csv](../public/assets/stairwell/camera/rail.csv) and [rail.json](../public/assets/stairwell/camera/rail.json) as the source for poses, lens, clipping planes, and stops. Give stops stable runtime IDs independent of rail frames and dev key numbers so loading and URL entry can share them. The export is already Y-up, with `x, y, z, w` quaternion order. Interpolate position, orientation, and lens between samples. Use frame or time to identify exact poses and distinguish stationary holds; `route_u` is distance progress and cannot distinguish poses with the same position.
 
 - Start plain `/` at the kiosk. Move forward or backward along the rail in response to wheel, trackpad, or touch scroll input. Near a section stop, pull in to its framing without requiring a fresh gesture at every stop.
 - Apply the same maximum travel speed to normal scroll in either direction, including pull-in. Apply the cap to camera motion over elapsed time, not to individual input events. Large or repeated inputs must not bypass the cap or leave an unbounded queue that keeps moving the camera after input stops. Reversing scroll must reverse the intended travel.
@@ -106,6 +106,8 @@ First get the entire scene and rail working on a simple render path. Then integr
 
 In the cel path, keep the distant backdrop out of the ink pass, use the baked AO on ambient fill only with the recorded UV channel, and render the smoke-tinted visor with its transparency. For separable post passes included in Base, allow independent bypass (for example, emissive bloom). Leave the kiosk and individual section displays to their own specs.
 
+Use the cel effect as a screen-space pass over rendered scene data. Use baked sun shadows; the baked AO documented in the current bundle is a separate input. Identify the baked sun-shadow asset before integrating the cel path rather than copying the benchmark's runtime shadow-map build.
+
 Keep the named **Desktop** and **Mobile** presets and their setting defaults in a separate constants file. Both the public renderer and the dev dashboard read from that file. Dashboard edits are session overrides; they do not rewrite the presets. The controls below are exhaustive for Base.
 
 | Control | Behavior |
@@ -118,7 +120,19 @@ Keep the named **Desktop** and **Mobile** presets and their setting defaults in 
 | **FPS lock** | Offer only **24, 30, 60, 72, 90, 120, 144**. Cap rendered cadence, not rail speed or animation time. A display or device that runs slower may render fewer frames; show the actual cadence alongside the selected cap. |
 | **DPR** | Set the render pixel ratio through the active preset or a dev override. Show the effective DPR and drawing-buffer dimensions so comparisons can be reproduced. |
 
-Start the FPS cap at the SLO's 60 fps aim for both presets. Advance the render loop from a single scheduler; a cap change must not add a second loop or alter the camera speed cap. Leave the production DPR, camera speed, and any mobile FoV override to the Base comparison rather than assigning untested values here.
+Start the FPS cap at the SLO's 60 fps aim for both presets. Leave the production DPR, camera speed, and any mobile FoV override to the Base comparison rather than assigning untested values here.
+
+### Frame loop
+
+- Use one scheduler for the Courtyard. Wire the canvas so the pipeline's render replaces the default scene draw. Individual passes, effects, and the benchmark use the existing loop; they do not schedule their own frames.
+- On each tick that passes the FPS cap, give the rail controller the elapsed time since the previous rendered tick, then draw the active passes with the resulting camera pose. Include time from ticks skipped by the cap so changing the cap changes draw cadence without changing rail speed.
+- While the document is hidden, skip frame updates and draws. On return, reset the frame clock and discard pending scroll input from before or during the hidden period so the rail stays at its last pose until new input.
+
+### WebGL context loss
+
+When the canvas loses its context, stop draws and rail input, discard pending scroll, and mark GPU readiness false. Keep the current destination, pose and selection, and retain loaded assets. On restoration, rebuild renderer-owned resources from the retained assets and run a valid frame at the preserved pose before revealing the world or enabling input. If a flat view is active, keep it in control and complete the render handoff before returning to the world.
+
+If restoration does not arrive within a bounded wait or rebuilding fails, report the failure to the client shell. Retry recreates the canvas and resumes the same destination without changing the URL or history. Base may use its simple status; Spec 03 supplies the visitor-facing failsafe.
 
 ## 4. Performance dashboard
 
@@ -167,7 +181,10 @@ Run `npm test` for the unit checks above, then verify the following in the brows
 3. With dev mode enabled, check `0`–`7`, the reserved keys, and the exact set of controls. Toggle the shader and each separable pass and confirm the rendering work and counters change accordingly. Change the FPS cap and DPR and verify the readouts reflect what was actually rendered. With dev mode off, verify the debug code and shortcuts are inactive.
 4. Near the end of Base, compare vertical FoVs on the Nothing Phone (1) in portrait with the same rail, DPR, and effects. Check the kiosk and its controls, the two Selected Work monitors and console, the crossroads, and the booth, including the approaches. Choose a framing that keeps those subjects usable without losing the sense of the space. Use the same rail for desktop and mobile unless Aish decides the FoV tests show that a separate mobile rail is necessary.
 5. Verify that reduced motion avoids sweeping camera travel and does not disable other rendering effects. Record Base results separately from the existing [benchmark evidence](../profiling/performance-check-3.md) and from the final production SLO check in Spec 12.
-6. Request `/` with a known crawler user agent and with an ordinary browser user agent. Verify that the crawler receives all available published MDX, including full write-ups once Spec 03 supplies them, without 3D startup. Check that the normal browser still receives the 3D route when requesting the same URL after the crawler, and vice versa.
+6. Request `/` with known crawler and AI-agent user agents and with an ordinary browser user agent. Inspect the raw HTML for complete published write-ups once Spec 03 supplies them, and for the absence of scripts, framework bootstrap payloads, and 3D asset references. Check that visiting the same URL in either order serves the correct variant. Repeat the isolation check against the deployed URL in Spec 13.
 7. Run the benchmark twice with the same settings. Verify that both runs cover the same segment and that average FPS, p50, p95, and the graph are derived from the captured intervals. Confirm the benchmark is unavailable with dev mode off.
+8. Check that each scheduled frame runs the pipeline once with no extra default draw. Switch tabs mid-scroll and return: there should be no frame updates while hidden, no camera jump or queued travel on return, and no hidden-tab interval in the metrics.
+9. Check actual drawing-buffer dimensions at representative viewport sizes. Note whether a pixel-count cap would be useful alongside the DPR presets.
+10. Simulate WebGL context loss at a non-opening stop. Verify that drawing and rail input stop, the pose is preserved, and restoration draws a valid frame before the world is revealed without refetching retained assets. Exercise failed recovery and confirm Retry keeps the destination.
 
 **Later scene check:** Revisit the [reported east-branch/lookout deck overlap](../modelling-report.md#4-geometry-budget-and-visibility) if it shows up in the browser. Leave the geometry as-is for Base.

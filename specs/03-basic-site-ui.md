@@ -15,7 +15,7 @@ public/loaders/
 src/
   server/
     published-content.ts             # published Velite content
-    PublishedContent.tsx             # readable HTML response for non-human requests
+    PublishedContent.tsx             # markup for the crawler and AI-agent HTML response
   features/courtyard/
     CourtyardClient.tsx              # existing route coordinator
     courtyard-store.ts               # shared UI and journey state
@@ -24,6 +24,7 @@ src/
       journey-history.ts             # same-URL views, Back, and return handling
     ui/
       LoadingScreenHost.tsx          # connects HTML loaders to app readiness
+      StartupFailure.tsx            # Courtyard failsafe outside the canvas
       Navbar.tsx
       ConfirmationDialog.tsx
       ResumePanel.tsx
@@ -38,7 +39,7 @@ Keep URL and history state in the navigation layer. Use the existing Zustand sto
 
 ## 2. Routes, section entry, and Back
 
-There are two visitor routes: `/` and `/gallery`. Use `#section` hashes on `/` for published section stops. Individual write-ups and other full-screen content have no route or hash of their own. Keep the hash-to-stop mapping in one place; the test-only closing view must never be an entry target.
+There are two visitor routes: `/` and `/gallery`. Use `#section` hashes on `/` for published section stops. Individual write-ups and other full-screen content have no visitor route or hash of their own. Keep the browser-side hash mapping in one place and map to stable stop IDs, independent of rail frame numbers and dev shortcuts. The test-only closing view must never be an entry target.
 
 - **Plain `/`:** Start at the kiosk.
 - **Open or reload a valid section hash:** Ask the load coordinator for that stop, then reveal its ready view at the preset pose. Do not replay camera travel or restore an open full-screen view on reload. An absent or unrecognized hash uses the normal kiosk entry.
@@ -47,6 +48,8 @@ There are two visitor routes: `/` and `/gallery`. Use `#section` hashes on `/` f
 - **A Life Beyond photos are the exception:** The first Browser Back leaves the photo view and its scroll position unchanged. The second exits to the originating 3D stop, with no exit prompt. Provide the history mechanism here; Spec 09 connects it to the photo view and owns its scroll entry and exit. That view has no on-screen close action.
 - **Browser Back elsewhere on `/`:** Ask for confirmation before exit. Cancel keeps the current section, camera pose, and selection. Keep this guard separate from the same-document steps used to close views. Use browser confirmation for document exit where available; browsers control whether the prompt appears and what it says. Do not rely on canceling an already completed history traversal or guarantee a custom prompt for a browser-controlled exit.
 - **Browser Back from `/gallery`:** Return to plain `/` at the hero kiosk by default, not to the crossroads. Spec 10 wires the route handoff so a browser-restored Courtyard session does not override that return destination. Do not create or prefetch the gallery experience here.
+
+**Browser history compatibility:** [Chromium can skip entries on browser Back](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/history_manipulation_intervention.md) when a document adds history steps without qualifying user activation. Do not assume wheel or touch scrolling alone grants activation. Test both Back steps using the browser button or system gesture after scroll-only entry, including after an earlier Back/Forward traversal. If Chromium skips either photo step, the Spec 09 integration fails acceptance; passing with programmatic `history.back()` does not count.
 
 ### Full-screen view handoff
 
@@ -61,7 +64,9 @@ Implement **two independent HTML files**. Each owns its markup, styling, and ani
 | `courtyard.html` | Enlarged centered initials that fill as the opening becomes ready, then zoom into the Courtyard. Hide the navbar while the loader is visible. | On normal `/` entry, run the exit after the opening scene, camera controls, and full first-gesture kiosk swipe are ready. For a direct section hash, wait for that stop's ready view and reveal it without an ascent. |
 | `gallery.html` | The separate art-account logo animation. Use the art-account logo reference for its own treatment. | The gallery host clears it when its destination is ready. Prepare the HTML now; mount it only on explicit gallery entry once that route is wired. Never load it or its media from the main journey. |
 
-Use the [load coordinator's readiness](02-lazy-loading.md#1-loading-and-readiness) rather than a timer to decide when to reveal. Animate progress toward work the coordinator has reported; completion of the animation alone cannot release the loader. If required work fails, keep the destination covered and expose a retry rather than pretending it is ready. Use the same loader for ordinary entry and benchmark capture.
+Use the [load coordinator's readiness](02-lazy-loading.md#1-loading-and-readiness) rather than a timer to decide when to reveal. Animate progress toward work the coordinator has reported; completion of the animation alone cannot release the loader. Use the same loader for ordinary entry and benchmark capture. If required gallery startup work fails, keep its destination covered and offer Retry when that route is wired.
+
+On `/`, show `StartupFailure.tsx` if WebGL cannot initialize, a required entry asset fails to load or prepare, or [WebGL context recovery](01-base.md#webgl-context-loss) fails. Show a brief HTML message with **Retry**, a direct **Résumé PDF** link to the same document used by the printer, and an **Email** link. Render it outside the canvas so the actions work without WebGL. Retry the same destination without changing the URL or adding a history step. Do not use this failsafe for normal loading, a travel hold, or a later scenery group failure. It is part of `/` and contains no alternate portfolio content.
 
 Emit the loader-cleared signal after the exit transition is actually out of view. Spec 04 provides the full-swipe readiness signal; until then the temporary kiosk can be used to test the loader, but its startup does not count as **first usable hero**. Enable the reserved dev `Q` shortcut to test the main loader without adding a public route or contaminating an active benchmark. Keep Base's dev flag behavior.
 
@@ -101,8 +106,8 @@ Open a panel that slides in from the **right**, **25% of the viewport width on d
 Set up a minimal validated content collection for editable text and one for write-ups. Use stable IDs to look up section copy, labels, dialogue, prompts, captions, and previews. Use MDX bodies for long-form content and structured fields where the same short text is needed in scene and DOM UI. Add content fixtures as needed to prove the setup; section specs supply real copy. Do not treat fallback copy from scene bindings as the published content source.
 
 - Make the Velite output available during development and before the app build consumes it. Keep drafts out of both the visitor experience and the published response.
-- Keep the full content collection server-side. Pass the client UI only the text and view content it needs; do not bundle all write-ups into the Courtyard startup. Use a shared MDX component mapping for supported editorial elements.
-- Connect Base's non-human `/` response to **all available published MDX**, including complete write-ups rendered as readable HTML without client JavaScript or 3D requests. Preserve Base's response separation. Human visitors still get the 3D experience.
+- Keep the full content collection server-side. Pass the client UI only the text and view content it needs. Request the selected published write-up from the app server by its stable ID when opened; leave full write-up bodies out of the Courtyard startup. Use a shared MDX component mapping for supported editorial elements.
+- Connect Base's raw HTML response at `/` for recognized crawlers and AI agents to **all available published MDX**, including complete write-ups. Preserve the script-free response and its separation from the visitor experience. The exact HTML format will be defined separately.
 - Keep photos and videos in Sanity per [Spec 02](02-lazy-loading.md#2-sanity-media-setup). MDX can reference media and contain its editable captions. Keep presentation in the UI: Fraunces for expressive and editorial headings, Atkinson Hyperlegible for in-world text and numerals, Plus Jakarta Sans for UI and body copy where applicable.
 
 ## 8. Verify before completing Spec 03
@@ -111,4 +116,5 @@ Set up a minimal validated content collection for editable text and one for writ
 2. Use a test view to exercise one-Back close, the two-Back photo mode, restoration of pose and selection, and suspension of the render loop while a flat view is active. Verify the hash does not change and no exit prompt appears when closing a view. Check the exit confirmation and cancellation in supported browsers. Recheck the gallery return with Spec 10.
 3. Verify navbar contents and stop opacities during forward and reverse travel, and hover/focus behavior even at full opacity. Check Contact cancel leaves the journey untouched and Confirm emits only one request.
 4. Verify the printer sequence, View and Download, and the desktop/mobile panel widths. Check mobile Back returns to the originating view. Verify the selection cursor clears when control passes to UI and display-only dialogues add no actions or history steps.
-5. Edit a content fixture and verify the intended UI reads the change. Compare normal and recognized non-human requests to `/`: the latter includes full published write-ups in HTML, with no drafts, client JavaScript, or 3D startup. With dev mode off, confirm `Q` is inactive.
+5. Edit a content fixture and verify the intended UI reads the change. Check that opening a write-up loads only its published body and that no body ships with the initial Courtyard. Verify that recognized crawler and AI-agent requests to `/` receive all published write-ups as raw HTML, with no drafts, scripts, or 3D startup. With dev mode off, confirm `Q` is inactive.
+6. Open `/` with WebGL unavailable and confirm the failsafe appears and both links work. Then fail a required startup asset on a direct section entry, restore it, and check that Retry opens the requested stop without changing the history. Confirm the failsafe stays hidden during a successful load.
