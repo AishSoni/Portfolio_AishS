@@ -258,9 +258,9 @@ In-world typography must be tested at its projected screen size and camera viewi
 
 ### 5.4 Rebus typography
 
-Rebus typography—embedding small images or symbols within text—is an optional expressive technique. It may be suitable for personal or text-heavy compositions, but it is not a core requirement.
+Rebus typography embeds small images or symbols within text. Experiment with it in the full-screen in-site write-ups for **Selected Work** and **Experience**.
 
-The decision is deferred until geometry, vegetation and lighting reveal how much visual space remains. If a scene or flat composition is already dense, rebus should not add unnecessary clutter.
+Keep it where an image or symbol adds meaning or personality without interrupting the sentence. Use plain text where the composition is already dense.
 
 ---
 
@@ -784,7 +784,7 @@ This order is a suggested dependency-driven approach, not a fixed schedule or a 
 |---|---|
 | Exact colour tokens and shading ramps | Must be evaluated under the actual cel shader and lighting. |
 | Precise font sizes, spacing and non-statement weights | Depend on camera framing, negative space and responsive layouts. |
-| Rebus typography | Depends on how much visual space remains after geometry. |
+| Rebus typography | Final placements in the Selected Work and Experience write-ups depend on the editorial trials. |
 | Runtime cel look over the exported scene | Backdrop ink masking, ambient-only AO and the forward transparency pass remain to be implemented. |
 | Asset and scene-level rendering budgets | Require representative performance measurement. |
 | Atmospheric effects and depth-of-field implementation | Conditional on visual impact and cost. |
