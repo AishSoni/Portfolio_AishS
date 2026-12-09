@@ -570,7 +570,7 @@ The projected menu is the main visual interaction. Keep supporting in-site dialo
 **Purpose:** Present the owner's two professional work experiences as a narrative rather than an abbreviated list of résumé bullets.
 
 - Use the archive timeline's in-world screen UI and physical per-role dossiers as entry points to the full-screen timeline in the in-site UI.
-- Provide detailed write-ups for both work experiences (PLUM and RE Sustainability), presented as dossiers.
+- Provide detailed write-ups for both work experiences (Plum and RE Sustainability), presented as dossiers.
 - Use flat editorial/layered compositions for substantial reading.
 - Fraunces handles the expressive headings; Plus Jakarta Sans handles editorial text; Atkinson handles dates and numerical typography.
 - Allow the composition and timeline to communicate progression without requiring autonomous entrance animations on every content block.

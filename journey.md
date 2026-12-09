@@ -14,7 +14,7 @@ Scroll moves the visitor along the Courtyard path. Each stop has its own framing
 
 5. More of my work: The puck projects a rotating circular word menu into the scene. The projected menu offers GitHub links and short project descriptions. Objects around it can open in-site dialogue.
 
-6. Experience, A Story in the Making: The archive timeline's in-world screen UI and physical dossiers lead to a full-screen timeline in the in-site UI, with detailed write-ups on PLUM and RE Sustainability.
+6. Experience, A Story in the Making: The archive timeline's in-world screen UI and physical dossiers lead to a full-screen timeline in the in-site UI, with detailed write-ups on Plum and RE Sustainability.
 
 7. A Life Beyond Academics: The 3D stop has a wall of eight photographs. A separate horizontally scrollable view in the in-site UI shows my photos, location tags and a short phrase for each glimpse of life beyond academics.
 
