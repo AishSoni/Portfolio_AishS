@@ -15,7 +15,7 @@ The load coordinator schedules work; the renderer prepares the required textures
 | **Plain `/`** | The kiosk and its surroundings, enough shared scenery to begin moving toward Philosophy, the rail and journey controls, and both kiosk portraits. Start the next reachable group early enough for travel at the normal scroll cap. |
 | **Direct section hash** | The target pose and everything required to render and use that stop, including the scenery visible around it. Wait for the destination's first rendered view and required controls, without gating on unrelated kiosk assets. Enter without replaying the ascent or opening a write-up. Spec 03 owns URL and history behavior. |
 | **Travel** | Prioritize the next reachable stretch in the direction of travel. Use rail segments between stops, not only stop frames, to decide which assets must already be visible. A change of direction reuses completed and in-flight work. |
-| **Contact** | Load Contact assets before the Contact approach. The later navbar bypass still traverses the remaining rail; it needs scenery for the stretches it passes through without activating the intermediate section UI. Spec 10 owns that travel behavior. |
+| **Contact** | Load Contact assets before the Contact approach. The later navbar bypass still traverses the remaining rail; it needs scenery for the stretches it passes through without activating intermediate interactions or revealing their in-site UI. Spec 10 owns that travel behavior. |
 | **Gallery** | `/` loads the physical door and assets for its main-route interaction only. No `/gallery` asset requests, media queries, or route prefetch on approach or at the crossroads. Start gallery loading only after explicit entry, on `/gallery`, behind its own loader. |
 
 ### Resolve the entry before loading
@@ -69,7 +69,7 @@ src/
 studio/                            # Sanity Studio and media schemas
 ```
 
-The load coordinator decides what to fetch and exposes readiness. The rail controller consumes readiness and remains the only code that moves the camera. The loader UI consumes readiness and progress; the dashboards observe the same events. Keep detailed measurements and controls behind the Base dev flag. Production still uses the same readiness rules.
+The load coordinator decides what to fetch and exposes readiness. The rail controller consumes readiness and remains the only code that moves the camera. The in-site loader consumes readiness and progress; the dev dashboards observe the same events. Keep detailed measurements and controls behind the Base dev flag. Production still uses the same readiness rules.
 
 ## 4. Dev loading controls and dashboard
 
@@ -97,10 +97,10 @@ Use one navigation-relative clock for browser events. Collect browser Navigation
 | **Navigation and shell** | Navigation start, document first byte and response end, and client runtime start. Record Sanity lookup duration separately from browser requests when the lookup runs on the server. |
 | **Requests** | For each available request, record its group, start, first byte, end, and transfer and payload sizes. Include the document, scripts, fonts, model and environment files, and Sanity media. Keep shared requests as one waterfall entry even if multiple groups use them. For cross-origin resources with hidden timing or size fields, report those fields as unavailable; zero bytes alone does not establish a cache hit. |
 | **Asset preparation** | Time model parsing and image decode separately from transfer where observable. Mark renderer preparation and first rendered use separately from decode; use the renderer's real readiness signals for texture and shader setup. Label unobservable work as unavailable and do not present CPU-side preparation time as GPU execution time. |
-| **Entry readiness** | Mark opening scene ready, first rendered opening view, each portrait ready, full swipe ready, controls enabled, and loader cleared. Emit first usable hero only when those conditions are met and the visitor can see the readable kiosk and natural portrait. Emit a separate ready-view mark for a direct section entry. |
+| **Entry readiness** | Mark opening scene ready, first rendered opening view, each portrait ready, full swipe ready, journey controls enabled, and in-site loader cleared. Emit first usable hero only when those conditions are met and the visitor can see the readable kiosk and natural portrait on its in-world display. Emit a separate ready-view mark for a direct section entry. |
 | **Travel and completion** | Record group requested/ready/failed, retries, and the start and end of any readiness hold with its rail location. Emit full main-journey load only when all declared groups are ready. Flag a hidden tab or a settings change during capture as an interruption; distinguish interrupted and failed runs from completed ones. |
 
-Keep capture independent of dashboard mounts. Record timestamps at the loader, renderer, and UI boundaries without adding blocking GPU waits or extra fetches. Use elapsed wall time between milestone marks; overlapping request and preparation durations are diagnostic and must not be summed as total load time.
+Keep capture independent of dashboard mounts. Record timestamps where each milestone is owned: the renderer for the in-world kiosk display, the journey controls for input readiness, and the in-site loader for its exit. Do not add blocking GPU waits or extra fetches. Use elapsed wall time between milestone marks; overlapping request and preparation durations are diagnostic and must not be summed as total load time.
 
 ### Load-time dashboard
 

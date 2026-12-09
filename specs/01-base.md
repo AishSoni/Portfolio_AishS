@@ -29,7 +29,7 @@ src/
     courtyard/
       CourtyardClient.tsx           # client shell and readiness coordination
       CourtyardCanvas.tsx           # canvas and runtime integration
-      BaseLoadingStatus.tsx         # temporary status UI
+      BaseLoadingStatus.tsx         # temporary in-site status
       courtyard-store.ts           # shared application state
       render-presets.ts             # Desktop and Mobile constants
       scene/                        # model/environment loading and scene bindings
@@ -51,7 +51,7 @@ public/assets/stairwell/            # existing bundle; serve in place
 tests/unit/                         # small TypeScript tests of pure logic
 ```
 
-Keep the route entry thin. Scene, rail, and rendering modules must not import dashboard UI. Keep each distinct UI in its own `.tsx` file; add the individual section UIs, standalone loaders, and gallery when their specs reach implementation.
+Keep the route entry thin. Scene, rail, and rendering modules must not import the in-site dashboard components. Keep each distinct shared in-site UI and each section's in-site UI in its own `.tsx` file. In-world screen UI belongs to the scene display it appears on. Add the section interfaces, standalone HTML loaders, and gallery when their specs reach implementation. See [Spec 03's UI boundaries](03-basic-site-ui.md#1-ui-boundaries).
 
 ### Rendering boundaries
 
@@ -63,7 +63,7 @@ Keep the route entry thin. Scene, rail, and rendering modules must not import da
 ### Scene loading
 
 - Load all four models in the [scene manifest](../public/assets/stairwell/manifest.json): `courtyard.glb`, `courtyard-sakura.glb`, `backdrop.glb`, and `steppe-towers.glb`. Load the camera data and environment inputs needed to render them, using one sky representation. Use the installed assets in their shared world coordinates without recentering individual models.
-- In Base, request every required scene asset at startup regardless of the first stop. Enable travel once the scene, rail, and initial rendered view are ready. If WebGL cannot initialize or a required load fails, leave readiness false and report the startup failure to the client shell. Base may use a simple status; [Spec 03](03-basic-site-ui.md#3-standalone-loading-screens) supplies the standalone loaders and the visitor-facing failsafe.
+- In Base, request every required scene asset at startup regardless of the first stop. Enable travel once the scene, rail, and initial rendered view are ready. If WebGL cannot initialize or a required load fails, leave readiness false and report the startup failure to the client shell. Base may show a simple in-site status; [Spec 03](03-basic-site-ui.md#3-standalone-loading-screens) supplies the standalone loaders and the visitor-facing failsafe.
 - Preserve the IDs in [the binding map](../public/assets/stairwell/camera/bindings.json) for later interactions. Use the kiosk's standby display for Base; the portraits and full swipe are part of the later hero readiness contract in the [SLO](../performance-slo.md).
 - Load the physical gallery portal with the Courtyard. Do not load or prefetch `/gallery` or any of its interior assets from `/`. There is no alternate 2D portfolio for human visitors.
 

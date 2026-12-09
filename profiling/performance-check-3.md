@@ -4,7 +4,7 @@ Pre-production results from the private Courtyard benchmark. See the [Performanc
 
 ## Physical phone results — user reported
 
-**Device:** Nothing Phone (1), Chrome, native DPR. Geometry-only results were reported for **both Pass 1 and Pass 2**. Full effects uses the Courtyard benchmark's Sunroom cel composite, cached   sun shadows, ink and haze, emissive bloom, CRT treatment, and the kiosk portrait/swipe effect. It does not include the final portfolio UI, all site interactions, or final portrait reframing.
+**Device:** Nothing Phone (1), Chrome, native DPR. Geometry-only results were reported for **both Pass 1 and Pass 2**. Full effects uses the Courtyard benchmark's Sunroom cel composite, cached   sun shadows, ink and haze, emissive bloom, CRT treatment, and the kiosk portrait/swipe effect on its in-world screen. It does not include the final in-world screen UI layouts, in-site UI, all site interactions, or final portrait reframing.
 
 | Test | Reported result | Interpretation |
 |---|---|---|

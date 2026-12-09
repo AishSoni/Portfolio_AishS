@@ -15,7 +15,7 @@ The Blender scene graph has 1,400 objects; 536 geometric objects are hidden/excl
 
 ## Draw calls: batch by object family and material
 
-Chrome/Three.js r187, actual `WebGLRenderer.info` on the imported private GLB. 309   frames per aspect, including transitions; no shadows, cel pass or app overlays. Portrait uses the same camera poses and vertical FOV as desktop, not a final responsive camera. These are submissions, not visible triangle counts, frame times or phone FPS.
+Chrome/Three.js r187, actual `WebGLRenderer.info` on the imported private GLB. 309   frames per aspect, including transitions; no shadows, cel pass or in-site UI. Portrait uses the same camera poses and vertical FOV as desktop, not a final responsive camera. These are submissions, not visible triangle counts, frame times or phone FPS.
 
 | Geometry-only browser probe | Desktop peak draws | Portrait peak draws |
 |---|---:|---:|

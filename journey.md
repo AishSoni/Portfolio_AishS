@@ -1,27 +1,29 @@
 Portfolio Journey:
 
-1. Loading screen: my initials enlarged in center present my name, the shape body fills as loading progresses and then a zoom in transition brings you to the main page and hero section.
+See [UI terminology](design.md#71-overall-approach) for where the different interfaces appear.
 
-2. Hero Section: A 3D in-world kiosk presents the hero as if the user is present in that 3D scene and is looking at the physical kiosk screen. The kiosk screen itself will introduce me, a portrait of mine will be present in the center with a hover-velocity optical field over the glass — an iridescent sheen on the screen periphery and a time-decaying mosaic reveal of a solarpunk-stylized second portrait over the figure — for a cool gimmick.
+1. Loading screen: The in-site loader shows my initials enlarged in the center. They fill as loading progresses, then zoom in to reveal the hero.
 
-3. Philosophy: A short section expressing my work ethic, philosophy and ambitions in a concise manner. To be handled using HUD like elements while presenting the 3D scenery.
+2. Hero Section: A physical 3D kiosk holds my portrait on its in-world screen UI. Moving across the glass leaves an iridescent sheen around the portrait and a fading mosaic reveal of a solarpunk version of me. On desktop the screen can also carry my introduction. On mobile the introduction starts in the in-site UI above and below the kiosk, then moves onto the in-world screen UI when the visitor taps the glass and moves closer.
 
-4. Selected Work: Two star projects (currently Sabha AI & Fabriik) to be present inside of scenic workbench pictures with wall-arm monitors above a standing desk, driven by a physical key console; selecting a project key brings its main page to the corresponding display. A live link to be present along with a dedicated write up for that project going into details, opened by a confirm key.
+3. Philosophy: Cinematic text in the in-site UI expresses my work ethic, philosophy and ambitions over the 3D scenery.
 
-5. More of my work: A rotating circular menu made with words, projected at runtime from a puck at the scene's menu anchor. See the example in experiments. These options would be github links to these projects and a short description.
+4. Selected Work: Two star projects (currently Sabha AI & Fabriik) appear on wall-arm monitors above a scenic workbench. A physical console selects the corresponding monitor's in-world screen UI. Confirm transitions from that monitor to a detailed write-up in the full-screen in-site UI. Each project also has a live link.
 
-6. Experience, A story in the making: An in-world archive timeline screen and per-role dossiers (Plum and ReSustainability) opening into a timeline like view talking about my two work experiences in a detailed write up.
+5. More of my work: The puck projects a rotating circular word menu into the scene. The projected menu offers GitHub links and short project descriptions. Objects around it can open in-site dialogue.
 
-7. A life Beyond Academics: To be represented as a horizontally scrollable section of eight replaceable in-world photo planes with my own photos, location tags and one phrase describing my numerous extracariculars in one short go providing glimpses.
+6. Experience, A Story in the Making: The archive timeline's in-world screen UI and physical dossiers lead to a full-screen timeline in the in-site UI, with detailed write-ups on PLUM and RE Sustainability.
 
-8. Art Gallery: An optional recessed portal and door at the journey's crossroads the user can choose to go through to enter the art gallery presented on a separate route. This will present my work and have a transition loading screen showcasing my logo animation for my alt art account. This gallery will pay tribute to and showcase my extensive artwork.
+7. A Life Beyond Academics: The 3D stop has a wall of eight photographs. A separate horizontally scrollable view in the in-site UI shows my photos, location tags and a short phrase for each glimpse of life beyond academics.
 
-9. Contact Section: An in-world call booth at the journey's end to provide avenues to contact me and provide an option to schedule a 15 min call on my google calendar.
+8. Art Gallery: The in-site UI at the crossroads offers the optional gallery. Its recessed door leads to a separate route with an in-site loader that showcases my art-account logo animation. The gallery pays tribute to my artwork.
 
-9b. A footer having the usual details a footer does and a stylized, "My contributions, to a better future..."
+9. Contact Section: An in-world call booth sets the scene at the journey's end. The in-site UI provides ways to contact me, including booking a 15-minute call on my Google Calendar.
+
+9b. The Contact in-site UI also contains the footer and the stylized line “My contributions, to a better future…”
 
 Notes:
 
-1. Through the journey after the hero section, a persistent resume button is to be given that will open a side panel with a resume printing machine, clicking said machine prints out my resume through a satisfying animation of about 3-4s and allows the user to view and/or download my resume after the animation concludes. Through sections 4-6 both included we keep it on the upper right corner with full opacity while for sections 2, 3, 7 and 9 we keep it at low opacity (say 40%). Sections 1 and 8 are not to show this button.
+1. The persistent résumé button and its side panel belong to the in-site UI. The panel contains a 3D printer that takes about 3–4 seconds to feed out paper before showing View and Download. See [Basic Site UI](specs/03-basic-site-ui.md#4-navbar-and-confirmation) for when the button appears and at what opacity.
 
 Tech Stack: Next.js (app router), React Three Fiber, Three.js, WebGL, Zustand, Velite + MDX, Zustand, Sanity CMS, r3f-perf, Spector.js

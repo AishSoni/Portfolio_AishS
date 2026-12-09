@@ -211,7 +211,7 @@ Three font families are selected, each with a distinct purpose. The existing cus
 | Typeface | Primary role |
 |---|---|
 | Fraunces | Headings, personality, personal statements and expressive typography. |
-| Plus Jakarta Sans | Actual website UI, editorial body text and functional communication. |
+| Plus Jakarta Sans | In-site UI, editorial body text and functional communication. |
 | Atkinson Hyperlegible | In-world screen UI, signage and numerical typography throughout the portfolio. |
 
 ### 5.1 Fraunces
@@ -244,7 +244,7 @@ Use comfortable line spacing and readable text measures. Avoid unnecessary heavy
 
 ### 5.3 Atkinson Hyperlegible
 
-Atkinson Hyperlegible is selected for its legibility and distinctive numerals. Light-to-medium weights should dominate in-world UI. Atkinson Hyperlegible Next is the recommended variant for access to a broader weight range, if needed.
+Atkinson Hyperlegible is selected for its legibility and distinctive numerals. Light-to-medium weights should dominate in-world screen UI. Atkinson Hyperlegible Next is the recommended variant for access to a broader weight range, if needed.
 
 **Numerical typography throughout the portfolio should use Atkinson**, particularly dates, years, counters, coordinates, floor numbers, progress indicators and other standalone numerical elements. This establishes a recurring visual motif across different presentation styles.
 
@@ -270,10 +270,10 @@ Use two established icon families rather than undertaking bespoke icon productio
 
 | Icon family | Role |
 |---|---|
-| [Phosphor Icons](https://phosphoricons.com/) | Functional website controls, links, buttons, panels and in-world digital screen controls. |
+| [Phosphor Icons](https://phosphoricons.com/) | Functional controls, links, buttons and panels in the in-site UI, and controls on in-world screens. |
 | [Streamline Wayfinding](https://site.streamlinehq.com/set/guidance) | Architectural signage, directional guidance, environmental pictograms and suitable machinery markings. |
 
-Phosphor Light is a useful starting point for understated website UI, with Regular for small controls that require greater visibility. Fill or Duotone may be used selectively for state or emphasis; these variant choices are provisional.
+Phosphor Light is a useful starting point for understated in-site UI, with Regular for small controls that require greater visibility. Fill or Duotone may be used selectively for state or emphasis; these variant choices are provisional.
 
 Streamline Wayfinding provides the stronger pictogram language suited to environmental signage. Otl Aicher remains a reference for **placement, scale, geometric signage composition and colour coding**, rather than a mandate to create a custom icon system.
 
@@ -285,17 +285,22 @@ Official brand marks may be used where recognition matters. Verify the applicabl
 
 ### 7.1 Overall approach
 
-Spatial UI is the primary paradigm for the 3D experience. Information should be composed with the environment, attached to relevant objects where useful or positioned within intentional negative space. Standard spatial UI practices suffice for ordinary interactions; not every control requires a bespoke visual treatment.
+Compose information with the environment, attached to relevant objects where useful or positioned within intentional negative space. Use these terms to describe where an interface appears:
+
+- **In-world screen UI** is shown on a device's physical display in the 3D scene: the kiosk glass, project monitors or archive timeline screen.
+- **In-site UI** is presented by the website itself: loaders, navigation, text over the scene, dialogues, panels and full-screen editorial views. It includes dialogues opened by objects in the world and panels that contain 3D objects, such as the résumé printer.
+- Projected interfaces, such as the puck's radial menu, belong to the world without being screen UI. Physical controls and architectural signage are scene elements in their own right.
 
 The visual system contains the following distinct presentation modes:
 
 | Mode | Context | Purpose |
 |---|---|---|
-| Cinematic typography | Over the 3D scenery | Thoughts, quotations, philosophy and personal statements. |
-| Editorial and layered typography | Dedicated flat pages | Write-ups, project details, experience narratives and richer graphic compositions. |
+| Cinematic typography | In-site UI over the 3D scenery | Thoughts, quotations, philosophy and personal statements. |
+| Editorial and layered typography | Full-screen in-site UI | Write-ups, project details, experience narratives and richer graphic compositions. |
 | In-world screen UI | Physical screens and devices | Native fictional interfaces and portals into flat content. |
+| In-world projected UI | Projected from a scene object | The radial word menu. |
 | Architectural annotations | Contextual 3D guidance | Brief object labels, wayfinding and interaction guidance. |
-| General spatial UI | Screen-space or world-aligned controls | Functional navigation and ordinary contextual interaction. |
+| In-site controls and dialogue | Over the scene or in a panel | Functional navigation and ordinary contextual interaction. |
 
 ### 7.2 Cinematic typography
 
@@ -377,7 +382,7 @@ The motion system should account for:
 - Reversible journey progression where appropriate.
 - Clear handling of transitions between scroll travel, object interaction and flat content.
 
-The camera rail is authored as a keyed path with baked station holds at each stage; scroll maps to progression along it while orientation and focal length interpolate between keys. Input handling and speed limits remain to be tuned against the authored rail.
+The camera follows a preset rail with holds at each stop. Framing can continue to settle while the camera's position holds. Input handling and speed limits remain to be tuned against the rail.
 
 ### 8.3 Text motion
 
@@ -392,7 +397,7 @@ Avoid applying elaborate character-by-character animation to every statement. Th
 
 ### 8.4 Surface transitions
 
-Surface transitions are the primary mechanism for moving from 3D scenes into dedicated editorial and layered pages. The transition should establish the visual hierarchy of the destination composition, eliminating the need for a second sequence of entrance animations once the flat page is visible.
+Surface transitions are the primary mechanism for moving from 3D scenes into full-screen editorial and layered views in the in-site UI. They can start from in-world screen UI or another scene surface. The transition should establish the visual hierarchy of the destination composition, eliminating the need for a second sequence of entrance animations once the flat view is visible.
 
 A representative flow is:
 
@@ -400,7 +405,7 @@ A representative flow is:
 2. The camera approaches the relevant surface with controlled cubic easing.
 3. Perspective and framing progressively align with the destination page.
 4. The surface expands or fills the viewport while its display treatment diminishes.
-5. The composition becomes a clean, interactive DOM-rendered flat page.
+5. The full-screen in-site UI takes over as a clean, interactive flat view.
 6. WebGL rendering is suspended once the transition is complete.
 7. Returning reverses or otherwise restores the spatial relationship, camera position and journey state.
 
@@ -435,7 +440,7 @@ Additional motion, if used, should be tied to scrolling: horizontal photography 
 
 Native in-world screens should use restrained retro display animation, such as brief refreshes, segmented graphics or precise state changes. Physical machinery may use tactile, sequenced mechanical motion.
 
-For screens that transition into flat content, retro-ism must not become so heavy that the transformation into contemporary editorial UI appears absurd. The display filter should carry much of the stylistic distinction.
+For in-world screens that transition into flat content, keep the retro treatment light enough to hand off naturally to the contemporary editorial in-site UI. The display filter should carry much of the stylistic distinction.
 
 The following motion treatments are associated with specific planned interactions:
 
@@ -469,7 +474,7 @@ The main journey follows nine stages. Flat reading sections are integrated into 
 
 ### 9.1 Loading screen
 
-**Purpose:** Establish personal branding and prepare the visitor for the 3D experience.
+**Purpose:** Establish personal branding and prepare the visitor for the 3D experience through an in-site loader.
 
 - Enlarged initials are centered on the screen and introduce the owner's identity/name.
 - The body of the initial shapes fills progressively as loading proceeds.
@@ -483,11 +488,10 @@ The main journey follows nine stages. Flat reading sections are integrated into 
 
 The visitor encounters a 3D, in-world digital kiosk. Framing should create the sensation of standing in the environment and looking at the actual device rather than viewing a conventional hero card over a background.
 
-- The kiosk screen introduces the owner.
-- A portrait occupies the central visual position.
-- Screen styling follows the brutalist, subtly Western mythical, Atkinson-led in-world design language.
+- On desktop, the in-world screen UI can introduce the owner alongside the portrait. The exact composition is open.
+- On mobile, the in-site UI first places a greeting above the kiosk and a short introduction below it. Tapping the glass brings the visitor closer and hands the copy off to the in-world screen UI. The portrait and its swipe effect already live on the glass from the opening view.
+- In-world screen styling follows the brutalist, subtly Western mythical, Atkinson-led design language.
 - Keep the composition focused on the introduction and portrait rather than introducing unnecessary interface elements.
-- Résumé control target opacity: 40%, subject to the timing clarification in Section 10.
 
 #### 9.2.1 The portrait effect
 
@@ -518,12 +522,11 @@ The effect is organized as two zones separated by the portrait's silhouette, bot
 
 **Purpose:** Express work ethic, personal philosophy and ambitions concisely.
 
-- Use cinematic typography over carefully framed 3D scenery.
+- Use cinematic typography in the in-site UI over carefully framed 3D scenery.
 - Personal statements use enlarged, lightest-weight italic Fraunces.
 - HUD-like or spatial elements may support composition, but architectural annotations remain secondary and strictly useful.
 - Rack focus and off-screen-to-on-screen motion are the principal text treatments.
 - Preserve enough stillness and negative space for the statement to be appreciated.
-- Résumé control target opacity: 40%.
 
 The final copy is to be   separately; no placeholder statement in the design discussion is treated as final portfolio copy.
 
@@ -536,7 +539,7 @@ Current selected projects:
 - **Sabha AI**
 - **Fabriik**
 
-Each project is introduced through a scenic workbench composition: wall-arm monitors above a standing desk, driven by a physical key console. Selecting a project key brings its main page to the corresponding display; a confirm key opens the write-up. These scenes integrate with the broader environment and make the work feel discovered within the world.
+Each project is introduced through a scenic workbench composition: wall-arm monitors above a standing desk, driven by a physical key console. A project key selects the corresponding monitor's in-world screen UI. The confirm key starts the transition from that monitor to the full-screen project write-up in the in-site UI. These scenes integrate with the broader environment and make the work feel discovered within the world.
 
 Each project also provides:
 
@@ -547,13 +550,11 @@ Each project also provides:
 
 The direct link and editorial entry are distinct actions; visitors should be able to choose between exploring the live project and reading about it.
 
-Résumé control target opacity: 100%, upper-right corner.
-
 ### 9.5 More of my work
 
 **Purpose:** Present a broader set of projects without giving every project the same treatment as the two flagship projects.
 
-Use the rotating circular word menu explored in the experimental prototype, presented as a runtime-projected radial interface emitted from a puck at the scene's menu anchor. Project names form radial options extending outward from the centre.
+Use the rotating circular word menu explored in the experimental prototype, presented as an in-world projection from the puck. Project names form radial options extending outward from the centre.
 
 - The menu rotates while idle.
 - Hovering over an option interrupts ordinary rotation and aligns the selected word to a normal reading orientation.
@@ -562,28 +563,24 @@ Use the rotating circular word menu explored in the experimental prototype, pres
 - The later experiment introduced a central planet graphic with selection-dependent animated colour glow; its final inclusion and styling remain to be confirmed against this scene.
 - Adapt selection behavior for touch and keyboard input rather than depending exclusively on hover.
 
-The menu is itself the main visual interaction. Supporting UI should remain minimal.
-
-Résumé control target opacity: 100%, upper-right corner.
+The projected menu is the main visual interaction. Keep supporting in-site dialogue minimal.
 
 ### 9.6 Experience — A story in the making
 
 **Purpose:** Present the owner's two professional work experiences as a narrative rather than an abbreviated list of résumé bullets.
 
-- Use an in-world archive timeline screen and per-role dossiers as the entry point, opening into a timeline-like presentation.
+- Use the archive timeline's in-world screen UI and physical per-role dossiers as entry points to the full-screen timeline in the in-site UI.
 - Provide detailed write-ups for both work experiences (PLUM and RE Sustainability), presented as dossiers.
 - Use flat editorial/layered compositions for substantial reading.
 - Fraunces handles the expressive headings; Plus Jakarta Sans handles editorial text; Atkinson handles dates and numerical typography.
 - Allow the composition and timeline to communicate progression without requiring autonomous entrance animations on every content block.
 - Preserve return access to the corresponding point in the 3D environment.
 
-Résumé control target opacity: 100%, upper-right corner.
-
 ### 9.7 A Life Beyond Academics
 
 **Purpose:** Communicate personality, interests and extracurricular experiences beyond academic and professional work.
 
-- Present a horizontally scrollable photographic section built from eight replaceable in-world photo planes.
+- Present a photo wall with eight images in the 3D scene, then a separate horizontally scrollable photographic view in the in-site UI.
 - Use the owner's own photographs.
 - Include location tags and a concise phrase capturing the relevant extracurricular activity or glimpse.
 - Prioritize the photographs rather than surrounding them with excessive labels and decorative elements.
@@ -592,8 +589,6 @@ Résumé control target opacity: 100%, upper-right corner.
 - Tie movement and palette changes to scroll position, with reversible behavior.
 - Return the visitor to the golden-hour 3D environment after the flat section.
 
-Résumé control target opacity: 40%.
-
 ### 9.8 Art Gallery
 
 **Purpose:** Pay tribute to and showcase the owner's extensive artwork through a dedicated exhibition experience.
@@ -601,11 +596,11 @@ Résumé control target opacity: 40%.
 The gallery is accessed through an optional recessed portal and door at the journey's crossroads. The visitor may choose to enter or continue along the portfolio journey.
 
 - The art gallery is presented on a separate route.
-- Entering the gallery triggers a distinct transition/loading screen featuring the logo animation of the owner's separate art account.
+- Entering the gallery triggers a distinct in-site loader featuring the logo animation of the owner's separate art account.
 - The gallery presents curated artwork in an immersive setting.
 - Returning from the gallery should restore the visitor to the entrance or corresponding point in the main journey.
 - The gallery should not be required for access to the contact section.
-- The résumé control is hidden for this stage, with exact entrance/route behavior to be clarified.
+- The in-site navbar is hidden on the separate gallery route.
 
 Gallery layout, asset selection, mobile treatment and performance optimization may be refined separately. The gallery has an independent artistic purpose while remaining connected to the portfolio through its entrance and return experience.
 
@@ -613,13 +608,11 @@ Gallery layout, asset selection, mobile treatment and performance optimization m
 
 **Purpose:** Provide clear, practical ways for visitors to get in touch.
 
-- Present the owner's chosen contact avenues from an in-world call booth at the journey's end.
+- Use the in-world call booth as the setting for the in-site Contact controls and footer at the journey's end.
 - Provide an option to schedule a 15-minute call using Google Calendar.
 - Use straightforward controls and recognizable icons.
 - Retain the overall spatial design language while prioritizing usability.
 - The section should remain accessible to visitors who bypass the optional gallery.
-
-Résumé control target opacity: 40%.
 
 The exact contact channels, scheduling setup and visual composition are implementation details still to be finalized.
 
@@ -627,7 +620,7 @@ The exact contact channels, scheduling setup and visual composition are implemen
 
 ## 10. Persistent résumé interaction
 
-The résumé is accessible through a persistent button during the appropriate portions of the main journey. This is both a practical portfolio feature and a signature physical interaction.
+The résumé is accessible through a persistent in-site button during the appropriate portions of the main journey. It opens an in-site panel containing a 3D printer for the signature physical interaction.
 
 ### 10.1 Interaction flow
 
@@ -643,21 +636,7 @@ A direct or skippable path to the actual document is recommended for recruiters,
 
 ### 10.2 Visibility rules
 
-| Stage | Visibility / opacity |
-|---|---|
-| 1. Loading | Hidden |
-| 2. Hero | 40% |
-| 3. Philosophy | 40% |
-| 4. Selected Work | 100%, upper-right |
-| 5. More of my work | 100%, upper-right |
-| 6. Experience | 100%, upper-right |
-| 7. A Life Beyond Academics | 40% |
-| 8. Art Gallery | Hidden |
-| 9. Contact | 40% |
-
-Low-opacity controls must still be discoverable against the scene. A full-opacity hover/focus state is recommended, subject to contrast and accessibility testing.
-
-Two details require clarification during implementation: the journey notes say the persistent control begins after the hero while also specifying 40% opacity for the hero itself; and the gallery rule does not distinguish the entrance scene from the separate gallery route. The table preserves the explicitly listed stage-by-stage opacity values without resolving those ambiguities by assumption.
+Keep the in-site résumé control understated but discoverable against the scene. The [navbar spec](specs/03-basic-site-ui.md#4-navbar-and-confirmation) defines where it appears, its opacity and its hover and focus treatment.
 
 ---
 
@@ -704,8 +683,8 @@ The application should distinguish active 3D travel, stationary scene interactio
 |---|---|
 | Travelling in the world | Render the required scene and camera movement. |
 | Stationary in the world | Retain only necessary interaction and environmental motion. |
-| Surface transition | Maintain spatial continuity while handing off to the flat page. |
-| Flat content | Suspend the WebGL render loop; allow normal DOM content and scroll-linked effects. |
+| Surface transition | Maintain spatial continuity while handing off to the full-screen in-site view. |
+| Flat in-site content | Suspend the WebGL render loop while the visitor reads or scrolls. |
 | Returning to the world | Restore state and render readiness before revealing the scene. |
 | Art gallery | Manage its rendering lifecycle separately from the main world. |
 
@@ -748,7 +727,7 @@ A proposed production order is:
 
 1. Load the exported courtyard scene and establish the intended golden-hour lighting, cel shader, foliage and one interactable object over it.
 2. Evaluate colour, shadow contrast, geometry budgets, texture simplicity and browser performance together.
-3. Bind the authored camera rail and its baked station holds to bounded scroll motion.
+3. Connect the existing rail and its stops to bounded scroll motion.
 4. Prototype the loading-to-hero transition and the physical kiosk.
 5. Validate one complete surface transition into an editorial page and back, including CRT treatment and render suspension; separately test retro print for layered pages.
 6. Establish the remaining scene compositions, typography placements and flat-page layouts using the locked design language.
@@ -774,10 +753,10 @@ This order is a suggested dependency-driven approach, not a fixed schedule or a 
 | Lighting | Golden hour; strong, hard-edged cinematic shadows. |
 | Atmospherics | Conditional on performance. |
 | Expressive typography | Fraunces; enlarged lightest-weight italic for personal statements. |
-| Website UI typography | Plus Jakarta Sans. |
+| In-site UI typography | Plus Jakarta Sans. |
 | In-world and numerical typography | Atkinson Hyperlegible, predominantly light-to-medium weights. |
 | Iconography | Phosphor and Streamline Wayfinding; no custom icon production. |
-| General UI | Spatial and understated. |
+| In-site UI | Understated and composed with the scene where it overlaps. |
 | Personal statements | Cinematic typography. |
 | Write-ups | Flat editorial and layered compositions. |
 | In-world screen design | Brutalism with subtle Western mythical influences. |
@@ -785,7 +764,7 @@ This order is a suggested dependency-driven approach, not a fixed schedule or a 
 | Interactable highlighting | Animated cel-shaded contours or borders. |
 | Hero portrait | Dual-zone velocity optical system: thin-film iridescence plus time-decaying mosaic portrait reveal on scanline CRT-LCD glass. |
 | Motion interpolation | Cubic interpolation with easing at both ends. |
-| Camera | Authored keyed rail with baked station holds; on-rails scroll with speed locking. |
+| Camera | Preset rail with holds at stops; on-rails scroll with a speed cap. |
 | Text motion | Rack focus and off-screen-to-on-screen movement. |
 | Flat-page transitions | Surface transitions that establish the destination hierarchy. |
 | Editorial portal treatment | CRT. |
@@ -809,7 +788,7 @@ This order is a suggested dependency-driven approach, not a fixed schedule or a 
 | Runtime cel look over the exported scene | Backdrop ink masking, ambient-only AO and the forward transparency pass remain to be implemented. |
 | Asset and scene-level rendering budgets | Require representative performance measurement. |
 | Atmospheric effects and depth-of-field implementation | Conditional on visual impact and cost. |
-| Scroll-speed limits and input tuning against the authored rail | Require motion and input testing. |
+| Scroll-speed limits and input tuning against the camera rail | Require motion and input testing. |
 | CRT and retro-print filter intensity | Must preserve readability and surface-transition continuity. |
 | Flat-page component styling and editorial layouts | Refine with actual content and scene compositions. |
 | Global navigation and mobile-specific interactions | Must preserve usability without cluttering the journey. |
