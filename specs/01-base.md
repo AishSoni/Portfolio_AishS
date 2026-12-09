@@ -106,7 +106,7 @@ First get the entire scene and rail working on a simple render path. Then integr
 
 In the cel path, keep the distant backdrop out of the ink pass, use the baked AO on ambient fill only with the recorded UV channel, and render the smoke-tinted visor with its transparency. For separable post passes included in Base, allow independent bypass (for example, emissive bloom). Leave the kiosk and individual section displays to their own specs.
 
-Use the cel effect as a screen-space pass over rendered scene data. Use baked sun shadows; the baked AO documented in the current bundle is a separate input. Identify the baked sun-shadow asset before integrating the cel path rather than copying the benchmark's runtime shadow-map build.
+Use the cel effect as a screen-space pass over rendered scene data. Baked sun shadows are not required for Base; revisit them only if performance measurements show a need. The bundle's baked AO is a separate input.
 
 Keep the named **Desktop** and **Mobile** presets and their setting defaults in a separate constants file. Both the public renderer and the dev dashboard read from that file. Dashboard edits are session overrides; they do not rewrite the presets. The controls below are exhaustive for Base.
 
