@@ -8,7 +8,7 @@ Resolve both stops through the [Base rail controller](01-base.md#2-rail-and-scro
 
 | Stop | Scene references in the [binding map](../public/assets/stairwell/camera/bindings.json) | In-site UI |
 | --- | --- | --- |
-| `08 Gallery / crossroads` (dev `6`) | `08 / Recessed gallery portal.001` sets the threshold; animate the separate `08 / Door insert.002` for gallery entry. | Two choices: enter the optional gallery or continue to Contact. |
+| `08 Gallery / crossroads` (dev `6`) | `08 / Recessed gallery portal.001` sets the threshold; animate the separate `08 / Door insert.002` for gallery entry. | Two choices: enter the Art Gallery or continue to Contact. |
 | `09 Contact` (dev `7`) | `09 / CONTACT • Call booth.001` and `Contact / booth approach anchor.001` set the approach and booth framing. | Contact controls and footer, with the booth still in view. |
 
 The door and booth are scene objects. Neither presents an **in-world screen UI**. Use editable Velite/MDX for the choice labels and supporting copy. Direct section hashes open the matching ready stop without travelling there or starting a branch. The separate closing view remains accessible only through the dev path slider; it is not a footer destination or public section.

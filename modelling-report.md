@@ -86,7 +86,7 @@ Use the installed [binding map](public/assets/stairwell/camera/bindings.json) fo
 | Projector | `05_RADIAL_MENU_ANCHOR.001`, `05 Puck / opal concentric emitter stack.001` | Bind the empty as `05_RADIAL_MENU_ANCHOR` and preserve its relation to the emitter. The facing is tagged as Blender world `-Y`; verify after axis conversion. Render the in-world radial projection at the anchor. |
 | Experience | `06_TIMELINE_SCREEN_UV`; `06_DOSSIER_01 — PLUM.001`, `06_DOSSIER_02 — RE SUSTAINABILITY.001` | Export the planar timeline UV surface, not the hidden `06 / Timeline placeholder.001`. The standby graphic is not runtime timeline content. Preserve both dossier hierarchies and use **Plum** in display copy. |
 | Personal wall | `07_PHOTO_01_UV.001` through `07_PHOTO_08_UV.001` | Map these eight surfaces to `07_PHOTO_01_UV` through `07_PHOTO_08_UV`. Retain independent UVs and the   offsets and rotations. |
-| Gallery entry | `08 / Recessed gallery portal.001`, `08 / Door insert.002` | Bind the optional route at the portal. Keep the main-route continuation available. |
+| Gallery entry | `08 / Recessed gallery portal.001`, `08 / Door insert.002` | Bind the separate gallery route at the portal. Keep the main-route continuation available. |
 | Contact | `09 / CONTACT • Call booth.001`, `Contact / booth approach anchor.001` | Use the booth and approach transforms as spatial references. Define the in-site Contact controls in the website. |
 | Renewables | `Courtyard • Visible renewable utilities`; `Oculus east / Wind rotor` | Passive dressing. Keep the rotor separate at its hub pivot if adding runtime motion; verify the shaft axis after glTF conversion. Solar panels and mounts are static. |
 

@@ -15,7 +15,7 @@ Faster startup is welcome on both tiers.
 
 Measure from cold navigation with the browser cache disabled. The timer ends when the in-site initials loader has cleared, the kiosk and the natural portrait on its in-world screen are visible and readable, and the visitor can begin moving along the route. At that point, the **full kiosk swipe effect must work on the first gesture**, including both the iridescent wake and the alternate-portrait mosaic. Both portraits and the effect must be ready before the hero is revealed; the first swipe must not wait for them to load.
 
-Measure the production build on both reference tiers. Record the request waterfall and transfer sizes alongside the time to first usable hero. Record full main-journey load separately; optional routes such as the gallery are outside that measurement.
+Measure the production build on both reference tiers. Record the request waterfall and transfer sizes alongside the time to first usable hero. Record full main-journey load separately; the gallery route is outside that measurement.
 
 ## Motion and diagnostic guardrails
 

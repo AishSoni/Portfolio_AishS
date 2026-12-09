@@ -18,7 +18,7 @@ Scroll moves the visitor along the Courtyard path. Each stop has its own framing
 
 7. A Life Beyond Academics: The 3D stop has a wall of eight photographs. A separate horizontally scrollable view in the in-site UI shows my photos, location tags and a short phrase for each glimpse of life beyond academics.
 
-8. Art Gallery: The in-site UI at the crossroads offers the optional gallery. Its recessed door leads to a separate route with an in-site loader that showcases my art-account logo animation. The gallery pays tribute to my artwork.
+8. Art Gallery: The in-site UI at the crossroads lets visitors enter the gallery or continue to Contact. The recessed door leads to a separate route with an in-site loader that showcases my art-account logo animation. The gallery pays tribute to my artwork.
 
 9. Contact Section: An in-world call booth sets the scene at the journey's end. The in-site UI provides ways to contact me, including booking a 15-minute call on my Google Calendar.
 

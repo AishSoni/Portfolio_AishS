@@ -470,7 +470,7 @@ These are reference sources rather than implementation dependencies.
 
 ## 9. Portfolio journey
 
-The main journey follows nine stages. Flat reading sections are integrated into the sequence through surface transitions and return the visitor to the corresponding location in the world. The art gallery is an optional separate route rather than a mandatory continuation.
+The main journey follows nine stages. Flat reading sections are integrated into the sequence through surface transitions and return the visitor to the corresponding location in the world. The Art Gallery has a separate route, and visitors can continue to Contact without entering it.
 
 ### 9.1 Loading screen
 
@@ -593,7 +593,7 @@ The projected menu is the main visual interaction. Keep supporting in-site dialo
 
 **Purpose:** Pay tribute to and showcase the owner's extensive artwork through a dedicated exhibition experience.
 
-The gallery is accessed through an optional recessed portal and door at the journey's crossroads. The visitor may choose to enter or continue along the portfolio journey.
+The gallery is accessed through a recessed portal and door at the journey's crossroads. The visitor may choose to enter or continue along the portfolio journey.
 
 - The art gallery is presented on a separate route.
 - Entering the gallery triggers a distinct in-site loader featuring the logo animation of the owner's separate art account.
@@ -612,7 +612,7 @@ Gallery layout, asset selection, mobile treatment and performance optimization m
 - Provide an option to schedule a 15-minute call using Google Calendar.
 - Use straightforward controls and recognizable icons.
 - Retain the overall spatial design language while prioritizing usability.
-- The section should remain accessible to visitors who bypass the optional gallery.
+- The section should remain accessible to visitors who continue from the crossroads without entering the gallery.
 
 The exact contact channels, scheduling setup and visual composition are implementation details still to be finalized.
 
@@ -712,7 +712,7 @@ A route/hash and session-state approach is a possible implementation, but the ex
 - Keep shader and texture complexity appropriate to projected screen size and asset importance.
 - Avoid relying on expensive atmospheric effects for the core visual identity.
 - Make surface transitions work without continuously rendering the 3D world underneath flat pages.
-- Ensure loading progress reflects the assets needed for the initial experience; avoid making optional gallery assets a prerequisite for entering the main portfolio.
+- Ensure loading progress reflects the assets needed for the initial experience; gallery assets are needed only when the visitor enters the gallery.
 - Test mouse, trackpad, touch and keyboard input, including aggressive scrolling and interrupted transitions.
 
 The [Performance SLO](performance-slo.md) defines the desktop and mobile performance objectives and what counts as a usable opening.
@@ -732,7 +732,7 @@ A proposed production order is:
 5. Validate one complete surface transition into an editorial page and back, including CRT treatment and render suspension; separately test retro print for layered pages.
 6. Establish the remaining scene compositions, typography placements and flat-page layouts using the locked design language.
 7. Integrate the radial menu, résumé printer, photography section and contact experience.
-8. Integrate the optional gallery and its return flow.
+8. Integrate the gallery and its return flow.
 9. Conduct accessibility, cross-device, navigation and performance testing; refine only those visual effects that justify their cost.
 
 This order is a suggested dependency-driven approach, not a fixed schedule or a finalized implementation plan.
@@ -774,7 +774,7 @@ This order is a suggested dependency-driven approach, not a fixed schedule or a 
 | Emissive colours | Cool complementary hues. |
 | Editorial and layered palette | Restrained pastel versions of the environmental palette. |
 | Life Beyond Academics palette | Scroll-driven progression from warm to cool/neutral. |
-| Gallery | Optional separate route with art-logo loading transition. |
+| Gallery | Separate route with art-logo loading transition. Visitors enter by choice at the crossroads. |
 | Résumé | Persistent contextual control and 3–4-second printer interaction. |
 | Audio | No sound design; optional soothing background music experiment only. |
 
@@ -814,7 +814,7 @@ The portfolio should be considered faithful to its art direction when:
 - Detailed work and experience content remain readable without a live 3D rendering cost.
 - The CRT and retro-print treatments feel native to the world but disappear naturally into clean flat content.
 - The personal sections communicate character and warmth while the work and contact sections remain practically useful.
-- The résumé and optional gallery interactions are discoverable and satisfying without requiring audio.
+- The résumé and gallery interactions are discoverable and satisfying without requiring audio.
 - Performance and usability are validated against real prototypes rather than assumed from visual simplicity alone.
 
 The governing design statement is:
