@@ -47,7 +47,7 @@ Use the shared selection-hover cursor from [Spec 03](03-basic-site-ui.md#6-objec
 
 Show a small **lock icon in the lower-right corner** in both mobile views. Start unlocked. Give it a comfortable tap area and clearly distinguish the locked and unlocked states, including an accessible label. Tapping the icon toggles rail scroll only; it does not zoom, disable the glass or physical controls, or add a history step. Zoom does not toggle the lock.
 
-While locked, discard rail scroll input and cancel any pending scroll motion. Unlocking restores normal scrolling from the next gesture, with no replay. The lock is local to the kiosk stop: clear it if explicit navigation leaves the kiosk, and start unlocked on the next visit. Keep the shared Contact shortcut and other site controls available.
+While locked, discard rail scroll input and cancel any pending scroll motion. Unlocking restores normal scrolling from the next gesture. The lock is local to the kiosk stop: clear it if explicit navigation leaves the kiosk, and start unlocked on the next visit. Keep the shared Contact shortcut and other site controls available.
 
 ## 4. Readiness and file boundaries
 

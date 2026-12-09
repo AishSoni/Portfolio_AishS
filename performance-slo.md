@@ -19,7 +19,7 @@ Measure the production build on both reference tiers. Record the request waterfa
 
 ## Motion and diagnostic guardrails
 
-- Measure the real scroll journey, including transitions, and use the actual portrait framing and effects on mobile. Record average FPS, p95 and p99 browser frame intervals, intervals over 50 ms, peak draw calls, and where spikes occur. At 60 Hz, aim for p95 near 16.7 ms and rare intervals over 50 ms. Browser frame intervals do not measure GPU execution time.
+- Measure the real scroll journey, including transitions, and use the actual portrait framing and effects on mobile. Record average FPS, p95 and p99 browser frame intervals, intervals over 50 ms, peak draw calls, and the stops or positions along the path where spikes occur. At 60 Hz, aim for p95 near 16.7 ms and rare intervals over 50 ms. Browser frame intervals do not measure GPU execution time.
 - Use fewer than 200 desktop and 150 portrait draw calls per rendered frame as soft diagnostic goals. Report geometry-only draws for comparison with the existing sweeps and total draws across active passes for the real site.
 
 ## Performance checks

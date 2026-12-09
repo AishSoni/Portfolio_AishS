@@ -44,7 +44,7 @@ src/
       dev/
         PerformanceDashboard.tsx   # settings and live readouts
         BenchmarkResults.tsx       # benchmark summary and graph
-        benchmark.ts               # replay sequence and interval capture
+        benchmark.ts               # benchmark traversal and interval capture
         frame-metrics.ts           # pure frame-interval summaries
         shortcuts.ts               # dev keyboard commands
 public/assets/stairwell/            # existing bundle; serve in place
@@ -75,28 +75,31 @@ Base owns request classification and the raw response. Spec 03 supplies the Veli
 
 ## 2. Rail and scroll
 
-Use [rail.csv](../public/assets/stairwell/camera/rail.csv) and [rail.json](../public/assets/stairwell/camera/rail.json) as the source for poses, lens, clipping planes, and stops. Give stops stable runtime IDs independent of rail frames and dev key numbers so loading and URL entry can share them. The export is already Y-up, with `x, y, z, w` quaternion order. Interpolate position, orientation, and lens between samples. Use frame or time to identify exact poses and distinguish stationary holds; `route_u` is distance progress and cannot distinguish poses with the same position.
+Treat the camera rail as a **spatial path with named stops**. Path progress is distance travelled from the start as a fraction of the full path, using `route_u` from [rail.csv](../public/assets/stairwell/camera/rail.csv) and `routeU` for stops in [rail.json](../public/assets/stairwell/camera/rail.json). Use the export for positions, orientations, lens, clipping planes, and stop poses. It is already Y-up, with `x, y, z, w` quaternion order.
+
+- Interpolate the camera pose by distance along the path. Several export samples can share a distance but use different framing. At a named stop, use its designated pose as the interpolation endpoint from either direction and settle into that framing through the rail controller as needed. Do not step through the other samples at that position or use them to prescribe a wait.
+- Use Blender frame numbers only to look up the designated export samples. Give browser stops stable IDs independent of those numbers and dev keys so loading and URL entry can share them. Browser travel responds to input and navigation commands; it does not advance on the Blender timeline.
 
 - Start plain `/` at the kiosk. Move forward or backward along the rail in response to wheel, trackpad, or touch scroll input. Near a section stop, pull in to its framing without requiring a fresh gesture at every stop.
 - Apply the same maximum travel speed to normal scroll in either direction, including pull-in. Apply the cap to camera motion over elapsed time, not to individual input events. Large or repeated inputs must not bypass the cap or leave an unbounded queue that keeps moving the camera after input stops. Reversing scroll must reverse the intended travel.
-- Stop downward scroll at the crossroads. Contact approach and the gallery branch will be added in Spec 10. For Base, reach the Contact pose with the dev shortcut or scrubber. Keep the separate closing view available only in the dev scrubber; it has no public entry or shortcut.
+- Stop downward scroll at the crossroads. Contact approach and the gallery branch will be added in Spec 10. For Base, reach the Contact pose with the dev shortcut or path slider. Keep the separate closing view available only at the end of the dev path slider; it has no public entry or shortcut.
 - Under reduced motion, step between stop poses without sweeping the rail. This setting applies to camera movement here; Spec 09 owns the separate flash behavior. Do not use it to disable other scene or UI effects.
-- The dev scrubber and stop shortcuts are diagnostic seeks. They may jump directly to a pose and must clear pending scroll motion before handing control back.
+- The dev path slider and stop shortcuts may jump directly to a position or stop pose. Clear pending scroll motion before handing control back.
 
 ### Dev shortcuts
 
-| Key | Destination | Rail frame |
-| --- | --- | ---: |
-| `0` | Kiosk | 20 |
-| `1` | Philosophy | 97 |
-| `2` | Selected Work | 436 |
-| `3` | More of My Work | 523 |
-| `4` | Experience — A Story in the Making | 648 |
-| `5` | A Life Beyond | 887 |
-| `6` | Crossroads | 960 |
-| `7` | Contact — booth in view | 1105 |
-| `8` | Art Gallery | Separate route; reserve until the gallery is available |
-| `Q` | Test the main loading screen | Reserve until the loader is available |
+| Key | Destination |
+| --- | --- |
+| `0` | Kiosk |
+| `1` | Philosophy |
+| `2` | Selected Work |
+| `3` | More of My Work |
+| `4` | Experience — A Story in the Making |
+| `5` | A Life Beyond |
+| `6` | Crossroads |
+| `7` | Contact — booth in view |
+| `8` | Art Gallery — reserve until the separate route is available |
+| `Q` | Test the main loading screen — reserve until the loader is available |
 
 Do not act on these keys while focus is in an editable field or dashboard input. `8` and `Q` must not send users to a missing route or stand-in experience.
 
@@ -114,10 +117,10 @@ Keep the named **Desktop** and **Mobile** presets and their setting defaults in 
 | --- | --- |
 | **FoV** | Use the exported vertical FoV track by default for the initial comparison. A dev override sets vertical FoV in degrees without changing the camera path; clearing it restores the active preset's lens behavior. Update projection on FoV or viewport changes. |
 | **Camera speed cap** | Set the maximum travel speed in scene meters per second for normal scroll and pull-in. Choose the preset values during Base testing. |
-| **Path slider** | Scrub the full exported track by time or frame, including stationary holds and the test-only closing shot. The live slider position is transient, not a saved preset value. |
+| **Path slider** | Place the camera by distance along the full path. Show progress as 0–100%, with the kiosk pose at the start and the test-only closing view at the end. The live slider position is transient, not a saved preset value. |
 | **Shader checkbox** | On uses the Courtyard cel renderer; off bypasses it and uses the simple render path on the same scene, camera, and DPR for comparison. This is the world shader toggle, not a kiosk effect toggle. |
 | **Post-effect checkboxes** | One checkbox per independently bypassable post effect actually implemented in Base. Turning a pass off skips its work; it does not merely hide its output. No separate tuning controls. |
-| **FPS lock** | Offer only **24, 30, 60, 72, 90, 120, 144**. Cap rendered cadence, not rail speed or animation time. A display or device that runs slower may render fewer frames; show the actual cadence alongside the selected cap. |
+| **FPS lock** | Offer only **24, 30, 60, 72, 90, 120, 144**. Cap rendered cadence without changing camera travel speed or effect timing. A display or device that runs slower may render fewer frames; show the actual cadence alongside the selected cap. |
 | **DPR** | Set the render pixel ratio through the active preset or a dev override. Show the effective DPR and drawing-buffer dimensions so comparisons can be reproduced. |
 
 Start the FPS cap at the SLO's 60 fps aim for both presets. Leave the production DPR, camera speed, and any mobile FoV override to the Base comparison rather than assigning untested values here.
@@ -140,16 +143,16 @@ Gate the dashboard, shortcuts, `r3f-perf`, and Spector.js integration behind an 
 
 | Readout | What to report |
 | --- | --- |
-| **Frame pacing** | Current and average rendered FPS; p50, p95, and p99 frame intervals in ms; sample count and count over 50 ms. Associate spikes with the current stop or rail frame. Do not count hidden-tab gaps. |
+| **Frame pacing** | Current and average rendered FPS; p50, p95, and p99 frame intervals in ms; sample count and count over 50 ms. Associate spikes with the current stop or a position along the path. Do not count hidden-tab gaps. |
 | **Render cost** | CPU frame work and GPU pass timing where supported. Label unavailable GPU timing as unavailable; do not infer it from browser frame intervals. Show the active render path and post passes. |
 | **Scene counters** | Draw calls and triangles for world geometry and for the entire frame separately, plus peak draws and their rail location. Aggregate all active render passes for the total. Report geometry and texture counts as resource counts, not GPU memory bytes. |
-| **Comparison context** | Active preset, selected FPS cap, viewport and buffer sizes, effective DPR and vertical FoV, rail frame/time, distance progress, and current stop. |
+| **Comparison context** | Active preset, selected FPS cap, viewport and buffer sizes, effective DPR and vertical FoV, path progress, and current stop. |
 
 Use `r3f-perf` for live inspection and Spector.js for individual frame captures. Keep any dashboard summaries consistent with the frame interval and draw definitions in the [SLO](../performance-slo.md); its targets are soft. The separate load-time dashboard and lazy-loading controls belong to Spec 02.
 
 ### Repeatable render benchmark
 
-Add a **Run benchmark** action to the dev dashboard. Once the scene is ready, replay the same timed rail segment from the kiosk to the Contact booth without manual input or section interactions. Use the active render settings and record them alongside the results. The action adds no configurable settings.
+Add a **Run benchmark** action to the dev dashboard. Once the scene is ready, command the rail controller to traverse the same stretch from the kiosk to the Contact booth at a repeatable pace within the selected speed cap, without manual input or section interactions. Use the active render settings and record them alongside the results. The action adds no configurable settings.
 
 Measure intervals between rendered frames, excluding loading and warm-up. Invalidate a run if the tab is hidden or the settings change during capture. Report **average rendered FPS**, **p50 and p95 frame intervals in milliseconds**, and a **frame-time graph** with elapsed time on the horizontal axis and each measured interval on the vertical axis. Calculate average FPS from the number of measured intervals divided by their total duration in seconds. These are rendered-frame intervals, not GPU execution timings.
 
@@ -157,16 +160,16 @@ Measure intervals between rendered frames, excluding loading and warm-up. Invali
 
 Add a root `test` script that runs `vitest run`. Keep these tests in Node. They exercise a few stable contracts with inline fixtures, without mounting the app, opening a browser, loading the real scene, or mocking WebGL.
 
-In `tests/unit/rail.test.ts`, use this four-pose fixture. Position is shown on one axis; use zero for the other axes and identity rotation. The first two samples share a position but have different lenses.
+In `tests/unit/rail.test.ts`, use this four-pose fixture. Position is shown on one axis; use zero for the other axes and identity rotation. The first two samples share a position but have different lenses. The `kiosk` stop points to sample B.
 
-| Frame | Seconds | Distance progress | X (m) | Vertical FoV |
-| ---: | ---: | ---: | ---: | ---: |
-| 1 | 0 | 0 | 0 | 50° |
-| 2 | 0.033333333 | 0 | 0 | 45° |
-| 3 | 0.066666667 | 0.5 | 0.25 | 45° |
-| 4 | 0.1 | 1 | 0.5 | 45° |
+| Sample | Path progress | X (m) | Vertical FoV |
+| --- | ---: | ---: | ---: |
+| A | 0 | 0 | 50° |
+| B | 0 | 0 | 45° |
+| C | 0.5 | 0.25 | 45° |
+| D | 1 | 0.5 | 45° |
 
-- **Rail:** Seeking to frame 2 returns its lens despite sharing distance progress with frame 1. A large scroll request stays within the distance allowed by the speed cap for the supplied elapsed time. Do not assert the exact easing curve.
+- **Rail:** Resolving `kiosk` returns sample B's lens even though sample A is at the same position. At `0.75` path progress, the camera is at `x = 0.375 m`. A large scroll request stays within the distance allowed by the speed cap for the supplied elapsed time. Do not assert the exact easing curve.
 - **Request audience:** In `tests/unit/request-audience.test.ts`, use one supported crawler string, one ordinary browser string, and an absent header to exercise the two response classifications. Check HTTP response content and cache separation in the browser checks below.
 - **Frame metrics:** In `tests/unit/frame-metrics.test.ts`, pass `[10, 20, 30]` ms and check for 50 average FPS. Check that p50 and p95 are ordered and within the sample range; do not lock in an interpolation formula.
 
@@ -176,8 +179,8 @@ Skip snapshots, exact shader output, device timings, and exhaustive case matrice
 
 Run `npm test` for the unit checks above, then verify the following in the browser:
 
-1. Start `/` cold. Confirm that all four main-world models and the selected environment load before travel is enabled, no gallery assets are requested, and the camera opens at frame 20.
-2. Verify the stops and both directions of travel with slow input, a large input burst, and a quick reversal. Confirm pull-in stays within the speed cap at different FPS locks, and downward scroll ends at the crossroads. Scrub the opening and closing holds and check that distinct poses sharing the same `route_u` remain reachable in dev.
+1. Start `/` cold. Confirm that all four main-world models and the selected environment load before travel is enabled, no gallery assets are requested, and the camera opens at the kiosk's designated pose.
+2. Verify the stops and both directions of travel with slow input, a large input burst, and a quick reversal. Confirm pull-in stays within the speed cap at different FPS locks, and downward scroll ends at the crossroads. Verify the dev slider follows path distance and reaches the kiosk and closing framings at its endpoints. Confirm a stop jump uses its designated framing even if several export samples share that location.
 3. With dev mode enabled, check `0`–`7`, the reserved keys, and the exact set of controls. Toggle the shader and each separable pass and confirm the rendering work and counters change accordingly. Change the FPS cap and DPR and verify the readouts reflect what was actually rendered. With dev mode off, verify the debug code and shortcuts are inactive.
 4. Near the end of Base, compare vertical FoVs on the Nothing Phone (1) in portrait with the same rail, DPR, and effects. Check the kiosk and its controls, the two Selected Work monitors and console, the crossroads, and the booth, including the approaches. Choose a framing that keeps those subjects usable without losing the sense of the space. Use the same rail for desktop and mobile unless Aish decides the FoV tests show that a separate mobile rail is necessary.
 5. Verify that reduced motion avoids sweeping camera travel and does not disable other rendering effects. Record Base results separately from the existing [benchmark evidence](../profiling/performance-check-3.md) and from the final production SLO check in Spec 12.

@@ -2,6 +2,8 @@ Portfolio Journey:
 
 See [UI terminology](design.md#71-overall-approach) for where the different interfaces appear.
 
+Scroll moves the visitor along the Courtyard path. Each stop has its own framing, and visitors move between stops at their own pace within the scroll speed cap.
+
 1. Loading screen: The in-site loader shows my initials enlarged in the center. They fill as loading progresses, then zoom in to reveal the hero.
 
 2. Hero Section: A physical 3D kiosk holds my portrait on its in-world screen UI. Moving across the glass leaves an iridescent sheen around the portrait and a fading mosaic reveal of a solarpunk version of me. On desktop the screen can also carry my introduction. On mobile the introduction starts in the in-site UI above and below the kiosk, then moves onto the in-world screen UI when the visitor taps the glass and moves closer.

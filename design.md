@@ -370,7 +370,7 @@ Cubic ease-in-out is the default for camera approaches, surface transitions and 
 
 ### 8.2 On-rails scroll movement
 
-The main environment is traversed through  , on-rails, scroll-based camera motion. The visitor controls progression along the journey, not an unrestricted free camera.
+The visitor scrolls forward or backward along a fixed camera path through the main environment.
 
 Scroll input must be speed-locked or bounded so that aggressive wheel or trackpad input cannot break the experience, skip through transitions uncontrollably or create an unmanageable backlog of camera movement.
 
@@ -382,7 +382,7 @@ The motion system should account for:
 - Reversible journey progression where appropriate.
 - Clear handling of transitions between scroll travel, object interaction and flat content.
 
-The camera follows a preset rail with holds at each stop. Framing can continue to settle while the camera's position holds. Input handling and speed limits remain to be tuned against the rail.
+Each named stop has a chosen view. The camera can settle into that framing as the visitor arrives. Progress is how far the visitor has travelled along the path; there is no fixed schedule for reaching or leaving a stop.
 
 ### 8.3 Text motion
 
@@ -696,7 +696,7 @@ Pausing rendering does not necessarily release GPU memory. The choice between re
 
 Preserve the information required to restore the visitor's place in the journey:
 
-- Current stage and camera-rail progress.
+- Current stop, position along the camera path and exact framing.
 - Relevant object or content selection.
 - Return location from editorial pages and the gallery.
 - Applicable persistent control visibility.
@@ -764,7 +764,7 @@ This order is a suggested dependency-driven approach, not a fixed schedule or a 
 | Interactable highlighting | Animated cel-shaded contours or borders. |
 | Hero portrait | Dual-zone velocity optical system: thin-film iridescence plus time-decaying mosaic portrait reveal on scanline CRT-LCD glass. |
 | Motion interpolation | Cubic interpolation with easing at both ends. |
-| Camera | Preset rail with holds at stops; on-rails scroll with a speed cap. |
+| Camera | Scroll-driven spatial path with a speed cap and named stops with chosen framing. |
 | Text motion | Rack focus and off-screen-to-on-screen movement. |
 | Flat-page transitions | Surface transitions that establish the destination hierarchy. |
 | Editorial portal treatment | CRT. |

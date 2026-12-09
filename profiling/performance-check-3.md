@@ -1,6 +1,6 @@
 # Performance Check 3 — Phone and full-effects benchmark
 
-Pre-production results from the private Courtyard benchmark. See the [Performance SLO](../performance-slo.md) for production objectives and measurement.
+Pre-production results from the private Courtyard benchmark. Blender frame references identify sampled views, and run durations describe the benchmark fixture. See the [Performance SLO](../performance-slo.md) for production objectives and measurement on the scroll-driven path.
 
 ## Physical phone results — user reported
 

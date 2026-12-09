@@ -41,10 +41,10 @@ Keep URL and history state in the navigation layer. Use the existing Zustand sto
 
 ## 2. Routes, section entry, and Back
 
-There are two visitor routes: `/` and `/gallery`. Use `#section` hashes on `/` for published section stops. Individual write-ups and other full-screen content have no visitor route or hash of their own. Keep the browser-side hash mapping in one place and map to stable stop IDs, independent of rail frame numbers and dev shortcuts. The test-only closing view must never be an entry target.
+There are two visitor routes: `/` and `/gallery`. Use `#section` hashes on `/` for published section stops. Individual write-ups and other full-screen content have no visitor route or hash of their own. Keep the browser-side hash mapping in one place and map to stable stop IDs. The test-only closing view must never be an entry target.
 
 - **Plain `/`:** Start at the kiosk.
-- **Open or reload a valid section hash:** Ask the load coordinator for that stop, then reveal its ready view at the preset pose. Do not replay camera travel or restore an open full-screen view on reload. An absent or unrecognized hash uses the normal kiosk entry.
+- **Open or reload a valid section hash:** Ask the load coordinator for that stop, then reveal its ready view directly at the designated pose. Do not restore an open full-screen view on reload. An absent or unrecognized hash uses the normal kiosk entry.
 - **Scroll travel:** Keep the URL aligned with settled section changes without adding a Back step at each stop. Opening and closing a full-screen view must leave its originating hash unchanged.
 - **Open a full-screen in-site view on `/`:** Record the origin section, exact rail pose, and relevant selection. The normal view consumes one same-URL history step. Browser Back closes it and restores its origin without an exit prompt. If the view has a close action, use the same return path so the next Back does not close an already closed view.
 - **A Life Beyond photos are the exception:** The first Browser Back leaves the photo view and its scroll position unchanged. The second exits to the originating 3D stop, with no exit prompt. Provide the history mechanism here; Spec 09 connects it to the photo view and owns its scroll entry and exit. That view has no on-screen close action.
@@ -121,7 +121,7 @@ Set up a minimal validated content collection for editable text and one for writ
 
 ## 8. Verify before completing Spec 03
 
-1. Open `/` and a valid section hash cold. Verify readiness drives each entrance, hash entry starts at its stop without replaying travel, and refresh does not reopen full-screen content. Check that the main route never requests the gallery loader or its logo media. Test the gallery HTML independently before its route is connected.
+1. Open `/` and a valid section hash cold. Verify readiness drives each entrance, hash entry starts directly at its stop, and refresh does not reopen full-screen content. Check that the main route never requests the gallery loader or its logo media. Test the gallery HTML independently before its route is connected.
 2. Use a test view to exercise one-Back close, the two-Back photo mode, restoration of pose and selection, and suspension of the render loop while a flat view is active. Verify the hash does not change and no exit prompt appears when closing a view. Check the exit confirmation and cancellation in supported browsers. Recheck the gallery return with Spec 10.
 3. Verify navbar contents and stop opacities during forward and reverse travel, and hover/focus behavior even at full opacity. Check Contact cancel leaves the journey untouched and Confirm emits only one request.
 4. Verify the printer sequence, View and Download, and the desktop/mobile panel widths. Check mobile Back returns to the originating view. Verify the selection cursor clears when an overlay or panel takes input and display-only dialogues add no actions or history steps.
