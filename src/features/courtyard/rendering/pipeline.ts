@@ -1,11 +1,11 @@
 import { Vector2, type PerspectiveCamera, type Scene, type WebGLRenderer } from "three";
-import type { RenderSettings } from "../render-presets";
+import { activePostEffects, type RenderSettings } from "../render-presets";
 import { skyDrawCalls, skyTriangles } from "../scene/scene-constants";
 import { createPostPasses } from "./passes/post";
 import { drawWorld } from "./passes/world";
 import { createTargets } from "./webgl/targets";
 
-export type PassName = "World" | "Bloom" | "Cel composite";
+export type PassName = "World" | "Bloom" | "Cel composite" | "Orton Effect";
 export type MeasurePass = (name: PassName, scene: Scene, draw: () => void) => void;
 
 export interface RenderCounters {
@@ -32,10 +32,12 @@ export function createPipeline(gl: WebGLRenderer, aoStrength: { value: number })
       if (collect) gl.info.reset();
       gl.getDrawingBufferSize(buffer);
       aoStrength.value = settings.cel ? settings.celTuning.aoStrength : 1;
+      const { bloom, orton } = activePostEffects(settings);
+      if (!orton) post?.disposeOrton();
       if (settings.cel) {
         targets ??= createTargets();
         post ??= createPostPasses(targets);
-        targets.resize(buffer.x, buffer.y, settings.bloom);
+        targets.resize(buffer.x, buffer.y, bloom);
       }
       const worldTarget = settings.cel ? targets!.world : null;
       if (measure) measure("World", scene, () => drawWorld(gl, scene, camera, worldTarget));
@@ -46,14 +48,18 @@ export function createPipeline(gl: WebGLRenderer, aoStrength: { value: number })
       if (settings.cel && post) {
         const passes = post;
         passes.tune(settings.celTuning, settings.bloomTuning);
-        if (settings.bloom) {
+        if (bloom) {
           if (measure) measure("Bloom", passes.scene, () => passes.bloom(gl, settings.bloomTuning.size));
           else passes.bloom(gl, settings.bloomTuning.size);
         }
         if (measure) {
-          measure("Cel composite", passes.scene, () => passes.composite(gl, camera, buffer.x, buffer.y, settings.bloom));
+          measure("Cel composite", passes.scene, () => passes.composite(gl, camera, buffer.x, buffer.y, bloom, !!orton));
         } else {
-          passes.composite(gl, camera, buffer.x, buffer.y, settings.bloom);
+          passes.composite(gl, camera, buffer.x, buffer.y, bloom, !!orton);
+        }
+        if (orton) {
+          if (measure) measure("Orton Effect", passes.scene, () => passes.orton(gl, orton));
+          else passes.orton(gl, orton);
         }
       }
       if (!collect) return;

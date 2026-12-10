@@ -1,6 +1,6 @@
 uniform sampler2D uColor, uSurface, uDepth, uBloom;
 uniform vec2 uPixel, uClip;
-uniform bool uUseBloom;
+uniform bool uUseBloom, uOrtonOutput;
 uniform vec3 uBloomTint, uInkTint;
 uniform float uBloomIntensity, uCelStrength, uBands, uBandThreshold, uBandSoftness;
 uniform float uSaturation, uRimStrength, uInkDensity, uInkLight;
@@ -86,5 +86,10 @@ void main() {
   else if (uView == 8) color = glow;
 
   gl_FragColor = vec4(color, 1.0);
-  #include <colorspace_fragment>
+  if (uOrtonOutput) {
+    // Store display RGB for the Photoshop-style blur and Lighten.
+    gl_FragColor = sRGBTransferOETF(vec4(clamp(color, 0.0, 1.0), 1.0));
+  } else {
+    #include <colorspace_fragment>
+  }
 }

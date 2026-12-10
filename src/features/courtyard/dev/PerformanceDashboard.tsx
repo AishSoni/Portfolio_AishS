@@ -7,7 +7,7 @@ import { useStore } from "zustand";
 import { presetFile, presetSaveEndpoint } from "../courtyard-constants";
 import { fpsLocks, presetLimits, presetNames } from "../render-preset-constants";
 import {
-  loadRenderSettings, toRenderPreset, type FpsLock, type PresetName, type RenderPresets, type RenderSettings,
+  activePostEffects, loadRenderSettings, toRenderPreset, type FpsLock, type PresetName, type RenderPresets, type RenderSettings,
 } from "../render-presets";
 import type { CourtyardSession, FrameObserver, ObservedFrame } from "../session";
 import { createGpuTiming } from "../rendering/webgl/timing";
@@ -168,9 +168,11 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
   const recentTime = recent.reduce((sum, sample) => sum + sample.ms, 0);
   const recentFps = recentTime > 0 ? 1000 * recent.length / recentTime : null;
   const frame = snapshot?.frame;
+  const effects = activePostEffects(settings);
   const passes: PassName[] = ["World"];
-  if (settings.cel && settings.bloom) passes.push("Bloom");
+  if (effects.bloom) passes.push("Bloom");
   if (settings.cel) passes.push("Cel composite");
+  if (effects.orton) passes.push("Orton Effect");
 
   const saveControl = process.env.NODE_ENV === "development" && (
     <div className="perf-preset-save">
@@ -183,7 +185,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
       <select value={preset} onChange={(event) => {
         const name = event.currentTarget.value as PresetName;
         selectPreset(name);
-        update(loadRenderSettings(savedPresets[name]));
+        update({ ...loadRenderSettings(savedPresets[name]), ortonTuning: session.settings.ortonTuning });
         setSaveMessage("");
       }}>
         {presetNames.map((name) => <option key={name}>{name}</option>)}

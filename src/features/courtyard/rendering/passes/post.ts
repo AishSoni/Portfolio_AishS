@@ -2,14 +2,14 @@ import {
   Camera, Float32BufferAttribute, Mesh, BufferGeometry, Scene,
   type PerspectiveCamera, type ShaderMaterial, type WebGLRenderer, type WebGLRenderTarget,
 } from "three";
-import type { BloomTuning, CelTuning } from "../../render-presets";
-import { bloomMaterial, compositeMaterial } from "../shaders/post";
-import type { createTargets } from "../webgl/targets";
+import type { BloomTuning, CelTuning, OrtonTuning } from "../../render-presets";
+import { bloomMaterial, compositeMaterial, ortonMaterials } from "../shaders/post";
+import { createOrtonTarget, type createTargets } from "../webgl/targets";
 
 export function createPostPasses(targets: ReturnType<typeof createTargets>) {
-  const { world, bloomA, bloomB } = targets;
+  const { world, blurA, blurB } = targets;
   const bloom = bloomMaterial(world.textures[1]);
-  const composite = compositeMaterial(world.textures[0], world.textures[1], world.depthTexture!, bloomA.texture);
+  const composite = compositeMaterial(world.textures[0], world.textures[1], world.depthTexture!, blurA.texture);
   const camera = new Camera();
   const scene = new Scene();
   const triangle = new BufferGeometry();
@@ -19,11 +19,20 @@ export function createPostPasses(targets: ReturnType<typeof createTargets>) {
   scene.add(mesh);
   let lastCel: CelTuning | undefined;
   let lastBloom: BloomTuning | undefined;
+  let orton: ({ sharp: WebGLRenderTarget } & ReturnType<typeof ortonMaterials>) | undefined;
 
   function draw(gl: WebGLRenderer, material: ShaderMaterial, target: WebGLRenderTarget | null) {
     mesh.material = material;
     gl.setRenderTarget(target);
     gl.render(scene, camera);
+  }
+
+  function disposeOrton() {
+    if (!orton) return;
+    orton.sharp.dispose();
+    orton.blur.dispose();
+    orton.lighten.dispose();
+    orton = undefined;
   }
 
   return {
@@ -64,20 +73,48 @@ export function createPostPasses(targets: ReturnType<typeof createTargets>) {
       const { uExtract, uInput, uStep } = bloom.uniforms;
       uExtract.value = true;
       uInput.value = world.textures[0];
-      uStep.value.set(size / bloomA.width, 0);
-      draw(gl, bloom, bloomB);
+      uStep.value.set(size / blurA.width, 0);
+      draw(gl, bloom, blurB);
       uExtract.value = false;
-      uInput.value = bloomB.texture;
-      uStep.value.set(0, size / bloomB.height);
-      draw(gl, bloom, bloomA);
+      uInput.value = blurB.texture;
+      uStep.value.set(0, size / blurB.height);
+      draw(gl, bloom, blurA);
     },
-    composite(gl: WebGLRenderer, view: PerspectiveCamera, width: number, height: number, enableBloom: boolean) {
+    composite(gl: WebGLRenderer, view: PerspectiveCamera, width: number, height: number,
+      enableBloom: boolean, enableOrton: boolean) {
       composite.uniforms.uPixel.value.set(1 / width, 1 / height);
       composite.uniforms.uClip.value.set(view.near, view.far);
       composite.uniforms.uUseBloom.value = enableBloom;
-      draw(gl, composite, null);
+      composite.uniforms.uOrtonOutput.value = enableOrton;
+      if (enableOrton) {
+        if (!orton) {
+          const sharp = createOrtonTarget();
+          orton = { sharp, ...ortonMaterials(sharp.texture, blurA.texture) };
+        }
+        orton.sharp.setSize(width, height);
+      }
+      draw(gl, composite, enableOrton ? orton!.sharp : null);
     },
+    orton(gl: WebGLRenderer, tuning: OrtonTuning) {
+      const { sharp, blur, lighten, setRadius } = orton!;
+      const u = blur.uniforms;
+      setRadius(tuning.radius);
+      // The sharp composite has already consumed Bloom, so both low-res targets can be reused.
+      u.uInput.value = sharp.texture;
+      u.uSourcePixel.value.set(1 / sharp.width, 1 / sharp.height);
+      u.uStep.value.set(1 / blurA.width, 0);
+      u.uDownsample.value = true;
+      draw(gl, blur, blurB);
+      u.uInput.value = blurB.texture;
+      u.uStep.value.set(0, 1 / blurB.height);
+      u.uDownsample.value = false;
+      draw(gl, blur, blurA);
+      lighten.uniforms.uOpacity.value = tuning.opacity / 100;
+      draw(gl, lighten, null);
+    },
+    disposeOrton,
     dispose() {
+      disposeOrton();
       triangle.dispose();
       bloom.dispose();
       composite.dispose();

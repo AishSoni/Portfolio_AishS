@@ -45,3 +45,15 @@ export const bloomRanges = [
   ["knee", "Threshold softness", 0, 1, 0.01],
   ["size", "Size", 0, 5, 0.05],
 ] as const satisfies readonly TuningRange[];
+
+export const ortonRadiusLimit = 64;
+export const ortonRanges = [
+  ["radius", "Blur radius (buffer px)", 2, ortonRadiusLimit, 1],
+  ["opacity", "Lighten opacity (%)", 0, 100, 1],
+] as const satisfies readonly TuningRange[];
+
+export const defaultOrtonTuning = {
+  enabled: false,
+  radius: 16,
+  opacity: 45,
+} as const;

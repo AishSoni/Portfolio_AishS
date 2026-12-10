@@ -1,5 +1,11 @@
 import { DepthTexture, NearestFilter, UnsignedIntType, WebGLRenderTarget } from "three";
-import { bloomDownsampleFactor } from "../rendering-constants";
+import { postBlurDownsampleFactor } from "../rendering-constants";
+
+export function createOrtonTarget() {
+  const target = new WebGLRenderTarget(1, 1, { depthBuffer: false });
+  target.texture.name = "Orton Effect sharp cel image";
+  return target;
+}
 
 export function createTargets() {
   const world = new WebGLRenderTarget(1, 1, {
@@ -10,23 +16,23 @@ export function createTargets() {
   const surface = world.textures[1];
   surface.name = "Courtyard normals, emission and coverage";
   surface.minFilter = surface.magFilter = NearestFilter;
-  const bloomA = new WebGLRenderTarget(1, 1, { depthBuffer: false });
-  const bloomB = bloomA.clone();
+  const blurA = new WebGLRenderTarget(1, 1, { depthBuffer: false });
+  const blurB = blurA.clone();
   return {
-    world, bloomA, bloomB,
-    resize(width: number, height: number, bloom: boolean) {
+    world, blurA, blurB,
+    resize(width: number, height: number, blur: boolean) {
       world.setSize(width, height);
-      if (!bloom) return;
-      bloomA.setSize(
-        Math.max(1, Math.ceil(width / bloomDownsampleFactor)),
-        Math.max(1, Math.ceil(height / bloomDownsampleFactor)),
+      if (!blur) return;
+      blurA.setSize(
+        Math.max(1, Math.ceil(width / postBlurDownsampleFactor)),
+        Math.max(1, Math.ceil(height / postBlurDownsampleFactor)),
       );
-      bloomB.setSize(bloomA.width, bloomA.height);
+      blurB.setSize(blurA.width, blurA.height);
     },
     dispose() {
       world.dispose();
-      bloomA.dispose();
-      bloomB.dispose();
+      blurA.dispose();
+      blurB.dispose();
     },
   };
 }

@@ -1,5 +1,7 @@
-import { bloomRanges, celPreviewModes, celRanges, inkRanges, type TuningRange } from "../render-preset-constants";
-import type { BloomTuning, CelTuning, RenderSettings } from "../render-presets";
+import {
+  bloomRanges, celPreviewModes, celRanges, defaultOrtonTuning, inkRanges, ortonRanges, type TuningRange,
+} from "../render-preset-constants";
+import type { BloomTuning, CelTuning, OrtonTuning, RenderSettings } from "../render-presets";
 
 type NumericKey<T> = { [K in keyof T]: T[K] extends number ? K : never }[keyof T] & string;
 
@@ -25,9 +27,11 @@ export default function ShaderControls({ settings, saved, update }: {
   saved: RenderSettings;
   update: (change: Partial<RenderSettings>) => void;
 }) {
-  const { celTuning, bloomTuning } = settings;
+  const { celTuning, bloomTuning, ortonTuning } = settings;
   const changeCel = (change: Partial<CelTuning>) => update({ celTuning: { ...celTuning, ...change } });
   const changeBloom = (change: Partial<BloomTuning>) => update({ bloomTuning: { ...bloomTuning, ...change } });
+  const changeOrton = (change: Partial<OrtonTuning>) => update({ ortonTuning: { ...ortonTuning, ...change } });
+  const canUseOrton = settings.cel && settings.bloom && celTuning.view === 0;
 
   return (
     <>
@@ -63,6 +67,21 @@ export default function ShaderControls({ settings, saved, update }: {
           <ShaderRanges ranges={bloomRanges} values={bloomTuning} change={changeBloom} />
         </fieldset>
         <button onClick={() => update({ bloomTuning: saved.bloomTuning })}>Reset bloom tuning</button>
+      </details>
+      <details className="perf-panel perf-shaders">
+        <summary>Orton Effect</summary>
+        <label><input type="checkbox" checked={ortonTuning.enabled} disabled={!canUseOrton}
+          onChange={(event) => changeOrton({ enabled: event.currentTarget.checked })} /> Enable Orton Effect</label>
+        <fieldset disabled={!canUseOrton || !ortonTuning.enabled}>
+          <ShaderRanges ranges={ortonRanges} values={ortonTuning} change={changeOrton} />
+        </fieldset>
+        <small>{canUseOrton
+          ? "Blurs the finished cel image, including ink. Session only."
+          : "Orton Effect requires Bloom and the Cel shader’s Final preview."}</small>
+        <br />
+        <button onClick={() => changeOrton({ radius: defaultOrtonTuning.radius, opacity: defaultOrtonTuning.opacity })}>
+          Reset Orton Effect tuning
+        </button>
       </details>
     </>
   );

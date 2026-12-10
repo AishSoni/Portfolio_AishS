@@ -1,3 +1,4 @@
+import { activePostEffects } from "../render-presets";
 import type { BenchmarkState } from "./benchmark";
 
 export default function BenchmarkResults({ state }: { state: BenchmarkState }) {
@@ -16,6 +17,7 @@ export default function BenchmarkResults({ state }: { state: BenchmarkState }) {
     return `${(38 + 250 * time / total).toFixed(2)},${(89 - 76 * ms / top).toFixed(2)}`;
   }).join(" ");
   const { settings } = capture;
+  const { bloom, orton } = activePostEffects(settings);
   return (
     <section aria-label="Benchmark results">
       <h2>Benchmark — kiosk to Contact</h2>
@@ -35,10 +37,13 @@ export default function BenchmarkResults({ state }: { state: BenchmarkState }) {
         {" · "}{capture.bufferWidth} × {capture.bufferHeight} buffer · {capture.effectiveDpr} DPR
       </p>
       <p>
-        {settings.cel ? `Cel${settings.bloom ? " + bloom" : ""}` : "Simple"}
+        {settings.cel ? `Cel${bloom ? " + Bloom" : ""}${orton ? " + Orton Effect" : ""}` : "Simple"}
         {" · "}{settings.verticalFov === null ? "Exported FoV" : `${settings.verticalFov}° FoV`}
         {" · "}{travelSpeed} m/s ({settings.speed} m/s cap)
       </p>
+      {orton && <p>
+        Orton Effect: {orton.radius} buffer px · {orton.opacity}% Lighten
+      </p>}
     </section>
   );
 }

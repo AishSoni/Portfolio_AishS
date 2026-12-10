@@ -1,5 +1,8 @@
 import type { RailSnapMargins } from "./rail/rail-constants";
-import type { bloomRanges, celRanges, fpsLocks, inkRanges, presetNames } from "./render-preset-constants";
+import { defaultOrtonTuning } from "./render-preset-constants";
+import type {
+  bloomRanges, celRanges, fpsLocks, inkRanges, ortonRanges, presetNames,
+} from "./render-preset-constants";
 
 export type FpsLock = (typeof fpsLocks)[number];
 export type PresetName = (typeof presetNames)[number];
@@ -7,6 +10,7 @@ export type PresetName = (typeof presetNames)[number];
 type CelValues = Record<(typeof celRanges | typeof inkRanges)[number][0], number> & { inkTint: string };
 export type CelTuning = Readonly<CelValues & { view: number }>;
 export type BloomTuning = Readonly<Record<(typeof bloomRanges)[number][0], number> & { tint: string }>;
+export type OrtonTuning = Readonly<Record<(typeof ortonRanges)[number][0], number> & { enabled: boolean }>;
 
 export type RenderSettings = {
   fps: FpsLock;
@@ -18,6 +22,7 @@ export type RenderSettings = {
   bloom: boolean;
   celTuning: CelTuning;
   bloomTuning: BloomTuning;
+  ortonTuning: OrtonTuning;
 };
 
 export type RenderPreset = {
@@ -33,7 +38,19 @@ export type RenderPresets = Record<PresetName, RenderPreset>;
 export function loadRenderSettings({ rendering, camera, effects }: RenderPreset): RenderSettings {
   const { enabled: cel, ...celTuning } = effects.cel;
   const { enabled: bloom, ...bloomTuning } = effects.bloom;
-  return { ...rendering, ...camera, cel, bloom, celTuning: { ...celTuning, view: 0 }, bloomTuning };
+  return {
+    ...rendering, ...camera, cel, bloom, celTuning: { ...celTuning, view: 0 }, bloomTuning,
+    ortonTuning: defaultOrtonTuning,
+  };
+}
+
+export function activePostEffects(settings: RenderSettings) {
+  const { celTuning, ortonTuning } = settings;
+  const bloom = settings.cel && settings.bloom;
+  return {
+    bloom,
+    orton: bloom && celTuning.view === 0 && ortonTuning.enabled && ortonTuning.opacity > 0 ? ortonTuning : undefined,
+  };
 }
 
 export function toRenderPreset(settings: RenderSettings): RenderPreset {
