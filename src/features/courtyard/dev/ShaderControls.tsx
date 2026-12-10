@@ -1,24 +1,28 @@
 import {
-  bloomRanges, celPreviewModes, celRanges, defaultOrtonTuning, inkRanges, ortonRanges, type TuningRange,
+  bloomRanges, celPreviewModes, celRanges, inkRanges, ortonRanges, type TuningRange,
 } from "../render-preset-constants";
 import type { BloomTuning, CelTuning, OrtonTuning, RenderSettings } from "../render-presets";
+import SettingRow from "./SettingRow";
 
 type NumericKey<T> = { [K in keyof T]: T[K] extends number ? K : never }[keyof T] & string;
 
 function ShaderRanges<T>({
-  ranges, values, change,
+  ranges, values, saved, change, disabled,
 }: {
   ranges: readonly TuningRange<NumericKey<T>>[];
   values: T;
+  saved: T;
   change: (change: Partial<T>) => void;
+  disabled: boolean;
 }) {
   return ranges.map(([key, label, min, max, step]) => (
-    <label key={String(key)}>
-      <span>{label}</span>
+    <SettingRow key={key} label={label} resetDisabled={values[key] === saved[key]}
+      onReset={() => change({ [key]: Number(saved[key]) } as Partial<T>)}>
       <input type="range" min={min} max={max} step={step} value={Number(values[key])}
+        disabled={disabled}
         onChange={(event) => change({ [key]: event.currentTarget.valueAsNumber } as Partial<T>)} />
-      <span aria-hidden="true">{Number(values[key])}</span>
-    </label>
+      <span className="perf-range-value" aria-hidden="true">{Number(values[key])}</span>
+    </SettingRow>
   ));
 }
 
@@ -32,54 +36,75 @@ export default function ShaderControls({ settings, saved, update }: {
   const changeBloom = (change: Partial<BloomTuning>) => update({ bloomTuning: { ...bloomTuning, ...change } });
   const changeOrton = (change: Partial<OrtonTuning>) => update({ ortonTuning: { ...ortonTuning, ...change } });
   const canUseOrton = settings.cel && settings.bloom && celTuning.view === 0;
+  const bloomInactive = !settings.cel || !settings.bloom;
+  const ortonInactive = !canUseOrton || !ortonTuning.enabled;
 
   return (
     <>
       <details className="perf-panel perf-shaders">
         <summary>Cel shader</summary>
-        <label><input type="checkbox" checked={settings.cel}
-          onChange={(event) => update({ cel: event.currentTarget.checked })} /> Enable cel shader</label>
-        <fieldset disabled={!settings.cel}>
-          <label>Preview
-            <select value={celTuning.view} onChange={(event) => changeCel({ view: Number(event.currentTarget.value) })}>
+        <SettingRow label="Enable cel shader" resetDisabled={settings.cel === saved.cel}
+          onReset={() => update({ cel: saved.cel })}>
+          <input type="checkbox" checked={settings.cel}
+            onChange={(event) => update({ cel: event.currentTarget.checked })} />
+        </SettingRow>
+        <fieldset>
+          <SettingRow label="Preview" resetDisabled={celTuning.view === saved.celTuning.view}
+            onReset={() => changeCel({ view: saved.celTuning.view })}>
+            <select value={celTuning.view} disabled={!settings.cel}
+              onChange={(event) => changeCel({ view: Number(event.currentTarget.value) })}>
               {celPreviewModes.map((view, index) => <option key={view} value={index}>{view}</option>)}
             </select>
-          </label>
-          <ShaderRanges ranges={celRanges} values={celTuning} change={changeCel} />
+          </SettingRow>
+          <ShaderRanges ranges={celRanges} values={celTuning} saved={saved.celTuning}
+            change={changeCel} disabled={!settings.cel} />
           <details>
             <summary>Ink and edge detection</summary>
-            <label>Ink tint
-              <input type="color" value={celTuning.inkTint} onChange={(event) => changeCel({ inkTint: event.currentTarget.value })} />
-            </label>
-            <ShaderRanges ranges={inkRanges} values={celTuning} change={changeCel} />
+            <SettingRow label="Ink tint" resetDisabled={celTuning.inkTint === saved.celTuning.inkTint}
+              onReset={() => changeCel({ inkTint: saved.celTuning.inkTint })}>
+              <input type="color" value={celTuning.inkTint} disabled={!settings.cel}
+                onChange={(event) => changeCel({ inkTint: event.currentTarget.value })} />
+            </SettingRow>
+            <ShaderRanges ranges={inkRanges} values={celTuning} saved={saved.celTuning}
+              change={changeCel} disabled={!settings.cel} />
           </details>
         </fieldset>
         <button onClick={() => update({ celTuning: saved.celTuning })}>Reset cel tuning</button>
       </details>
       <details className="perf-panel perf-shaders">
         <summary>Bloom</summary>
-        <label><input type="checkbox" checked={settings.bloom} disabled={!settings.cel}
-          onChange={(event) => update({ bloom: event.currentTarget.checked })} /> Enable bloom</label>
-        <fieldset disabled={!settings.cel || !settings.bloom}>
-          <label>Tint
-            <input type="color" value={bloomTuning.tint} onChange={(event) => changeBloom({ tint: event.currentTarget.value })} />
-          </label>
-          <ShaderRanges ranges={bloomRanges} values={bloomTuning} change={changeBloom} />
+        <SettingRow label="Enable bloom" resetDisabled={settings.bloom === saved.bloom}
+          onReset={() => update({ bloom: saved.bloom })}>
+          <input type="checkbox" checked={settings.bloom} disabled={!settings.cel}
+            onChange={(event) => update({ bloom: event.currentTarget.checked })} />
+        </SettingRow>
+        <fieldset>
+          <SettingRow label="Tint" resetDisabled={bloomTuning.tint === saved.bloomTuning.tint}
+            onReset={() => changeBloom({ tint: saved.bloomTuning.tint })}>
+            <input type="color" value={bloomTuning.tint} disabled={bloomInactive}
+              onChange={(event) => changeBloom({ tint: event.currentTarget.value })} />
+          </SettingRow>
+          <ShaderRanges ranges={bloomRanges} values={bloomTuning} saved={saved.bloomTuning}
+            change={changeBloom} disabled={bloomInactive} />
         </fieldset>
         <button onClick={() => update({ bloomTuning: saved.bloomTuning })}>Reset bloom tuning</button>
       </details>
       <details className="perf-panel perf-shaders">
         <summary>Orton Effect</summary>
-        <label><input type="checkbox" checked={ortonTuning.enabled} disabled={!canUseOrton}
-          onChange={(event) => changeOrton({ enabled: event.currentTarget.checked })} /> Enable Orton Effect</label>
-        <fieldset disabled={!canUseOrton || !ortonTuning.enabled}>
-          <ShaderRanges ranges={ortonRanges} values={ortonTuning} change={changeOrton} />
+        <SettingRow label="Enable Orton Effect" resetDisabled={ortonTuning.enabled === saved.ortonTuning.enabled}
+          onReset={() => changeOrton({ enabled: saved.ortonTuning.enabled })}>
+          <input type="checkbox" checked={ortonTuning.enabled} disabled={!canUseOrton}
+            onChange={(event) => changeOrton({ enabled: event.currentTarget.checked })} />
+        </SettingRow>
+        <fieldset>
+          <ShaderRanges ranges={ortonRanges} values={ortonTuning} saved={saved.ortonTuning}
+            change={changeOrton} disabled={ortonInactive} />
         </fieldset>
         <small>{canUseOrton
           ? "Blurs the finished cel image, including ink. Session only."
           : "Orton Effect requires Bloom and the Cel shader’s Final preview."}</small>
         <br />
-        <button onClick={() => changeOrton({ radius: defaultOrtonTuning.radius, opacity: defaultOrtonTuning.opacity })}>
+        <button onClick={() => changeOrton({ radius: saved.ortonTuning.radius, opacity: saved.ortonTuning.opacity })}>
           Reset Orton Effect tuning
         </button>
       </details>

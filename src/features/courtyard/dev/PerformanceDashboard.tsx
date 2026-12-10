@@ -15,6 +15,7 @@ import type { PassName } from "../rendering/pipeline";
 import BenchmarkResults from "./BenchmarkResults";
 import CameraControls from "./CameraControls";
 import FrameTimeGraph from "./FrameTimeGraph";
+import SettingRow from "./SettingRow";
 import ShaderControls from "./ShaderControls";
 import { createBenchmark, type BenchmarkState } from "./benchmark";
 import { summarizeFrameIntervals } from "./frame-metrics";
@@ -117,6 +118,12 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
     setSettings(value);
   }
 
+  function loadPreset(name: PresetName) {
+    selectPreset(name);
+    update({ ...loadRenderSettings(savedPresets[name]), ortonTuning: session.settings.ortonTuning });
+    setSaveMessage("");
+  }
+
   async function savePreset() {
     setSaving(true);
     setSaveMessage("");
@@ -169,6 +176,8 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
   const recentFps = recentTime > 0 ? 1000 * recent.length / recentTime : null;
   const frame = snapshot?.frame;
   const effects = activePostEffects(settings);
+  const savedPreset = savedPresets[preset];
+  const savedSettings = loadRenderSettings(savedPreset);
   const passes: PassName[] = ["World"];
   if (effects.bloom) passes.push("Bloom");
   if (settings.cel) passes.push("Cel composite");
@@ -181,34 +190,31 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
     </div>
   );
   const presetControl = (
-    <label>Preset
-      <select value={preset} onChange={(event) => {
-        const name = event.currentTarget.value as PresetName;
-        selectPreset(name);
-        update({ ...loadRenderSettings(savedPresets[name]), ortonTuning: session.settings.ortonTuning });
-        setSaveMessage("");
-      }}>
+    <SettingRow label="Preset" resetDisabled={preset === session.defaultPreset} onReset={() => loadPreset(session.defaultPreset)}>
+      <select value={preset} onChange={(event) => loadPreset(event.currentTarget.value as PresetName)}>
         {presetNames.map((name) => <option key={name}>{name}</option>)}
       </select>
-    </label>
+    </SettingRow>
   );
   const dashboard = (
     <details className="perf-panel perf-dashboard" data-courtyard-dashboard open>
       <summary>Courtyard performance</summary>
       <div className="perf-controls">
         {presetControl}
-        <label>FPS lock
+        <SettingRow label="FPS lock" resetDisabled={settings.fps === savedSettings.fps}
+          onReset={() => update({ fps: savedSettings.fps })}>
           <select value={settings.fps} onChange={(event) => update({ fps: Number(event.currentTarget.value) as FpsLock })}>
             {fpsLocks.map((fps) => <option key={fps}>{fps}</option>)}
           </select>
-        </label>
-        <label>DPR
+        </SettingRow>
+        <SettingRow label="DPR" resetDisabled={settings.dpr === savedSettings.dpr}
+          onReset={() => update({ dpr: savedSettings.dpr })}>
           <input type="number" {...presetLimits.dpr} value={settings.dpr}
             onChange={(event) => {
               const value = event.currentTarget.valueAsNumber;
               if (value >= presetLimits.dpr.min && value <= presetLimits.dpr.max) update({ dpr: value });
             }} />
-        </label>
+        </SettingRow>
       </div>
       {saveControl && <div aria-live="polite">{saveControl}</div>}
       <dl>
@@ -250,9 +256,9 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
   return (
     <>
       <aside className="perf-left" aria-label="Shader and camera controls">
-        <ShaderControls settings={settings} saved={loadRenderSettings(savedPresets[preset])} update={update} />
+        <ShaderControls settings={settings} saved={savedSettings} update={update} />
         <CameraControls rail={session.rail} progress={last?.u ?? session.rail.progress} camera={settings}
-          saved={savedPresets[preset].camera} preset={preset} presetControl={presetControl} update={update}
+          saved={savedPreset.camera} preset={preset} presetControl={presetControl} update={update}
           canPreview={canUse} save={saveControl} />
       </aside>
       <aside className="perf-right" aria-label="Courtyard performance tools">

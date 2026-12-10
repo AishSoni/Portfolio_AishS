@@ -28,25 +28,38 @@
 .perf-panel summary { cursor: pointer; font-weight: 700; }
 .perf-dashboard { overflow: auto; }
 .perf-dashboard h2 { font-size: 0.9rem; }
-.perf-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 0.7rem; margin-top: 0.65rem; }
-.perf-controls label { display: flex; align-items: center; gap: 0.35rem; }
+.perf-controls { margin-top: 0.65rem; }
+.perf-setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem;
+  margin-block: 0.3rem;
+}
+.perf-setting label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.35rem;
+  min-width: 0;
+}
+.perf-setting :is(input, select) { min-width: 0; max-width: 100%; }
+.perf-setting input[type="checkbox"] { order: -1; }
+.perf-setting button { font: inherit; }
+.perf-setting label:has(input[type="range"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) auto;
+}
+.perf-setting input[type="range"] { width: 100%; margin-inline: 0; }
+.perf-range-value { text-align: right; min-width: 3ch; }
 .perf-controls input[type="number"] { width: 4.6em; }
 .perf-preset-save { margin-top: 0.65rem; }
 .perf-preset-save p { overflow-wrap: anywhere; }
-.perf-shaders > label { display: flex; gap: 0.35rem; align-items: center; margin-top: 0.35rem; }
 .perf-shaders fieldset { min-width: 0; margin: 0.25rem 0; padding: 0; border: 0; }
-.perf-shaders fieldset[disabled] { opacity: 0.55; }
-.perf-shaders fieldset label { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 3em; align-items: center; gap: 0.35rem; }
-.perf-shaders fieldset label span:last-child { text-align: right; }
-.perf-shaders input[type="range"] { width: 100%; margin-inline: 0; }
-.perf-shaders select { min-width: 0; }
+.perf-shaders label:has(:disabled) { opacity: 0.55; }
 .perf-shaders details { margin-top: 0.35rem; }
-.perf-shaders button { margin-top: 0.25rem; }
-.perf-camera label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.35rem; margin-block: 0.35rem; }
+.perf-shaders > button { margin-top: 0.25rem; }
 .perf-camera input[type="number"] { width: 6em; }
-.perf-camera select { min-width: 0; max-width: 100%; }
-.perf-camera .perf-path { display: grid; }
-.perf-camera .perf-path input { width: 100%; margin-inline: 0; }
 .perf-camera fieldset { min-width: 0; margin: 0.65rem 0 0; padding: 0.35rem 0 0; border: 0; border-top: 1px solid #666957; }
 .perf-camera legend { font-weight: 700; }
 .perf-dashboard dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.6rem; }
@@ -64,10 +77,8 @@
 
 @media (max-width: 650px) {
   .perf-panel { padding: 0.45rem 0.5rem; }
-  .perf-controls { grid-template-columns: 1fr; }
-  .perf-shaders fieldset label { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; }
-  .perf-shaders input[type="range"] { grid-column: 1 / -1; grid-row: 2; }
-  .perf-shaders button { max-width: 100%; }
+  .perf-setting label:has(input[type="range"]) { grid-template-columns: minmax(0, 1fr) auto; }
+  .perf-setting input[type="range"] { grid-column: 1 / -1; grid-row: 2; }
   .perf-dashboard dl { grid-template-columns: 1fr; gap: 0; }
   .perf-dashboard dd { margin-bottom: 0.35rem; }
 }
