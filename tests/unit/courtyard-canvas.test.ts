@@ -42,6 +42,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(() => root.unmount());
   container.remove();
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -58,26 +59,48 @@ it("does not report WebGL failure when React mounts the canvas fallback before r
   expect(getContext).not.toHaveBeenCalled();
 });
 
-it("reports a genuine WebGL2 startup rejection and offers a fresh canvas on Retry", async () => {
+it("retries a rejected WebGL2 startup three times, 500 ms apart, before showing Retry", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   vi.spyOn(console, "error").mockImplementation(() => {});
   await act(() => root.render(createElement(CourtyardClient, { presets })));
 
-  const firstCanvas = container.querySelector("canvas");
-  const bounds = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect")
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect")
     .mockReturnValue(new DOMRect(0, 0, 640, 480));
-  await act(() => { window.dispatchEvent(new Event("resize")); });
+  const canvases = new Set<HTMLCanvasElement>();
+  async function rejectStartup() {
+    const canvas = container.querySelector("canvas")!;
+    expect(canvas).toBeInstanceOf(HTMLCanvasElement);
+    expect(canvases.has(canvas)).toBe(false);
+    canvases.add(canvas);
+    await act(() => { window.dispatchEvent(new Event("resize")); });
+    expect(getContext.mock.contexts).toContain(canvas);
+  }
 
+  await rejectStartup();
+  for (let retry = 0; retry < 3; retry++) {
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    expect(container.querySelector('[role="status"]')?.textContent).toBe("Loading the Courtyard…");
+    await act(() => vi.advanceTimersByTimeAsync(499));
+    expect(container.querySelector("canvas")).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    await rejectStartup();
+  }
+  expect(canvases.size).toBe(4);
   expect(getContext).toHaveBeenCalledWith("webgl2", expect.any(Object));
   expect(container.querySelector('[role="alert"]')?.textContent).toContain("WebGL could not start.");
+  await act(() => vi.advanceTimersByTimeAsync(500));
+  expect(container.querySelector('[role="alert"]')).not.toBeNull();
   const retry = container.querySelector("button");
   expect(retry?.textContent).toBe("Retry");
 
-  bounds.mockRestore();
   await act(() => { retry?.click(); });
+  await rejectStartup();
   expect(container.querySelector('[role="alert"]')).toBeNull();
   expect(container.querySelector('[role="status"]')?.textContent).toBe("Loading the Courtyard…");
-  expect(container.querySelector("canvas")).toBeInstanceOf(HTMLCanvasElement);
-  expect(container.querySelector("canvas")).not.toBe(firstCanvas);
+  await act(() => vi.advanceTimersByTimeAsync(500));
+  await rejectStartup();
+  expect(container.querySelector('[role="alert"]')).toBeNull();
+  expect(canvases.size).toBe(6);
   expect(loadCourtyard).toHaveBeenCalledTimes(1);
 });

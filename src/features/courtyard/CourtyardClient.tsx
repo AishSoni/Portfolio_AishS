@@ -13,12 +13,17 @@ import { CourtyardSession } from "./session";
 const Dashboard = process.env.NEXT_PUBLIC_COURTYARD_DEV === "1"
   ? dynamic(() => import("./dev/PerformanceDashboard"), { ssr: false })
   : null;
+const canvasRetryLimit = 3;
+const canvasRetryDelayMs = 500;
 
 export default function CourtyardClient({ presets }: { presets: RenderPresets }) {
   const [store] = useState(createCourtyardStore);
   const { status, message } = useStore(store);
   const [session, setSession] = useState<CourtyardSession>();
   const [attempt, setAttempt] = useState(0);
+  const [waitingForCanvasRetry, setWaitingForCanvasRetry] = useState(false);
+  const canvasRetries = useRef(0);
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pending = useRef<Promise<CourtyardAssets> | null>(null);
   const world = useRef<HTMLDivElement>(null);
 
@@ -40,11 +45,28 @@ export default function CourtyardClient({ presets }: { presets: RenderPresets })
     return () => { active = false; };
   }, [attempt, presets, session, store]);
 
-  const fail = useCallback(() => {
-    store.setState({ status: "failed", message: "WebGL could not start. Retry to open the Courtyard." });
+  useEffect(() => () => clearTimeout(retryTimer.current), []);
+
+  const failCanvasStartup = useCallback((message = "WebGL could not start. Retry to open the Courtyard.") => {
+    const { status } = store.getState();
+    if (retryTimer.current !== undefined || status === "failed") return;
+    if (status === "ready" || canvasRetries.current >= canvasRetryLimit) {
+      store.setState({ status: "failed", message });
+      return;
+    }
+
+    canvasRetries.current++;
+    retryTimer.current = setTimeout(() => {
+      retryTimer.current = undefined;
+      setAttempt((value) => value + 1);
+      setWaitingForCanvasRetry(false);
+    }, canvasRetryDelayMs);
+    setWaitingForCanvasRetry(true);
+    store.setState({ status: "loading", message: "Loading the Courtyard…" });
   }, [store]);
 
   const retry = () => {
+    canvasRetries.current = 0;
     store.setState({ status: "loading", message: "Loading the Courtyard…" });
     setAttempt((value) => value + 1);
   };
@@ -52,7 +74,10 @@ export default function CourtyardClient({ presets }: { presets: RenderPresets })
   return (
     <main className="courtyard">
       <div className="courtyard-world" ref={world} aria-hidden={status !== "ready"}>
-        {session && <CourtyardCanvas key={attempt} attempt={attempt + 1} session={session} world={world} fail={fail} />}
+        {session && !waitingForCanvasRetry && (
+          <CourtyardCanvas key={attempt} attempt={attempt + 1} session={session} world={world}
+            failStartup={failCanvasStartup} />
+        )}
       </div>
       <BaseLoadingStatus status={status} message={message} retry={retry} />
       {Dashboard && session && <Dashboard session={session} />}

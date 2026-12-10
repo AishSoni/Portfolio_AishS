@@ -17,8 +17,9 @@ const Inspection = diagnostics
   ? dynamic(() => import("./dev/PerformanceInspection"), { ssr: false })
   : null;
 
-function WorldRuntime({ session, world, attempt }: {
+function WorldRuntime({ session, world, attempt, failStartup }: {
   session: CourtyardSession; world: RefObject<HTMLDivElement | null>; attempt: number;
+  failStartup: (message?: string) => void;
 }) {
   // A positive priority hands ownership of rendering to the manual pipeline.
   const renderFrame = useRef<(() => void) | undefined>(undefined);
@@ -35,6 +36,7 @@ function WorldRuntime({ session, world, attempt }: {
     let gpu = true;
     let failed = false;
     let needsValidation = true;
+    let hasValidatedFrame = false;
     let timeout: ReturnType<typeof setTimeout> | undefined;
     let connected = session.observer;
     let disconnect = connected?.connect(gl);
@@ -52,7 +54,8 @@ function WorldRuntime({ session, world, attempt }: {
       input.reset();
       session.observer?.paused(message);
       clearTimeout(timeout);
-      store.setState({ status: "failed", message });
+      if (hasValidatedFrame) store.setState({ status: "failed", message });
+      else failStartup(message);
     }
 
     const loop = createFrameLoop(() => session.settings.fps, (now, elapsedMs) => {
@@ -105,6 +108,7 @@ function WorldRuntime({ session, world, attempt }: {
             throw new Error(`Frame validation failed (${shaderError ? "shader error, " : ""}GL 0x${error.toString(16)}).`);
           }
           needsValidation = false;
+          hasValidatedFrame = true;
           if (diagnostics) console.info(`[Courtyard WebGL #${attempt}] Validated ${
             store.getState().status === "recovering" ? "restored" : "first"
           } frame.`, { buffer: [context.drawingBufferWidth, context.drawingBufferHeight], dpr: settings.dpr });
@@ -193,7 +197,7 @@ function WorldRuntime({ session, world, attempt }: {
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", restored);
     };
-  }, [session, world, root, attempt]);
+  }, [session, world, root, attempt, failStartup]);
   return null;
 }
 
@@ -212,8 +216,11 @@ class CanvasErrorBoundary extends Component<{ fail: () => void; attempt: number;
 }
 
 export default function CourtyardCanvas({
-  session, world, fail, attempt,
-}: { session: CourtyardSession; world: RefObject<HTMLDivElement | null>; fail: () => void; attempt: number }) {
+  session, world, failStartup, attempt,
+}: {
+  session: CourtyardSession; world: RefObject<HTMLDivElement | null>; attempt: number;
+  failStartup: (message?: string) => void;
+}) {
   const stage = useRef("waiting for canvas bounds");
   const { store } = session;
 
@@ -264,7 +271,7 @@ export default function CourtyardCanvas({
         console.error(`[Courtyard WebGL #${attempt}] Startup timed out ${stage.current}.`, {
           viewport: bounds ? [bounds.width, bounds.height] : null, dpr: session.settings.dpr,
         });
-        fail();
+        failStartup();
       }, startupLimitMs);
     }
     const unsubscribe = store.subscribe((state, previous) => {
@@ -277,10 +284,10 @@ export default function CourtyardCanvas({
       document.removeEventListener("visibilitychange", monitor);
       unsubscribe();
     };
-  }, [attempt, fail, session, store, world]);
+  }, [attempt, failStartup, session, store, world]);
 
   return (
-    <CanvasErrorBoundary fail={fail} attempt={attempt}>
+    <CanvasErrorBoundary fail={failStartup} attempt={attempt}>
       <Canvas
         aria-label="The Courtyard"
         frameloop="never"
@@ -291,7 +298,7 @@ export default function CourtyardCanvas({
         scene={session.assets.scene}
         fallback={<p>This browser does not support HTML canvas.</p>}
       >
-        <WorldRuntime session={session} world={world} attempt={attempt} />
+        <WorldRuntime session={session} world={world} attempt={attempt} failStartup={failStartup} />
         {Inspection && <Inspection store={session.store} />}
       </Canvas>
     </CanvasErrorBoundary>
