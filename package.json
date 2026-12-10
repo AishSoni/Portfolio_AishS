@@ -24,6 +24,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "0.187.0",
+    "jsdom": "^27.4.0",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }

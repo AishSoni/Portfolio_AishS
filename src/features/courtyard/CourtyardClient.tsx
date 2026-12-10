@@ -52,7 +52,7 @@ export default function CourtyardClient({ presets }: { presets: RenderPresets })
   return (
     <main className="courtyard">
       <div className="courtyard-world" ref={world} aria-hidden={status !== "ready"}>
-        {session && <CourtyardCanvas key={attempt} session={session} world={world} fail={fail} />}
+        {session && <CourtyardCanvas key={attempt} attempt={attempt + 1} session={session} world={world} fail={fail} />}
       </div>
       <BaseLoadingStatus status={status} message={message} retry={retry} />
       {Dashboard && session && <Dashboard session={session} />}
