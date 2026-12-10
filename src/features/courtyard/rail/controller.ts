@@ -4,7 +4,8 @@ import { sampleRail, travelToward, type Rail, type StopId } from "./rail";
 type LoadedRail = Rail & { near: number; far: number };
 
 const metresPerPixel = 0.012;
-const maxQueuedMetres = 2;
+const inputLeadSeconds = 0.075;
+const brakeSeconds = 0.1;
 const pullInMetres = 0.24;
 
 export class RailController {
@@ -39,7 +40,7 @@ export class RailController {
     this.clearInput();
   }
 
-  scroll(pixels: number, reducedMotion: boolean, time: number) {
+  scroll(pixels: number, reducedMotion: boolean, time: number, speed: number) {
     const direction = Math.sign(pixels);
     if (!Number.isFinite(pixels) || direction === 0) return;
     if (direction > 0 && this.progress >= this.crossroads) return;
@@ -58,25 +59,46 @@ export class RailController {
     if (direction !== this.direction) this.target = this.progress;
     this.direction = direction;
     const { length, stops } = this.rail;
-    const queue = maxQueuedMetres / length;
+    // Keep only enough input ahead of the camera to bridge nearby events.
+    const queue = speed * inputLeadSeconds / length;
     const requested = this.target + pixels * metresPerPixel / length;
     const limit = Math.max(this.crossroads, this.progress);
     this.target = Math.max(0, this.progress - queue, Math.min(limit, this.progress + queue, requested));
 
+    const pullIn = Math.min(pullInMetres, speed * brakeSeconds / 2) / length;
     const stop = stops.find(({ u }) =>
       u <= this.crossroads &&
       (u - this.progress) * direction > 0 &&
       (u - this.target) * direction >= 0 &&
-      Math.abs(u - this.target) * length <= pullInMetres &&
-      Math.abs(u - this.progress) <= queue);
+      Math.abs(u - this.target) <= pullIn);
     if (stop) this.target = stop.u;
   }
 
   step(seconds: number, speed: number) {
-    this.progress = travelToward(this.progress, this.target, speed, seconds, this.rail.length);
+    const { length } = this.rail;
+    const delta = this.target - this.progress;
+    if (!this.direction || !delta || seconds <= 0) {
+      this.progress = travelToward(this.progress, this.target, speed, seconds, length);
+      return;
+    }
+
+    // Integrate across the brake point so the ease-out is consistent at different FPS caps.
+    const remaining = Math.abs(delta) * length;
+    const brakingDistance = speed * brakeSeconds / 2;
+    const timeAtCap = Math.max(0, (remaining - brakingDistance) / speed);
+    if (seconds <= timeAtCap) {
+      this.progress = travelToward(this.progress, this.target, speed, seconds, length);
+      return;
+    }
+    const deceleration = speed / brakeSeconds;
+    const brakeTimeLeft = Math.max(0, Math.sqrt(2 * Math.min(remaining, brakingDistance) / deceleration)
+      - (seconds - timeAtCap));
+    const distanceLeft = deceleration * brakeTimeLeft ** 2 / 2;
+    this.progress = this.target - Math.sign(delta) * distanceLeft / length;
   }
 
   driveTo(u: number) {
+    this.direction = 0;
     this.target = u;
   }
 

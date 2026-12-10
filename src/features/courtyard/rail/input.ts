@@ -1,6 +1,8 @@
 import type { RailController } from "./controller";
 
-export function connectRailInput(world: HTMLElement, rail: RailController, canTravel: () => boolean) {
+export function connectRailInput(
+  world: HTMLElement, rail: RailController, canTravel: () => boolean, getSpeed: () => number,
+) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let touch: { id: number; y: number } | undefined;
 
@@ -8,7 +10,7 @@ export function connectRailInput(world: HTMLElement, rail: RailController, canTr
     if (!canTravel() || event.ctrlKey) return;
     event.preventDefault();
     const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? world.clientHeight : 1;
-    rail.scroll(event.deltaY * multiplier, reduced.matches, performance.now());
+    rail.scroll(event.deltaY * multiplier, reduced.matches, performance.now(), getSpeed());
   }
 
   function start(event: PointerEvent) {
@@ -26,10 +28,10 @@ export function connectRailInput(world: HTMLElement, rail: RailController, canTr
     if (reduced.matches) {
       reducedDelta += delta;
       if (Math.abs(reducedDelta) < 35) return;
-      rail.scroll(reducedDelta, true, performance.now());
+      rail.scroll(reducedDelta, true, performance.now(), getSpeed());
       touch = undefined;
     } else {
-      rail.scroll(delta, false, performance.now());
+      rail.scroll(delta, false, performance.now(), getSpeed());
     }
   }
 

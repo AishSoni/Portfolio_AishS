@@ -35,8 +35,11 @@ function WorldRuntime({ session, world }: { session: CourtyardSession; world: Re
     let connected = session.observer;
     let disconnect = connected?.connect(gl);
 
-    const input = connectRailInput(world.current, rail, () =>
-      !document.hidden && !session.worldSuspended && !session.benchmarking && store.getState().status === "ready");
+    const input = connectRailInput(
+      world.current, rail,
+      () => !document.hidden && !session.worldSuspended && !session.benchmarking && store.getState().status === "ready",
+      () => session.settings.speed,
+    );
 
     function fail(message: string) {
       failed = true;
