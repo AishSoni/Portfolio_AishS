@@ -10,7 +10,7 @@
 .perf-right {
   right: 0.75rem;
   width: min(24rem, calc(56vw - 1rem));
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
 }
 .perf-shader-stack {
   left: 0.75rem;
@@ -48,6 +48,13 @@
 .perf-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .perf-dashboard svg { width: 100%; max-height: 9rem; }
 .perf-dashboard svg text { fill: currentColor; font-size: 10px; }
+.perf-frame-time figcaption,
+.perf-graph-key { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 0.5rem; }
+.perf-frame-time svg { display: block; width: 100%; margin-block: 0.25rem; background: #11150f; }
+.perf-budget-line { stroke: #a7ab90; stroke-dasharray: 3 4; }
+.perf-frame-line { fill: none; stroke: #cedf91; stroke-width: 1.5; }
+.perf-frame-time circle { fill: #cedf91; }
+.perf-graph-key { color: #bfc4ab; }
 
 @media (max-width: 650px) {
   .perf-panel { padding: 0.45rem 0.5rem; }

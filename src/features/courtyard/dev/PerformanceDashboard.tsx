@@ -12,6 +12,7 @@ import type { CourtyardSession, FrameObserver, ObservedFrame } from "../session"
 import { createGpuTiming } from "../rendering/webgl/timing";
 import type { PassName } from "../rendering/pipeline";
 import BenchmarkResults from "./BenchmarkResults";
+import FrameTimeGraph from "./FrameTimeGraph";
 import ShaderControls from "./ShaderControls";
 import { createBenchmark, type BenchmarkState } from "./benchmark";
 import { summarizeFrameIntervals } from "./frame-metrics";
@@ -19,7 +20,7 @@ import { connectDevShortcuts } from "./shortcuts";
 import "./performance.css";
 
 type Location = { u: number; stop: string };
-type Sample = Location & { ms: number };
+type Sample = Location & { now: number; ms: number };
 type Snapshot = {
   frame: ObservedFrame;
   samples: Sample[];
@@ -84,8 +85,8 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
         }
         const { progress: u, section: stop } = session.rail;
         if (frame.elapsedMs > 0) {
-          samples.push({ u, stop, ms: frame.elapsedMs });
-          if (samples.length > 240) samples.shift();
+          samples.push({ u, stop, now: frame.now, ms: frame.elapsedMs });
+          if (samples.length > 480) samples.shift();
         }
         if (!peak || frame.totalDraws > peak.draws) peak = { u, stop, draws: frame.totalDraws };
         if (frame.now - lastPublish < 240) return;
@@ -159,6 +160,9 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
   const stats = summarizeFrameIntervals(samples.map((sample) => sample.ms));
   const recentSpikes = samples.filter((sample) => sample.ms > 50).slice(-4);
   const last = samples.at(-1);
+  const recent = last ? samples.filter(({ now }) => now > last.now - 1000) : [];
+  const recentTime = recent.reduce((sum, sample) => sum + sample.ms, 0);
+  const recentFps = recentTime > 0 ? 1000 * recent.length / recentTime : null;
   const frame = snapshot?.frame;
   const passes: PassName[] = ["World"];
   if (settings.cel && settings.bloom) passes.push("Bloom");
@@ -230,7 +234,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
         <dt>Viewport / buffer</dt><dd>{frame ? `${frame.width} × ${frame.height} / ${frame.bufferWidth} × ${frame.bufferHeight}` : "—"}</dd>
         <dt>Effective DPR / FoV</dt><dd>{frame ? `${frame.effectiveDpr.toFixed(2)} / ${frame.fov.toFixed(1)}°` : "—"}</dd>
         <dt>Stop / position</dt><dd>{last ? place(last) : "—"}</dd>
-        <dt>Current / avg FPS</dt><dd>{stats && last ? `${(1000 / last.ms).toFixed(1)} / ${stats.averageFps.toFixed(1)}` : "—"}</dd>
+        <dt>FPS: last 1 s / avg</dt><dd>{stats && recentFps !== null ? `${recentFps.toFixed(1)} / ${stats.averageFps.toFixed(1)}` : "—"}</dd>
         <dt>p50 / p95 / p99</dt><dd>{stats ? `${stats.p50.toFixed(1)} / ${stats.p95.toFixed(1)} / ${stats.p99.toFixed(1)} ms` : "—"}</dd>
         <dt>Samples / &gt;50 ms</dt><dd>{stats ? `${stats.count} / ${stats.over50}` : "—"}</dd>
         <dt>CPU frame work</dt><dd>{frame ? `${frame.cpuMs.toFixed(2)} ms` : "—"}</dd>
@@ -265,6 +269,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
     <>
       <ShaderControls settings={settings} saved={loadRenderSettings(savedPresets[preset])} update={update} />
       <aside className="perf-right" aria-label="Courtyard performance tools">
+        <FrameTimeGraph samples={samples} fps={settings.fps} running={status === "ready"} />
         {dashboard}
       </aside>
     </>
