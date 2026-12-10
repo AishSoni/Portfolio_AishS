@@ -8,7 +8,8 @@ export function connectDevShortcuts(session: CourtyardSession) {
         session.store.getState().status !== "ready") return;
     const focus = document.activeElement;
     if (focus instanceof HTMLElement &&
-        (focus.isContentEditable || focus.closest("input, textarea, select, [data-courtyard-dashboard]"))) return;
+        (focus.isContentEditable ||
+          focus.closest("input, textarea, select, [data-courtyard-dashboard], [data-courtyard-camera-controls]"))) return;
     session.rail.seek(session.rail.stopProgress(stopIds[Number(event.key)]));
     event.preventDefault();
   }

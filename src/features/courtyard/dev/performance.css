@@ -1,5 +1,5 @@
 .perf-right,
-.perf-shader-stack {
+.perf-left {
   position: absolute;
   z-index: 1;
   top: 0.75rem;
@@ -12,7 +12,7 @@
   width: min(24rem, calc(56vw - 1rem));
   grid-template-rows: auto minmax(0, 1fr);
 }
-.perf-shader-stack {
+.perf-left {
   left: 0.75rem;
   width: min(22rem, calc(44vw - 1rem));
   overflow: auto;
@@ -33,7 +33,6 @@
 .perf-controls input[type="number"] { width: 4.6em; }
 .perf-preset-save { margin-top: 0.65rem; }
 .perf-preset-save p { overflow-wrap: anywhere; }
-.perf-path { display: grid; margin-top: 0.5rem; }
 .perf-shaders > label { display: flex; gap: 0.35rem; align-items: center; margin-top: 0.35rem; }
 .perf-shaders fieldset { min-width: 0; margin: 0.25rem 0; padding: 0; border: 0; }
 .perf-shaders fieldset[disabled] { opacity: 0.55; }
@@ -43,6 +42,13 @@
 .perf-shaders select { min-width: 0; }
 .perf-shaders details { margin-top: 0.35rem; }
 .perf-shaders button { margin-top: 0.25rem; }
+.perf-camera label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.35rem; margin-block: 0.35rem; }
+.perf-camera input[type="number"] { width: 6em; }
+.perf-camera select { min-width: 0; max-width: 100%; }
+.perf-camera .perf-path { display: grid; }
+.perf-camera .perf-path input { width: 100%; margin-inline: 0; }
+.perf-camera fieldset { min-width: 0; margin: 0.65rem 0 0; padding: 0.35rem 0 0; border: 0; border-top: 1px solid #666957; }
+.perf-camera legend { font-weight: 700; }
 .perf-dashboard dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.6rem; }
 .perf-dashboard dd { margin: 0; }
 .perf-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }

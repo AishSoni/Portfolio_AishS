@@ -13,6 +13,7 @@ import type { CourtyardSession, FrameObserver, ObservedFrame } from "../session"
 import { createGpuTiming } from "../rendering/webgl/timing";
 import type { PassName } from "../rendering/pipeline";
 import BenchmarkResults from "./BenchmarkResults";
+import CameraControls from "./CameraControls";
 import FrameTimeGraph from "./FrameTimeGraph";
 import ShaderControls from "./ShaderControls";
 import { createBenchmark, type BenchmarkState } from "./benchmark";
@@ -40,7 +41,6 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
   const [savedPresets, setSavedPresets] = useState(session.presets);
   const [settings, setSettings] = useState(session.settings);
   const [snapshot, setSnapshot] = useState<Snapshot>();
-  const [slider, setSlider] = useState<number | null>(null);
   const [benchmark, setBenchmark] = useState<BenchmarkState>({ status: "idle" });
   const [captureMessage, setCaptureMessage] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
@@ -172,20 +172,29 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
   if (settings.cel && settings.bloom) passes.push("Bloom");
   if (settings.cel) passes.push("Cel composite");
 
+  const saveControl = process.env.NODE_ENV === "development" && (
+    <div className="perf-preset-save">
+      <button disabled={saving} onClick={savePreset}>{saving ? "Saving…" : `Save ${preset} preset`}</button>
+      {saveMessage && <p>{saveMessage}</p>}
+    </div>
+  );
+  const presetControl = (
+    <label>Preset
+      <select value={preset} onChange={(event) => {
+        const name = event.currentTarget.value as PresetName;
+        selectPreset(name);
+        update(loadRenderSettings(savedPresets[name]));
+        setSaveMessage("");
+      }}>
+        {presetNames.map((name) => <option key={name}>{name}</option>)}
+      </select>
+    </label>
+  );
   const dashboard = (
     <details className="perf-panel perf-dashboard" data-courtyard-dashboard open>
       <summary>Courtyard performance</summary>
       <div className="perf-controls">
-        <label>Preset
-          <select value={preset} onChange={(event) => {
-            const name = event.currentTarget.value as PresetName;
-            selectPreset(name);
-            update(loadRenderSettings(savedPresets[name]));
-            setSaveMessage("");
-          }}>
-            {presetNames.map((name) => <option key={name}>{name}</option>)}
-          </select>
-        </label>
+        {presetControl}
         <label>FPS lock
           <select value={settings.fps} onChange={(event) => update({ fps: Number(event.currentTarget.value) as FpsLock })}>
             {fpsLocks.map((fps) => <option key={fps}>{fps}</option>)}
@@ -198,41 +207,8 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
               if (value >= presetLimits.dpr.min && value <= presetLimits.dpr.max) update({ dpr: value });
             }} />
         </label>
-        <label>Cap (m/s)
-          <input type="number" {...presetLimits.speed} value={settings.speed}
-            onChange={(event) => {
-              const value = event.currentTarget.valueAsNumber;
-              if (value >= presetLimits.speed.min && value <= presetLimits.speed.max) update({ speed: value });
-            }} />
-        </label>
-        <label>Vertical FoV
-          <input type="number" {...presetLimits.verticalFov} placeholder="Exported"
-            defaultValue={settings.verticalFov ?? ""}
-            key={preset}
-            onChange={(event) => {
-              const value = event.currentTarget.valueAsNumber;
-              if (value >= presetLimits.verticalFov.min && value <= presetLimits.verticalFov.max) update({ verticalFov: value });
-              else if (!event.currentTarget.value) update({ verticalFov: null });
-            }}
-            onBlur={(event) => { event.currentTarget.value = String(session.settings.verticalFov ?? ""); }} />
-        </label>
       </div>
-      {process.env.NODE_ENV === "development" && (
-        <div className="perf-preset-save">
-          <button disabled={saving} onClick={savePreset}>{saving ? "Saving…" : `Save ${preset} preset`}</button>
-          {saveMessage && <p role="status">{saveMessage}</p>}
-        </div>
-      )}
-      <label className="perf-path">Path {path(slider ?? last?.u ?? 0)}
-        <input type="range" min="0" max="1" step="0.0001" value={slider ?? last?.u ?? 0} disabled={!canUse}
-          onChange={(event) => {
-            const u = event.currentTarget.valueAsNumber;
-            session.rail.seek(u);
-            setSlider(u);
-          }}
-          onPointerUp={() => setSlider(null)} onPointerCancel={() => setSlider(null)}
-          onKeyUp={() => setSlider(null)} onBlur={() => setSlider(null)} />
-      </label>
+      {saveControl && <div aria-live="polite">{saveControl}</div>}
       <dl>
         <dt>Render path</dt><dd>{settings.cel ? "Cel" : "Simple"} · {passes.join(", ")}</dd>
         <dt>Viewport / buffer</dt><dd>{frame ? `${frame.width} × ${frame.height} / ${frame.bufferWidth} × ${frame.bufferHeight}` : "—"}</dd>
@@ -271,7 +247,12 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
   );
   return (
     <>
-      <ShaderControls settings={settings} saved={loadRenderSettings(savedPresets[preset])} update={update} />
+      <aside className="perf-left" aria-label="Shader and camera controls">
+        <ShaderControls settings={settings} saved={loadRenderSettings(savedPresets[preset])} update={update} />
+        <CameraControls rail={session.rail} progress={last?.u ?? session.rail.progress} camera={settings}
+          saved={savedPresets[preset].camera} preset={preset} presetControl={presetControl} update={update}
+          canPreview={canUse} save={saveControl} />
+      </aside>
       <aside className="perf-right" aria-label="Courtyard performance tools">
         <FrameTimeGraph samples={samples} fps={settings.fps} running={status === "ready"} />
         {dashboard}

@@ -30,7 +30,7 @@ export default function ShaderControls({ settings, saved, update }: {
   const changeBloom = (change: Partial<BloomTuning>) => update({ bloomTuning: { ...bloomTuning, ...change } });
 
   return (
-    <aside className="perf-shader-stack" aria-label="Shader controls">
+    <>
       <details className="perf-panel perf-shaders">
         <summary>Cel shader</summary>
         <label><input type="checkbox" checked={settings.cel}
@@ -64,6 +64,6 @@ export default function ShaderControls({ settings, saved, update }: {
         </fieldset>
         <button onClick={() => update({ bloomTuning: saved.bloomTuning })}>Reset bloom tuning</button>
       </details>
-    </aside>
+    </>
   );
 }

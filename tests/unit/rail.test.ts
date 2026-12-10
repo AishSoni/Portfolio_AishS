@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { Quaternion, Vector3 } from "three";
 import { RailController } from "../../src/features/courtyard/rail/controller";
+import { defaultRailSnapMargins } from "../../src/features/courtyard/rail/rail-constants";
 import { buildRail, sampleRail, travelToward, type RailPose } from "../../src/features/courtyard/rail/rail";
 
 const pose = (frame: number, u: number, x: number, fov: number): RailPose => ({
@@ -29,9 +30,11 @@ test("caps a large scroll request by elapsed time", () => {
 
 const scrollRail = {
   ...buildRail(
-    [pose(1, 0, 0, 45), pose(2, 0.2, 2, 45), pose(3, 0.8, 8, 45), pose(4, 1, 10, 45)],
+    [pose(1, 0, 0, 45), pose(2, 0.2, 2, 45), pose(3, 0.35, 3.5, 45), pose(4, 0.8, 8, 45),
+      pose(5, 1, 10, 45)],
     [{ id: "kiosk", frame: 1, u: 0 }, { id: "philosophy", frame: 2, u: 0.2 },
-      { id: "crossroads", frame: 3, u: 0.8 }, { id: "contact", frame: 4, u: 1 }],
+      { id: "more-work", frame: 3, u: 0.35 }, { id: "crossroads", frame: 4, u: 0.8 },
+      { id: "contact", frame: 5, u: 1 }],
   ),
   near: 0.1, far: 100,
 };
@@ -56,21 +59,81 @@ test("fast scroll sheds its excess input and eases out at different FPS caps", (
   }
 });
 
-test("scroll can reverse immediately, settle on a nearby stop, and leave scripted travel intact", () => {
-  const controller = new RailController(scrollRail);
-  controller.seek(0.16);
-  controller.scroll(5000, false, 0, 4);
-  controller.step(0.2, 4);
-  expect(controller.progress).toBe(0.2);
+const snapMargins = { ...defaultRailSnapMargins, philosophy: { before: 0.03, after: 0.06 } };
 
-  controller.scroll(5000, false, 200, 4);
-  controller.step(0.02, 4);
+test.each([[0.145, 5000, 0.175], [0.275, -5000, 0.245]])(
+  "slowly pulls to the stop from %s after input settles inside its window",
+  (start, delta, inputEnd) => {
+    const controller = new RailController(scrollRail);
+    const speed = 4;
+    controller.seek(start);
+    controller.scroll(delta, false, 0, speed);
+    controller.step(0.2, speed, snapMargins);
+    expect(controller.progress).toBeCloseTo(inputEnd);
+
+    const gap = Math.abs(0.2 - controller.progress);
+    controller.step(1 / 60, speed, snapMargins);
+    expect(Math.abs(0.2 - controller.progress)).toBeLessThan(gap);
+    expect(controller.progress).not.toBe(0.2);
+    expect(Math.abs(controller.progress - inputEnd) * scrollRail.length).toBeLessThan(speed / 60);
+
+    controller.step(1, speed, snapMargins);
+    expect(controller.progress).toBe(0.2);
+  },
+);
+
+test("does not pull outside the narrower side; a dev seek is exact while a preview enables snap", () => {
+  const controller = new RailController(scrollRail);
+  controller.seek(0.13);
+  controller.scroll(5000, false, 0, 4);
+  controller.step(0.2, 4, snapMargins);
+  controller.step(1, 4, snapMargins);
+  expect(controller.progress).toBeCloseTo(0.16);
+
+  controller.seek(0.175);
+  controller.step(1, 4, snapMargins);
+  expect(controller.progress).toBe(0.175);
+  controller.previewSnap(0.175);
+  controller.step(1, 4, snapMargins);
+  expect(controller.progress).toBe(0.2);
+});
+
+test("scroll can interrupt a pull-in, pass the stop, and keep scripted travel intact", () => {
+  const controller = new RailController(scrollRail);
+  controller.previewSnap(0.175);
+  controller.step(0.02, 4, snapMargins);
   const beforeReverse = controller.progress;
-  controller.scroll(-5000, false, 220, 4);
-  controller.step(0.02, 4);
+  controller.scroll(-5000, false, 20, 4);
+  controller.step(0.02, 4, snapMargins);
   expect(controller.progress).toBeLessThan(beforeReverse);
 
+  for (let frame = 0; frame < 30; frame++) {
+    controller.scroll(5000, false, frame * 16 + 40, 4);
+    controller.step(0.016, 4, snapMargins);
+  }
+  expect(controller.progress).toBeGreaterThan(0.26);
+
   controller.driveTo(1);
-  controller.step(10, 4);
+  controller.step(10, 4, snapMargins);
   expect(controller.progress).toBe(1);
+});
+
+test("uses the nearest eligible stop when two windows overlap", () => {
+  const controller = new RailController(scrollRail);
+  const margins = {
+    ...snapMargins,
+    philosophy: { before: 0.03, after: 0.1 },
+    "more-work": { before: 0.1, after: 0.004 },
+  };
+  controller.previewSnap(0.28);
+  controller.step(2, 4, margins);
+  expect(controller.progress).toBe(0.35);
+});
+
+test("public scroll cannot open the route beyond the crossroads", () => {
+  const controller = new RailController(scrollRail);
+  controller.seek(0.78);
+  controller.scroll(5000, false, 0, 4);
+  controller.step(1, 4, snapMargins);
+  expect(controller.progress).toBe(0.8);
 });

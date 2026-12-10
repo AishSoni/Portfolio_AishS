@@ -2,6 +2,9 @@ import { randomUUID } from "node:crypto";
 import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import { presetFile } from "../features/courtyard/courtyard-constants";
 import {
+  defaultRailSnapMargins, railSnapMarginLimits, stopIds, type RailSnapMargins,
+} from "../features/courtyard/rail/rail-constants";
+import {
   bloomRanges, celRanges, fpsLocks, inkRanges, presetLimits, type TuningRange,
 } from "../features/courtyard/render-preset-constants";
 import type { PresetName, RenderPreset, RenderPresets } from "../features/courtyard/render-presets";
@@ -34,6 +37,22 @@ function tuning<K extends string>(effect: Record<string, unknown>, ranges: reado
   return Object.fromEntries(entries) as Record<K, number>;
 }
 
+function snapMargins(value: unknown): RailSnapMargins {
+  if (value === undefined) return defaultRailSnapMargins;
+  const path = "camera.snapMargins";
+  const margins = object(value, path);
+  const { min, max } = railSnapMarginLimits;
+  return Object.fromEntries(stopIds.map((id) => {
+    const defaults = defaultRailSnapMargins[id];
+    if (margins[id] === undefined) return [id, defaults];
+    const stop = object(margins[id], `${path}.${id}`);
+    return [id, {
+      before: bounded(stop.before === undefined ? defaults.before : stop.before, `${path}.${id}.before`, min, max),
+      after: bounded(stop.after === undefined ? defaults.after : stop.after, `${path}.${id}.after`, min, max),
+    }];
+  })) as RailSnapMargins;
+}
+
 export function parseRenderPreset(value: unknown): RenderPreset {
   const preset = object(value, "Preset");
   const rendering = object(preset.rendering, "rendering");
@@ -51,6 +70,7 @@ export function parseRenderPreset(value: unknown): RenderPreset {
       speed: bounded(camera.speed, "camera.speed", speed.min, speed.max),
       verticalFov: camera.verticalFov === null
         ? null : bounded(camera.verticalFov, "camera.verticalFov", verticalFov.min, verticalFov.max),
+      snapMargins: snapMargins(camera.snapMargins),
     },
     effects: {
       cel: {

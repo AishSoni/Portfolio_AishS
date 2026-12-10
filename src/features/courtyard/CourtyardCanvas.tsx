@@ -91,7 +91,8 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
         if (viewport.dpr !== settings.dpr) setDpr(settings.dpr);
         if (!validating) {
           observer?.beforeFrame();
-          rail.step(elapsedMs / 1000, session.benchmarking ? Math.min(settings.speed, benchmarkMaxSpeed) : settings.speed);
+          const speed = session.benchmarking ? Math.min(settings.speed, benchmarkMaxSpeed) : settings.speed;
+          rail.step(elapsedMs / 1000, speed, settings.snapMargins);
         }
         rail.apply(camera, settings.verticalFov, size.width / size.height);
         const frame: { counters?: RenderCounters } = {};

@@ -1,13 +1,30 @@
 import type { PerspectiveCamera } from "three";
 import { sampleRail, travelToward, type Rail, type StopId } from "./rail";
-import { brakeSeconds, inputLeadSeconds, metresPerPixel, pullInMetres, reducedWheelBurstMs } from "./rail-constants";
+import {
+  brakeSeconds, defaultRailSnapMargins, inputLeadSeconds, metresPerPixel, railSnapBrakeSeconds,
+  railSnapSpeedRatio, reducedWheelBurstMs, type RailSnapMargins,
+} from "./rail-constants";
 
 type LoadedRail = Rail & { near: number; far: number };
+
+function easeToward(u: number, target: number, speed: number, seconds: number, length: number, brakeTime: number) {
+  // Integrate across the brake point so the ease-out is consistent at different FPS caps.
+  const remaining = Math.abs(target - u) * length;
+  const brakingDistance = speed * brakeTime / 2;
+  const timeAtCap = Math.max(0, (remaining - brakingDistance) / speed);
+  if (seconds <= timeAtCap) return travelToward(u, target, speed, seconds, length);
+  const deceleration = speed / brakeTime;
+  const brakeTimeLeft = Math.max(0, Math.sqrt(2 * Math.min(remaining, brakingDistance) / deceleration)
+    - (seconds - timeAtCap));
+  const distanceLeft = deceleration * brakeTimeLeft ** 2 / 2;
+  return target - Math.sign(target - u) * distanceLeft / length;
+}
 
 export class RailController {
   progress = 0;
   private target = 0;
   private direction = 0;
+  private snap: "scroll" | "preview" | null = null;
   private lastReducedEvent = -Infinity;
   readonly crossroads: number;
 
@@ -28,6 +45,7 @@ export class RailController {
   clearInput() {
     this.target = this.progress;
     this.direction = 0;
+    this.snap = null;
     this.lastReducedEvent = -Infinity;
   }
 
@@ -36,11 +54,18 @@ export class RailController {
     this.clearInput();
   }
 
+  previewSnap(u: number) {
+    this.seek(u);
+    this.snap = "preview";
+  }
+
   scroll(pixels: number, reducedMotion: boolean, time: number, speed: number) {
     const direction = Math.sign(pixels);
     if (!Number.isFinite(pixels) || direction === 0) return;
     if (direction > 0 && this.progress >= this.crossroads) return;
     if (reducedMotion) {
+      this.snap = null;
+      this.target = this.progress;
       const consecutive = direction === this.direction && time - this.lastReducedEvent < reducedWheelBurstMs;
       this.lastReducedEvent = time;
       this.direction = direction;
@@ -54,47 +79,48 @@ export class RailController {
 
     if (direction !== this.direction) this.target = this.progress;
     this.direction = direction;
-    const { length, stops } = this.rail;
+    this.snap = "scroll";
+    const { length } = this.rail;
     // Keep only enough input ahead of the camera to bridge nearby events.
     const queue = speed * inputLeadSeconds / length;
     const requested = this.target + pixels * metresPerPixel / length;
     const limit = Math.max(this.crossroads, this.progress);
     this.target = Math.max(0, this.progress - queue, Math.min(limit, this.progress + queue, requested));
-
-    const pullIn = Math.min(pullInMetres, speed * brakeSeconds / 2) / length;
-    const stop = stops.find(({ u }) =>
-      u <= this.crossroads &&
-      (u - this.progress) * direction > 0 &&
-      (u - this.target) * direction >= 0 &&
-      Math.abs(u - this.target) <= pullIn);
-    if (stop) this.target = stop.u;
   }
 
-  step(seconds: number, speed: number) {
-    const { length } = this.rail;
-    const delta = this.target - this.progress;
-    if (!this.direction || !delta || seconds <= 0) {
-      this.progress = travelToward(this.progress, this.target, speed, seconds, length);
+  step(seconds: number, speed: number, margins: RailSnapMargins = defaultRailSnapMargins) {
+    if (seconds <= 0 || speed <= 0) return;
+    const { length, stops } = this.rail;
+    // Drain direct travel first. Fresh input always takes over from a pull-in.
+    if (this.progress !== this.target) {
+      this.progress = this.snap === "scroll"
+        ? easeToward(this.progress, this.target, speed, seconds, length, brakeSeconds)
+        : travelToward(this.progress, this.target, speed, seconds, length);
       return;
     }
+    if (!this.snap) return;
 
-    // Integrate across the brake point so the ease-out is consistent at different FPS caps.
-    const remaining = Math.abs(delta) * length;
-    const brakingDistance = speed * brakeSeconds / 2;
-    const timeAtCap = Math.max(0, (remaining - brakingDistance) / speed);
-    if (seconds <= timeAtCap) {
-      this.progress = travelToward(this.progress, this.target, speed, seconds, length);
-      return;
+    const limit = this.snap === "preview" || this.progress > this.crossroads ? 1 : this.crossroads;
+    let nearest = this.progress;
+    let distance = Infinity;
+    for (const { id, u } of stops) {
+      if (u > limit) continue;
+      const { before, after } = margins[id];
+      if (this.progress < u - before || this.progress > u + after) continue;
+      const gap = Math.abs(u - this.progress);
+      if (gap < distance) {
+        nearest = u;
+        distance = gap;
+      }
     }
-    const deceleration = speed / brakeSeconds;
-    const brakeTimeLeft = Math.max(0, Math.sqrt(2 * Math.min(remaining, brakingDistance) / deceleration)
-      - (seconds - timeAtCap));
-    const distanceLeft = deceleration * brakeTimeLeft ** 2 / 2;
-    this.progress = this.target - Math.sign(delta) * distanceLeft / length;
+    if (nearest === this.progress) return;
+    this.target = this.progress = easeToward(
+      this.progress, nearest, speed * railSnapSpeedRatio, seconds, length, railSnapBrakeSeconds,
+    );
   }
 
   driveTo(u: number) {
-    this.direction = 0;
+    this.clearInput();
     this.target = u;
   }
 

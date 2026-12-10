@@ -5,8 +5,46 @@
       "dpr": 1.5
     },
     "camera": {
-      "speed": 4,
-      "verticalFov": null
+      "speed": 9,
+      "verticalFov": null,
+      "snapMargins": {
+        "kiosk": {
+          "before": 0,
+          "after": 0.01
+        },
+        "philosophy": {
+          "before": 0.025,
+          "after": 0.025
+        },
+        "selected-work": {
+          "before": 0.004,
+          "after": 0.004
+        },
+        "more-work": {
+          "before": 0.004,
+          "after": 0.004
+        },
+        "experience": {
+          "before": 0.004,
+          "after": 0.004
+        },
+        "life-beyond": {
+          "before": 0.004,
+          "after": 0.004
+        },
+        "crossroads": {
+          "before": 0.004,
+          "after": 0.004
+        },
+        "contact": {
+          "before": 0.004,
+          "after": 0.004
+        },
+        "closing": {
+          "before": 0.004,
+          "after": 0
+        }
+      }
     },
     "effects": {
       "cel": {

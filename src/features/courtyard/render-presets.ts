@@ -1,3 +1,4 @@
+import type { RailSnapMargins } from "./rail/rail-constants";
 import type { bloomRanges, celRanges, fpsLocks, inkRanges, presetNames } from "./render-preset-constants";
 
 export type FpsLock = (typeof fpsLocks)[number];
@@ -12,6 +13,7 @@ export type RenderSettings = {
   dpr: number;
   speed: number;
   verticalFov: number | null;
+  snapMargins: RailSnapMargins;
   cel: boolean;
   bloom: boolean;
   celTuning: CelTuning;
@@ -20,7 +22,7 @@ export type RenderSettings = {
 
 export type RenderPreset = {
   rendering: Pick<RenderSettings, "fps" | "dpr">;
-  camera: Pick<RenderSettings, "speed" | "verticalFov">;
+  camera: Pick<RenderSettings, "speed" | "verticalFov" | "snapMargins">;
   effects: {
     cel: CelValues & { enabled: boolean };
     bloom: BloomTuning & { enabled: boolean };
@@ -35,11 +37,11 @@ export function loadRenderSettings({ rendering, camera, effects }: RenderPreset)
 }
 
 export function toRenderPreset(settings: RenderSettings): RenderPreset {
-  const { fps, dpr, speed, verticalFov, cel, bloom, celTuning, bloomTuning } = settings;
+  const { fps, dpr, speed, verticalFov, snapMargins, cel, bloom, celTuning, bloomTuning } = settings;
   const { view: _preview, ...celValues } = celTuning;
   return {
     rendering: { fps, dpr },
-    camera: { speed, verticalFov },
+    camera: { speed, verticalFov, snapMargins },
     effects: { cel: { enabled: cel, ...celValues }, bloom: { enabled: bloom, ...bloomTuning } },
   };
 }
