@@ -4,14 +4,13 @@ import { Canvas, useFrame, useThree, type RootState } from "@react-three/fiber";
 import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { PerspectiveCamera, WebGLRenderer, type WebGLRendererParameters } from "three";
+import { canvasRecoveryTimeoutMs, canvasRendererOptions, canvasStartupTimeoutMs } from "./canvas-constants";
+import { benchmarkMaxSpeed } from "./dev/performance-constants";
 import type { CourtyardSession } from "./session";
 import { connectRailInput } from "./rail/input";
 import { createFrameLoop } from "./rendering/frame-loop";
 import { createPipeline, type RenderCounters } from "./rendering/pipeline";
 
-const recoveryLimitMs = 5000;
-const startupLimitMs = 10000;
-const glOptions = { antialias: false, alpha: false, powerPreference: "high-performance" } as const;
 const diagnostics = process.env.NEXT_PUBLIC_COURTYARD_DEV === "1";
 const Inspection = diagnostics
   ? dynamic(() => import("./dev/PerformanceInspection"), { ssr: false })
@@ -92,7 +91,7 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
         if (viewport.dpr !== settings.dpr) setDpr(settings.dpr);
         if (!validating) {
           observer?.beforeFrame();
-          rail.step(elapsedMs / 1000, session.benchmarking ? Math.min(settings.speed, 4) : settings.speed);
+          rail.step(elapsedMs / 1000, session.benchmarking ? Math.min(settings.speed, benchmarkMaxSpeed) : settings.speed);
         }
         rail.apply(camera, settings.verticalFov, size.width / size.height);
         const frame: { counters?: RenderCounters } = {};
@@ -165,9 +164,9 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
       }));
       clearTimeout(timeout);
       timeout = setTimeout(() => {
-        console.error(`[Courtyard WebGL #${attempt}] Context restoration timed out after ${recoveryLimitMs} ms.`);
+        console.error(`[Courtyard WebGL #${attempt}] Context restoration timed out after ${canvasRecoveryTimeoutMs} ms.`);
         fail("The WebGL context did not recover. Retry to reopen this view.");
-      }, recoveryLimitMs);
+      }, canvasRecoveryTimeoutMs);
     }
 
     function restored() {
@@ -228,7 +227,7 @@ export default function CourtyardCanvas({
     const { canvas } = defaults;
     stage.current = "creating a WebGL2 context";
     const requested = {
-      ...glOptions, viewport: [world.current?.clientWidth, world.current?.clientHeight], dpr: session.settings.dpr,
+      ...canvasRendererOptions, viewport: [world.current?.clientWidth, world.current?.clientHeight], dpr: session.settings.dpr,
     };
     const creationError = (event: Event) => {
       console.error(`[Courtyard WebGL #${attempt}] Browser rejected context creation.`, {
@@ -238,7 +237,7 @@ export default function CourtyardCanvas({
     if (diagnostics) console.info(`[Courtyard WebGL #${attempt}] Creating renderer.`, requested);
     canvas.addEventListener("webglcontextcreationerror", creationError);
     try {
-      const gl = new WebGLRenderer({ ...defaults, ...glOptions });
+      const gl = new WebGLRenderer({ ...defaults, ...canvasRendererOptions });
       stage.current = "configuring the canvas";
       return gl;
     } catch (error) {
@@ -272,7 +271,7 @@ export default function CourtyardCanvas({
           viewport: bounds ? [bounds.width, bounds.height] : null, dpr: session.settings.dpr,
         });
         failStartup();
-      }, startupLimitMs);
+      }, canvasStartupTimeoutMs);
     }
     const unsubscribe = store.subscribe((state, previous) => {
       if (state.status !== previous.status) monitor();

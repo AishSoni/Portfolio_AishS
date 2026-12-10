@@ -1,6 +1,7 @@
 import type { CourtyardSession, ObservedFrame } from "../session";
 import type { PresetName, RenderSettings } from "../render-presets";
 import { summarizeFrameIntervals } from "./frame-metrics";
+import { benchmarkMaxSpeed, benchmarkWarmupMs } from "./performance-constants";
 
 export type CaptureSettings = {
   preset: PresetName;
@@ -52,7 +53,7 @@ export function createBenchmark(session: CourtyardSession, publish: (value: Benc
       }
       if (!run.intervals) {
         run.warmStart ??= frame.now;
-        if (frame.now - run.warmStart >= 750) {
+        if (frame.now - run.warmStart >= benchmarkWarmupMs) {
           run.intervals = [];
           session.rail.driveTo(contact);
           publish({ status: "running" });
@@ -68,7 +69,7 @@ export function createBenchmark(session: CourtyardSession, publish: (value: Benc
       session.rail.seek(contact);
       publish({
         status: "complete",
-        result: { intervals, summary, capture, travelSpeed: Math.min(capture.settings.speed, 4) },
+        result: { intervals, summary, capture, travelSpeed: Math.min(capture.settings.speed, benchmarkMaxSpeed) },
       });
     },
   };

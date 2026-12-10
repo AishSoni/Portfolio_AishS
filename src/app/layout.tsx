@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { siteLanguage, siteTitle } from "../site-constants";
 import "./site.css";
 
 export const metadata: Metadata = {
-  title: "Aish Soni — The Courtyard",
+  title: siteTitle,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang={siteLanguage}>
       <body>{children}</body>
     </html>
   );

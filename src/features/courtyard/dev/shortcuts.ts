@@ -1,4 +1,4 @@
-import { stopIds } from "../rail/rail";
+import { stopIds } from "../rail/rail-constants";
 import type { CourtyardSession } from "../session";
 
 export function connectDevShortcuts(session: CourtyardSession) {

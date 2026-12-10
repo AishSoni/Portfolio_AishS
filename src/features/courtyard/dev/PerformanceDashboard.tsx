@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { usePerf } from "r3f-perf";
 import type { WebGLRenderer } from "three";
 import { useStore } from "zustand";
+import { presetFile, presetSaveEndpoint } from "../courtyard-constants";
+import { fpsLocks, presetLimits, presetNames } from "../render-preset-constants";
 import {
-  fpsLocks, loadRenderSettings, presetNames, toRenderPreset, type FpsLock,
-  type PresetName, type RenderPresets, type RenderSettings,
+  loadRenderSettings, toRenderPreset, type FpsLock, type PresetName, type RenderPresets, type RenderSettings,
 } from "../render-presets";
 import type { CourtyardSession, FrameObserver, ObservedFrame } from "../session";
 import { createGpuTiming } from "../rendering/webgl/timing";
@@ -16,6 +17,9 @@ import FrameTimeGraph from "./FrameTimeGraph";
 import ShaderControls from "./ShaderControls";
 import { createBenchmark, type BenchmarkState } from "./benchmark";
 import { summarizeFrameIntervals } from "./frame-metrics";
+import {
+  frameSpikeThresholdMs, performancePublishIntervalMs, performanceSampleLimit, recentFpsWindowMs, recentSpikeLimit,
+} from "./performance-constants";
 import { connectDevShortcuts } from "./shortcuts";
 import "./performance.css";
 
@@ -86,10 +90,10 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
         const { progress: u, section: stop } = session.rail;
         if (frame.elapsedMs > 0) {
           samples.push({ u, stop, now: frame.now, ms: frame.elapsedMs });
-          if (samples.length > 480) samples.shift();
+          if (samples.length > performanceSampleLimit) samples.shift();
         }
         if (!peak || frame.totalDraws > peak.draws) peak = { u, stop, draws: frame.totalDraws };
-        if (frame.now - lastPublish < 240) return;
+        if (frame.now - lastPublish < performancePublishIntervalMs) return;
         lastPublish = frame.now;
         setSnapshot({ frame, samples: [...samples], peak, timing: timing?.available ? { ...timing.values } : null });
       },
@@ -117,7 +121,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
     setSaving(true);
     setSaveMessage("");
     try {
-      const response = await fetch("/api/dev/courtyard-presets", {
+      const response = await fetch(presetSaveEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: preset, preset: toRenderPreset(session.settings) }),
@@ -127,7 +131,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
         throw new Error(body.error ?? `Could not save ${preset} (HTTP ${response.status}).`);
       }
       setSavedPresets(await response.json() as RenderPresets);
-      setSaveMessage(`Saved ${preset} to config/courtyard-presets.json.`);
+      setSaveMessage(`Saved ${preset} to ${presetFile}.`);
     } catch (error) {
       setSaveMessage(error instanceof Error ? error.message : `Could not save ${preset}.`);
     } finally {
@@ -158,9 +162,9 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
   const canUse = status === "ready" && !inRun;
   const samples = snapshot?.samples ?? [];
   const stats = summarizeFrameIntervals(samples.map((sample) => sample.ms));
-  const recentSpikes = samples.filter((sample) => sample.ms > 50).slice(-4);
+  const recentSpikes = samples.filter((sample) => sample.ms > frameSpikeThresholdMs).slice(-recentSpikeLimit);
   const last = samples.at(-1);
-  const recent = last ? samples.filter(({ now }) => now > last.now - 1000) : [];
+  const recent = last ? samples.filter(({ now }) => now > last.now - recentFpsWindowMs) : [];
   const recentTime = recent.reduce((sum, sample) => sum + sample.ms, 0);
   const recentFps = recentTime > 0 ? 1000 * recent.length / recentTime : null;
   const frame = snapshot?.frame;
@@ -188,26 +192,26 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
           </select>
         </label>
         <label>DPR
-          <input type="number" min="0.5" max="3" step="0.1" value={settings.dpr}
+          <input type="number" {...presetLimits.dpr} value={settings.dpr}
             onChange={(event) => {
               const value = event.currentTarget.valueAsNumber;
-              if (value >= 0.5 && value <= 3) update({ dpr: value });
+              if (value >= presetLimits.dpr.min && value <= presetLimits.dpr.max) update({ dpr: value });
             }} />
         </label>
         <label>Cap (m/s)
-          <input type="number" min="0.5" max="15" step="0.1" value={settings.speed}
+          <input type="number" {...presetLimits.speed} value={settings.speed}
             onChange={(event) => {
               const value = event.currentTarget.valueAsNumber;
-              if (value >= 0.5 && value <= 15) update({ speed: value });
+              if (value >= presetLimits.speed.min && value <= presetLimits.speed.max) update({ speed: value });
             }} />
         </label>
         <label>Vertical FoV
-          <input type="number" min="20" max="100" step="1" placeholder="Exported"
+          <input type="number" {...presetLimits.verticalFov} placeholder="Exported"
             defaultValue={settings.verticalFov ?? ""}
             key={preset}
             onChange={(event) => {
               const value = event.currentTarget.valueAsNumber;
-              if (value >= 20 && value <= 100) update({ verticalFov: value });
+              if (value >= presetLimits.verticalFov.min && value <= presetLimits.verticalFov.max) update({ verticalFov: value });
               else if (!event.currentTarget.value) update({ verticalFov: null });
             }}
             onBlur={(event) => { event.currentTarget.value = String(session.settings.verticalFov ?? ""); }} />
@@ -234,9 +238,9 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
         <dt>Viewport / buffer</dt><dd>{frame ? `${frame.width} × ${frame.height} / ${frame.bufferWidth} × ${frame.bufferHeight}` : "—"}</dd>
         <dt>Effective DPR / FoV</dt><dd>{frame ? `${frame.effectiveDpr.toFixed(2)} / ${frame.fov.toFixed(1)}°` : "—"}</dd>
         <dt>Stop / position</dt><dd>{last ? place(last) : "—"}</dd>
-        <dt>FPS: last 1 s / avg</dt><dd>{stats && recentFps !== null ? `${recentFps.toFixed(1)} / ${stats.averageFps.toFixed(1)}` : "—"}</dd>
+        <dt>FPS: last {recentFpsWindowMs / 1000} s / avg</dt><dd>{stats && recentFps !== null ? `${recentFps.toFixed(1)} / ${stats.averageFps.toFixed(1)}` : "—"}</dd>
         <dt>p50 / p95 / p99</dt><dd>{stats ? `${stats.p50.toFixed(1)} / ${stats.p95.toFixed(1)} / ${stats.p99.toFixed(1)} ms` : "—"}</dd>
-        <dt>Samples / &gt;50 ms</dt><dd>{stats ? `${stats.count} / ${stats.over50}` : "—"}</dd>
+        <dt>Samples / &gt;{frameSpikeThresholdMs} ms</dt><dd>{stats ? `${stats.count} / ${stats.over50}` : "—"}</dd>
         <dt>CPU frame work</dt><dd>{frame ? `${frame.cpuMs.toFixed(2)} ms` : "—"}</dd>
         <dt>GPU per pass</dt><dd>{snapshot?.timing ? passes.map((pass) => {
           const ms = snapshot.timing?.[pass];

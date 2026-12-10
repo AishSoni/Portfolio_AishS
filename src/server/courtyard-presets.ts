@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { readFile, rename, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { presetFile } from "../features/courtyard/courtyard-constants";
 import {
-  bloomRanges, celRanges, fpsLocks, inkRanges, type PresetName,
-  type RenderPreset, type RenderPresets, type TuningRange,
-} from "../features/courtyard/render-presets";
+  bloomRanges, celRanges, fpsLocks, inkRanges, presetLimits, type TuningRange,
+} from "../features/courtyard/render-preset-constants";
+import type { PresetName, RenderPreset, RenderPresets } from "../features/courtyard/render-presets";
+import { presetPath, presetTintPattern } from "./preset-constants";
 
-const presetPath = join(process.cwd(), "config", "courtyard-presets.json");
 let pendingWrite: Promise<unknown> = Promise.resolve();
 
 function object(value: unknown, key: string): Record<string, unknown> {
@@ -25,7 +25,7 @@ function enabled(value: unknown, key: string) {
 }
 
 function tint(value: unknown, key: string) {
-  if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) return value;
+  if (typeof value === "string" && presetTintPattern.test(value)) return value;
   throw new Error(`${key} must be a six-digit hex color.`);
 }
 
@@ -44,11 +44,13 @@ export function parseRenderPreset(value: unknown): RenderPreset {
   const fps = fpsLocks.find((lock) => lock === rendering.fps);
   if (!fps) throw new Error(`rendering.fps must be one of ${fpsLocks.join(", ")}.`);
   if (!Number.isInteger(cel.bands)) throw new Error("effects.cel.bands must be an integer.");
+  const { dpr, speed, verticalFov } = presetLimits;
   return {
-    rendering: { fps, dpr: bounded(rendering.dpr, "rendering.dpr", 0.5, 3) },
+    rendering: { fps, dpr: bounded(rendering.dpr, "rendering.dpr", dpr.min, dpr.max) },
     camera: {
-      speed: bounded(camera.speed, "camera.speed", 0.5, 15),
-      verticalFov: camera.verticalFov === null ? null : bounded(camera.verticalFov, "camera.verticalFov", 20, 100),
+      speed: bounded(camera.speed, "camera.speed", speed.min, speed.max),
+      verticalFov: camera.verticalFov === null
+        ? null : bounded(camera.verticalFov, "camera.verticalFov", verticalFov.min, verticalFov.max),
     },
     effects: {
       cel: {
@@ -72,7 +74,7 @@ async function readPresetFile() {
     const presets: RenderPresets = { Desktop: parseRenderPreset(file.Desktop), Mobile: parseRenderPreset(file.Mobile) };
     return { file, presets };
   } catch (cause) {
-    throw new Error("Could not load config/courtyard-presets.json.", { cause });
+    throw new Error(`Could not load ${presetFile}.`, { cause });
   }
 }
 

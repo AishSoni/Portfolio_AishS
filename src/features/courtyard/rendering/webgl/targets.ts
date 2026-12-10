@@ -1,4 +1,5 @@
 import { DepthTexture, NearestFilter, UnsignedIntType, WebGLRenderTarget } from "three";
+import { bloomDownsampleFactor } from "../rendering-constants";
 
 export function createTargets() {
   const world = new WebGLRenderTarget(1, 1, {
@@ -16,7 +17,10 @@ export function createTargets() {
     resize(width: number, height: number, bloom: boolean) {
       world.setSize(width, height);
       if (!bloom) return;
-      bloomA.setSize(Math.max(1, Math.ceil(width / 4)), Math.max(1, Math.ceil(height / 4)));
+      bloomA.setSize(
+        Math.max(1, Math.ceil(width / bloomDownsampleFactor)),
+        Math.max(1, Math.ceil(height / bloomDownsampleFactor)),
+      );
       bloomB.setSize(bloomA.width, bloomA.height);
     },
     dispose() {

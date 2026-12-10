@@ -1,9 +1,5 @@
-import {
-  bloomRanges, celRanges, inkRanges, type BloomTuning, type CelTuning, type RenderSettings, type TuningRange,
-} from "../render-presets";
-
-const views = ["Final", "Surface normals", "View depth", "Ink mask", "Silhouette mask",
-  "Crease mask", "Cel bands", "Emission mask", "Bloom only"];
+import { bloomRanges, celPreviewModes, celRanges, inkRanges, type TuningRange } from "../render-preset-constants";
+import type { BloomTuning, CelTuning, RenderSettings } from "../render-presets";
 
 type NumericKey<T> = { [K in keyof T]: T[K] extends number ? K : never }[keyof T] & string;
 
@@ -42,7 +38,7 @@ export default function ShaderControls({ settings, saved, update }: {
         <fieldset disabled={!settings.cel}>
           <label>Preview
             <select value={celTuning.view} onChange={(event) => changeCel({ view: Number(event.currentTarget.value) })}>
-              {views.map((view, index) => <option key={view} value={index}>{view}</option>)}
+              {celPreviewModes.map((view, index) => <option key={view} value={index}>{view}</option>)}
             </select>
           </label>
           <ShaderRanges ranges={celRanges} values={celTuning} change={changeCel} />

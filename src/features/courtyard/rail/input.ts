@@ -1,15 +1,16 @@
 import type { RailController } from "./controller";
+import { reducedMotionQuery, reducedTouchThresholdPixels, wheelLinePixels } from "./rail-constants";
 
 export function connectRailInput(
   world: HTMLElement, rail: RailController, canTravel: () => boolean, getSpeed: () => number,
 ) {
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced = matchMedia(reducedMotionQuery);
   let touch: { id: number; y: number } | undefined;
 
   function wheel(event: WheelEvent) {
     if (!canTravel() || event.ctrlKey) return;
     event.preventDefault();
-    const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? world.clientHeight : 1;
+    const multiplier = event.deltaMode === 1 ? wheelLinePixels : event.deltaMode === 2 ? world.clientHeight : 1;
     rail.scroll(event.deltaY * multiplier, reduced.matches, performance.now(), getSpeed());
   }
 
@@ -27,7 +28,7 @@ export function connectRailInput(
     if (!canTravel()) return;
     if (reduced.matches) {
       reducedDelta += delta;
-      if (Math.abs(reducedDelta) < 35) return;
+      if (Math.abs(reducedDelta) < reducedTouchThresholdPixels) return;
       rail.scroll(reducedDelta, true, performance.now(), getSpeed());
       touch = undefined;
     } else {

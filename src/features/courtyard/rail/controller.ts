@@ -1,12 +1,8 @@
 import type { PerspectiveCamera } from "three";
 import { sampleRail, travelToward, type Rail, type StopId } from "./rail";
+import { brakeSeconds, inputLeadSeconds, metresPerPixel, pullInMetres, reducedWheelBurstMs } from "./rail-constants";
 
 type LoadedRail = Rail & { near: number; far: number };
-
-const metresPerPixel = 0.012;
-const inputLeadSeconds = 0.075;
-const brakeSeconds = 0.1;
-const pullInMetres = 0.24;
 
 export class RailController {
   progress = 0;
@@ -45,7 +41,7 @@ export class RailController {
     if (!Number.isFinite(pixels) || direction === 0) return;
     if (direction > 0 && this.progress >= this.crossroads) return;
     if (reducedMotion) {
-      const consecutive = direction === this.direction && time - this.lastReducedEvent < 180;
+      const consecutive = direction === this.direction && time - this.lastReducedEvent < reducedWheelBurstMs;
       this.lastReducedEvent = time;
       this.direction = direction;
       if (consecutive) return;

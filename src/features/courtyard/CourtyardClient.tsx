@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 import BaseLoadingStatus from "./BaseLoadingStatus";
 import CourtyardCanvas from "./CourtyardCanvas";
+import { canvasRetryDelayMs, canvasRetryLimit } from "./canvas-constants";
+import { mobilePresetQuery } from "./courtyard-constants";
 import { createCourtyardStore } from "./courtyard-store";
 import type { RenderPresets } from "./render-presets";
 import { loadCourtyard, type CourtyardAssets } from "./scene/load-scene";
@@ -13,8 +15,6 @@ import { CourtyardSession } from "./session";
 const Dashboard = process.env.NEXT_PUBLIC_COURTYARD_DEV === "1"
   ? dynamic(() => import("./dev/PerformanceDashboard"), { ssr: false })
   : null;
-const canvasRetryLimit = 3;
-const canvasRetryDelayMs = 500;
 
 export default function CourtyardClient({ presets }: { presets: RenderPresets }) {
   const [store] = useState(createCourtyardStore);
@@ -34,7 +34,7 @@ export default function CourtyardClient({ presets }: { presets: RenderPresets })
     const request = pending.current;
     request.then((assets) => {
       if (!active) return;
-      const preset = matchMedia("(max-width: 767px) and (pointer: coarse)").matches ? "Mobile" : "Desktop";
+      const preset = matchMedia(mobilePresetQuery).matches ? "Mobile" : "Desktop";
       setSession(new CourtyardSession(assets, store, presets, preset));
     }).catch((error: unknown) => {
       if (pending.current === request) pending.current = null;

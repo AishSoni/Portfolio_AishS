@@ -1,8 +1,6 @@
+import { siteLanguage, siteTitle } from "../site-constants";
 import type { PublishedEntry } from "./published-content";
-
-const htmlEntities: Record<string, string> = {
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-};
+import { htmlEntities } from "./server-constants";
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (char) => htmlEntities[char]);
@@ -16,15 +14,15 @@ export function renderPublishedContent(entries: readonly PublishedEntry[]) {
             <div>${entry.html}</div>
           </article>`).join("");
   return `<!doctype html>
-    <html lang="en">
+    <html lang="${escapeHtml(siteLanguage)}">
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Aish Soni — The Courtyard</title>
+        <title>${escapeHtml(siteTitle)}</title>
       </head>
       <body>
         <main>
-          <h1>Aish Soni — The Courtyard</h1>
+          <h1>${escapeHtml(siteTitle)}</h1>
           ${articles}
         </main>
       </body>

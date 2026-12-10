@@ -6,6 +6,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Scene } from "three";
 import { useStore } from "zustand";
 import type { CourtyardStore } from "../courtyard-store";
+import { perfLogsPerSecond } from "./performance-constants";
 
 const hookNames = ["onBeforeRender", "onAfterRender"] as const;
 const sceneDefaults = hookNames.map((name) => Object.getOwnPropertyDescriptor(Scene.prototype, name));
@@ -36,7 +37,7 @@ function ContextInspection({ store, version }: { store: CourtyardStore; version:
       else Reflect.deleteProperty(scene, name);
     });
   }, [scene, store, version]);
-  return <PerfHeadless logsPerSecond={4} overClock={false} />;
+  return <PerfHeadless logsPerSecond={perfLogsPerSecond} overClock={false} />;
 }
 
 export default function PerformanceInspection({ store }: { store: CourtyardStore }) {

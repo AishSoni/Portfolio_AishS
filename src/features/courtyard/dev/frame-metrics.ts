@@ -1,3 +1,5 @@
+import { frameSpikeThresholdMs } from "./performance-constants";
+
 export function summarizeFrameIntervals(intervals: readonly number[]) {
   if (!intervals.length) return null;
   const sorted = [...intervals].sort((a, b) => a - b);
@@ -13,6 +15,6 @@ export function summarizeFrameIntervals(intervals: readonly number[]) {
     p50: percentile(0.50),
     p95: percentile(0.95),
     p99: percentile(0.99),
-    over50: intervals.filter((ms) => ms > 50).length,
+    over50: intervals.filter((ms) => ms > frameSpikeThresholdMs).length,
   };
 }

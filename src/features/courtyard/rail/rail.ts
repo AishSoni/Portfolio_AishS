@@ -1,9 +1,5 @@
 import { Quaternion, Vector3 } from "three";
-
-export const stopIds = [
-  "kiosk", "philosophy", "selected-work", "more-work", "experience",
-  "life-beyond", "crossroads", "contact", "closing",
-] as const;
+import { stopIds, stopPositionTolerance } from "./rail-constants";
 
 export type StopId = (typeof stopIds)[number];
 
@@ -63,7 +59,7 @@ export function buildRail(samples: RailPose[], stops: RailStop[]) {
 
   for (const stop of stops) {
     const pose = byFrame.get(stop.frame);
-    if (!pose || Math.abs(pose.u - stop.u) > 1e-8) {
+    if (!pose || Math.abs(pose.u - stop.u) > stopPositionTolerance) {
       throw new Error(`Missing camera pose for ${stop.id}.`);
     }
     byDistance.delete(pose.u);

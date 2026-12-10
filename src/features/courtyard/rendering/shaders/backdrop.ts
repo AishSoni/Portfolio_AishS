@@ -1,6 +1,7 @@
 import {
   BackSide, BoxGeometry, Color, Mesh, MeshBasicMaterial, ShaderMaterial, Vector2, type Texture, type Vector3,
 } from "three";
+import { sceneLighting, skyRenderOrder } from "../../scene/scene-constants";
 import type { SkylineLayer } from "../../scene/scene-metadata";
 import vertexShader from "../glsl/backdrop.vert.glsl";
 import fragmentShader from "../glsl/skyline.frag.glsl";
@@ -11,8 +12,8 @@ import skyFragment from "../glsl/sky.frag.glsl";
 export function hazeUniforms(direction: Vector3) {
   return {
     uSun: { value: new Vector2(direction.x, direction.z).normalize() },
-    uWarm: { value: new Color("#d7b7a3") },
-    uCool: { value: new Color("#a4a7ba") },
+    uWarm: { value: new Color(sceneLighting.warmHaze) },
+    uCool: { value: new Color(sceneLighting.coolHaze) },
   };
 }
 
@@ -69,6 +70,6 @@ export function makeSky(panorama: Texture) {
     toneMapped: false,
   }));
   sky.frustumCulled = false;
-  sky.renderOrder = -100;
+  sky.renderOrder = skyRenderOrder;
   return sky;
 }

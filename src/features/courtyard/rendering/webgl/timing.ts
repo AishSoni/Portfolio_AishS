@@ -1,4 +1,5 @@
 import type { Scene } from "three";
+import { gpuPendingQueryLimit, gpuSampleEveryFrames } from "../../dev/performance-constants";
 import type { MeasurePass, PassName } from "../pipeline";
 
 interface TimerExtension {
@@ -71,7 +72,7 @@ export function createGpuTiming(gl: WebGL2RenderingContext) {
         values[name] = Number(gl.getQueryParameter(query, gl.QUERY_RESULT)) / 1e6;
         gl.deleteQuery(query);
       }
-      sample = ++frame % 12 === 0 && pending.length < 9;
+      sample = ++frame % gpuSampleEveryFrames === 0 && pending.length < gpuPendingQueryLimit;
     },
     dispose: deletePending,
   };

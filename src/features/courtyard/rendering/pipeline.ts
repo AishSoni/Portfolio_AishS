@@ -1,5 +1,6 @@
 import { Vector2, type PerspectiveCamera, type Scene, type WebGLRenderer } from "three";
 import type { RenderSettings } from "../render-presets";
+import { skyDrawCalls, skyTriangles } from "../scene/scene-constants";
 import { createPostPasses } from "./passes/post";
 import { drawWorld } from "./passes/world";
 import { createTargets } from "./webgl/targets";
@@ -40,9 +41,8 @@ export function createPipeline(gl: WebGLRenderer, aoStrength: { value: number })
       if (measure) measure("World", scene, () => drawWorld(gl, scene, camera, worldTarget));
       else drawWorld(gl, scene, camera, worldTarget);
 
-      // The panorama is one 12-triangle draw, separate from world geometry.
-      const worldDraws = collect ? gl.info.render.calls - 1 : 0;
-      const worldTriangles = collect ? gl.info.render.triangles - 12 : 0;
+      const worldDraws = collect ? gl.info.render.calls - skyDrawCalls : 0;
+      const worldTriangles = collect ? gl.info.render.triangles - skyTriangles : 0;
       if (settings.cel && post) {
         const passes = post;
         passes.tune(settings.celTuning, settings.bloomTuning);
