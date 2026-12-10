@@ -6,6 +6,7 @@ import { useStore } from "zustand";
 import BaseLoadingStatus from "./BaseLoadingStatus";
 import CourtyardCanvas from "./CourtyardCanvas";
 import { createCourtyardStore } from "./courtyard-store";
+import type { RenderPresets } from "./render-presets";
 import { loadCourtyard, type CourtyardAssets } from "./scene/load-scene";
 import { CourtyardSession } from "./session";
 
@@ -13,7 +14,7 @@ const Dashboard = process.env.NEXT_PUBLIC_COURTYARD_DEV === "1"
   ? dynamic(() => import("./dev/PerformanceDashboard"), { ssr: false })
   : null;
 
-export default function CourtyardClient() {
+export default function CourtyardClient({ presets }: { presets: RenderPresets }) {
   const [store] = useState(createCourtyardStore);
   const { status, message } = useStore(store);
   const [session, setSession] = useState<CourtyardSession>();
@@ -29,7 +30,7 @@ export default function CourtyardClient() {
     request.then((assets) => {
       if (!active) return;
       const preset = matchMedia("(max-width: 767px) and (pointer: coarse)").matches ? "Mobile" : "Desktop";
-      setSession(new CourtyardSession(assets, store, preset));
+      setSession(new CourtyardSession(assets, store, presets, preset));
     }).catch((error: unknown) => {
       if (pending.current === request) pending.current = null;
       if (!active) return;
@@ -37,7 +38,7 @@ export default function CourtyardClient() {
       store.setState({ status: "failed", message: "The Courtyard could not load. Check your connection and retry." });
     });
     return () => { active = false; };
-  }, [attempt, session, store]);
+  }, [attempt, presets, session, store]);
 
   const fail = useCallback(() => {
     store.setState({ status: "failed", message: "WebGL could not start. Retry to open the Courtyard." });

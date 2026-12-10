@@ -19,7 +19,7 @@ export interface RenderCounters {
   effectiveDpr: number;
 }
 
-export function createPipeline(gl: WebGLRenderer) {
+export function createPipeline(gl: WebGLRenderer, aoStrength: { value: number }) {
   let targets: ReturnType<typeof createTargets> | undefined;
   let post: ReturnType<typeof createPostPasses> | undefined;
   const buffer = new Vector2();
@@ -30,6 +30,7 @@ export function createPipeline(gl: WebGLRenderer) {
       gl.info.autoReset = !collect;
       if (collect) gl.info.reset();
       gl.getDrawingBufferSize(buffer);
+      aoStrength.value = settings.cel ? settings.celTuning.aoStrength : 1;
       if (settings.cel) {
         targets ??= createTargets();
         post ??= createPostPasses(targets);
@@ -44,9 +45,10 @@ export function createPipeline(gl: WebGLRenderer) {
       const worldTriangles = collect ? gl.info.render.triangles - 12 : 0;
       if (settings.cel && post) {
         const passes = post;
+        passes.tune(settings.celTuning, settings.bloomTuning);
         if (settings.bloom) {
-          if (measure) measure("Bloom", passes.scene, () => passes.bloom(gl));
-          else passes.bloom(gl);
+          if (measure) measure("Bloom", passes.scene, () => passes.bloom(gl, settings.bloomTuning.size));
+          else passes.bloom(gl, settings.bloomTuning.size);
         }
         if (measure) {
           measure("Cel composite", passes.scene, () => passes.composite(gl, camera, buffer.x, buffer.y, settings.bloom));

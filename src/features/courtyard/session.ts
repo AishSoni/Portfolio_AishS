@@ -1,7 +1,7 @@
 import type { WebGLRenderer } from "three";
 import type { CourtyardStore } from "./courtyard-store";
 import { RailController } from "./rail/controller";
-import { renderPresets, type PresetName, type RenderSettings } from "./render-presets";
+import { loadRenderSettings, type PresetName, type RenderPresets, type RenderSettings } from "./render-presets";
 import type { MeasurePass, RenderCounters } from "./rendering/pipeline";
 import type { CourtyardAssets } from "./scene/load-scene";
 
@@ -30,9 +30,12 @@ export class CourtyardSession {
   worldSuspended = false;
   syncVisibility?: () => void;
 
-  constructor(readonly assets: CourtyardAssets, readonly store: CourtyardStore, readonly defaultPreset: PresetName) {
+  constructor(
+    readonly assets: CourtyardAssets, readonly store: CourtyardStore,
+    readonly presets: RenderPresets, readonly defaultPreset: PresetName,
+  ) {
     this.rail = new RailController(assets.rail);
-    this.settings = { ...renderPresets[defaultPreset] };
+    this.settings = loadRenderSettings(presets[defaultPreset]);
   }
 
   // A later flat view can keep control even if the retained WebGL world recovers.

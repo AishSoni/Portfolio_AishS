@@ -1,0 +1,86 @@
+{
+  "Desktop": {
+    "rendering": {
+      "fps": 60,
+      "dpr": 1.5
+    },
+    "camera": {
+      "speed": 4,
+      "verticalFov": null
+    },
+    "effects": {
+      "cel": {
+        "enabled": true,
+        "strength": 0.45,
+        "bands": 7,
+        "bandThreshold": 0.485,
+        "bandSoftness": 0.235,
+        "saturation": 1,
+        "aoStrength": 1,
+        "rimStrength": 0,
+        "inkTint": "#1d1922",
+        "inkDensity": 0.69,
+        "inkLight": 0.26,
+        "silhouetteWidth": 1,
+        "silhouetteStrength": 0.86,
+        "depthThreshold": 0.017,
+        "depthSoftness": 0.058,
+        "creaseWidth": 1,
+        "creaseStrength": 0.66,
+        "creaseThreshold": 0.09,
+        "creaseSoftness": 0.15,
+        "wobble": 0
+      },
+      "bloom": {
+        "enabled": true,
+        "tint": "#ffffff",
+        "intensity": 0.4,
+        "threshold": 0.08,
+        "knee": 0.57,
+        "size": 1
+      }
+    }
+  },
+  "Mobile": {
+    "rendering": {
+      "fps": 60,
+      "dpr": 1
+    },
+    "camera": {
+      "speed": 3,
+      "verticalFov": null
+    },
+    "effects": {
+      "cel": {
+        "enabled": true,
+        "strength": 0.45,
+        "bands": 7,
+        "bandThreshold": 0.485,
+        "bandSoftness": 0.235,
+        "saturation": 1,
+        "aoStrength": 1,
+        "rimStrength": 0,
+        "inkTint": "#1d1922",
+        "inkDensity": 0.69,
+        "inkLight": 0.26,
+        "silhouetteWidth": 1,
+        "silhouetteStrength": 0.86,
+        "depthThreshold": 0.017,
+        "depthSoftness": 0.058,
+        "creaseWidth": 1,
+        "creaseStrength": 0.66,
+        "creaseThreshold": 0.09,
+        "creaseSoftness": 0.15,
+        "wobble": 0
+      },
+      "bloom": {
+        "enabled": true,
+        "tint": "#ffffff",
+        "intensity": 0.4,
+        "threshold": 0.08,
+        "knee": 0.57,
+        "size": 1
+      }
+    }
+  }
+}

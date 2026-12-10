@@ -2,6 +2,7 @@ import { Mesh, MeshStandardMaterial, type Material, type Object3D } from "three"
 import surfaceSource from "../glsl/surface.glsl";
 
 export function prepareForeground(roots: Object3D[]) {
+  const aoStrength = { value: 1 };
   const seen = new Set<Material>();
   for (const root of roots) {
     root.traverse((object) => {
@@ -15,9 +16,12 @@ export function prepareForeground(roots: Object3D[]) {
           if (standard) {
             // GLTFLoader supplies the exact UV channel and transform as vAoMapUv.
             // Apply the baked occlusion only to ambient diffuse, never the key or specular.
+            shader.uniforms.uCourtyardAoStrength = aoStrength;
+            shader.fragmentShader = `uniform float uCourtyardAoStrength;\n${shader.fragmentShader}`;
             shader.fragmentShader = shader.fragmentShader.replace("#include <aomap_fragment>", `
               #ifdef USE_AOMAP
-                reflectedLight.indirectDiffuse *= mix(1.0, texture2D(aoMap, vAoMapUv).r, aoMapIntensity);
+                float ao = texture2D(aoMap, vAoMapUv).r;
+                reflectedLight.indirectDiffuse *= max(0.0, mix(1.0, ao, aoMapIntensity * uCourtyardAoStrength));
               #endif
             `);
           }
@@ -31,4 +35,5 @@ export function prepareForeground(roots: Object3D[]) {
       }
     });
   }
+  return aoStrength;
 }

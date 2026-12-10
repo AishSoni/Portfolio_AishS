@@ -1,12 +1,14 @@
 uniform sampler2D uInput, uSurface;
 uniform vec2 uStep;
 uniform bool uExtract;
+uniform float uThreshold, uKnee;
 varying vec2 vUv;
 
 vec3 tap(vec2 uv) {
   vec3 color = texture2D(uInput, uv).rgb;
   if (!uExtract) return color;
-  return color * smoothstep(0.08, 0.65, texture2D(uSurface, uv).b);
+  float emission = texture2D(uSurface, uv).b;
+  return color * smoothstep(uThreshold, uThreshold + max(uKnee, 0.001), emission);
 }
 
 void main() {

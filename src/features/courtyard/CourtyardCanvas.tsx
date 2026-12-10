@@ -27,7 +27,7 @@ function WorldRuntime({ session, world }: { session: CourtyardSession; world: Re
     const canvas = gl.domElement;
     const context = gl.getContext();
     const { rail, store } = session;
-    let pipeline = createPipeline(gl);
+    let pipeline = createPipeline(gl, session.assets.aoStrength);
     let gpu = true;
     let failed = false;
     let needsValidation = true;
@@ -147,7 +147,7 @@ function WorldRuntime({ session, world }: { session: CourtyardSession; world: Re
     function restored() {
       if (failed) return;
       clearTimeout(timeout);
-      pipeline = createPipeline(gl);
+      pipeline = createPipeline(gl, session.assets.aoStrength);
       needsValidation = true;
       gpu = true;
       syncVisibility();

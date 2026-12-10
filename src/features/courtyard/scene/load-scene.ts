@@ -74,8 +74,8 @@ export async function loadCourtyard() {
     });
   }
   const rail = parseRail(csv, metadata);
-  prepareForeground(loadedModels.slice(0, 2).map((model) => model.scene));
-  return { scene, rail, bindings };
+  const aoStrength = prepareForeground(loadedModels.slice(0, 2).map((model) => model.scene));
+  return { scene, rail, bindings, aoStrength };
 }
 
 export type CourtyardAssets = Awaited<ReturnType<typeof loadCourtyard>>;

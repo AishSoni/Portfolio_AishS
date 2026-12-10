@@ -4,11 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { usePerf } from "r3f-perf";
 import type { WebGLRenderer } from "three";
 import { useStore } from "zustand";
-import { fpsLocks, renderPresets, type FpsLock, type PresetName, type RenderSettings } from "../render-presets";
+import {
+  fpsLocks, loadRenderSettings, presetNames, toRenderPreset, type FpsLock,
+  type PresetName, type RenderPresets, type RenderSettings,
+} from "../render-presets";
 import type { CourtyardSession, FrameObserver, ObservedFrame } from "../session";
 import { createGpuTiming } from "../rendering/webgl/timing";
 import type { PassName } from "../rendering/pipeline";
 import BenchmarkResults from "./BenchmarkResults";
+import ShaderControls from "./ShaderControls";
 import { createBenchmark, type BenchmarkState } from "./benchmark";
 import { summarizeFrameIntervals } from "./frame-metrics";
 import { connectDevShortcuts } from "./shortcuts";
@@ -28,11 +32,14 @@ const place = ({ u, stop }: Location) => `${path(u)} · ${stop}`;
 
 export default function PerformanceDashboard({ session }: { session: CourtyardSession }) {
   const [preset, selectPreset] = useState(session.defaultPreset);
+  const [savedPresets, setSavedPresets] = useState(session.presets);
   const [settings, setSettings] = useState(session.settings);
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [slider, setSlider] = useState<number | null>(null);
   const [benchmark, setBenchmark] = useState<BenchmarkState>({ status: "idle" });
   const [captureMessage, setCaptureMessage] = useState("");
+  const [saveMessage, setSaveMessage] = useState("");
+  const [saving, setSaving] = useState(false);
   const status = useStore(session.store, (state) => state.status);
   const perf = usePerf((state) => state.log);
   const renderer = useRef<WebGLRenderer>(null);
@@ -105,6 +112,28 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
     setSettings(value);
   }
 
+  async function savePreset() {
+    setSaving(true);
+    setSaveMessage("");
+    try {
+      const response = await fetch("/api/dev/courtyard-presets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: preset, preset: toRenderPreset(session.settings) }),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.error ?? `Could not save ${preset} (HTTP ${response.status}).`);
+      }
+      setSavedPresets(await response.json() as RenderPresets);
+      setSaveMessage(`Saved ${preset} to config/courtyard-presets.json.`);
+    } catch (error) {
+      setSaveMessage(error instanceof Error ? error.message : `Could not save ${preset}.`);
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function captureFrame() {
     const gl = renderer.current;
     if (!gl || status !== "ready") return;
@@ -126,25 +155,27 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
 
   const inRun = benchmark.status === "warming" || benchmark.status === "running";
   const canUse = status === "ready" && !inRun;
-  const stats = summarizeFrameIntervals(snapshot?.samples.map((sample) => sample.ms) ?? []);
-  const recentSpikes = snapshot?.samples.filter((sample) => sample.ms > 50).slice(-4) ?? [];
-  const last = snapshot?.samples.at(-1);
+  const samples = snapshot?.samples ?? [];
+  const stats = summarizeFrameIntervals(samples.map((sample) => sample.ms));
+  const recentSpikes = samples.filter((sample) => sample.ms > 50).slice(-4);
+  const last = samples.at(-1);
   const frame = snapshot?.frame;
   const passes: PassName[] = ["World"];
   if (settings.cel && settings.bloom) passes.push("Bloom");
   if (settings.cel) passes.push("Cel composite");
 
-  return (
-    <details className="perf-dashboard" data-courtyard-dashboard open>
+  const dashboard = (
+    <details className="perf-panel perf-dashboard" data-courtyard-dashboard open>
       <summary>Courtyard performance</summary>
       <div className="perf-controls">
         <label>Preset
           <select value={preset} onChange={(event) => {
             const name = event.currentTarget.value as PresetName;
             selectPreset(name);
-            update(renderPresets[name]);
+            update(loadRenderSettings(savedPresets[name]));
+            setSaveMessage("");
           }}>
-            <option>Desktop</option><option>Mobile</option>
+            {presetNames.map((name) => <option key={name}>{name}</option>)}
           </select>
         </label>
         <label>FPS lock
@@ -167,19 +198,23 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
             }} />
         </label>
         <label>Vertical FoV
-          <input type="number" min="20" max="100" step="1" placeholder="Exported" defaultValue=""
+          <input type="number" min="20" max="100" step="1" placeholder="Exported"
+            defaultValue={settings.verticalFov ?? ""}
             key={preset}
             onChange={(event) => {
               const value = event.currentTarget.valueAsNumber;
               if (value >= 20 && value <= 100) update({ verticalFov: value });
-              else if (!event.currentTarget.value) update({ verticalFov: renderPresets[preset].verticalFov });
-            }} />
+              else if (!event.currentTarget.value) update({ verticalFov: null });
+            }}
+            onBlur={(event) => { event.currentTarget.value = String(session.settings.verticalFov ?? ""); }} />
         </label>
-        <label><input type="checkbox" checked={settings.cel}
-          onChange={(event) => update({ cel: event.currentTarget.checked })} /> Cel shader</label>
-        <label><input type="checkbox" checked={settings.bloom} disabled={!settings.cel}
-          onChange={(event) => update({ bloom: event.currentTarget.checked })} /> Bloom</label>
       </div>
+      {process.env.NODE_ENV === "development" && (
+        <div className="perf-preset-save">
+          <button disabled={saving} onClick={savePreset}>{saving ? "Saving…" : `Save ${preset} preset`}</button>
+          {saveMessage && <p role="status">{saveMessage}</p>}
+        </div>
+      )}
       <label className="perf-path">Path {path(slider ?? last?.u ?? 0)}
         <input type="range" min="0" max="1" step="0.0001" value={slider ?? last?.u ?? 0} disabled={!canUse}
           onChange={(event) => {
@@ -225,5 +260,13 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
       {captureMessage && <p role="status">{captureMessage}</p>}
       <BenchmarkResults state={benchmark} />
     </details>
+  );
+  return (
+    <>
+      <ShaderControls settings={settings} saved={loadRenderSettings(savedPresets[preset])} update={update} />
+      <aside className="perf-right" aria-label="Courtyard performance tools">
+        {dashboard}
+      </aside>
+    </>
   );
 }
