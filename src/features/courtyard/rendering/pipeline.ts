@@ -1,0 +1,73 @@
+import { Vector2, type PerspectiveCamera, type Scene, type WebGLRenderer } from "three";
+import type { RenderSettings } from "../render-presets";
+import { createPostPasses } from "./passes/post";
+import { drawWorld } from "./passes/world";
+import { createTargets } from "./webgl/targets";
+
+export type PassName = "World" | "Bloom" | "Cel composite";
+export type MeasurePass = (name: PassName, scene: Scene, draw: () => void) => void;
+
+export interface RenderCounters {
+  worldDraws: number;
+  worldTriangles: number;
+  totalDraws: number;
+  totalTriangles: number;
+  geometries: number;
+  textures: number;
+  bufferWidth: number;
+  bufferHeight: number;
+  effectiveDpr: number;
+}
+
+export function createPipeline(gl: WebGLRenderer) {
+  let targets: ReturnType<typeof createTargets> | undefined;
+  let post: ReturnType<typeof createPostPasses> | undefined;
+  const buffer = new Vector2();
+
+  return {
+    render(scene: Scene, camera: PerspectiveCamera, settings: RenderSettings, measure?: MeasurePass): RenderCounters | undefined {
+      const collect = !!measure;
+      gl.info.autoReset = !collect;
+      if (collect) gl.info.reset();
+      gl.getDrawingBufferSize(buffer);
+      if (settings.cel) {
+        targets ??= createTargets();
+        post ??= createPostPasses(targets);
+        targets.resize(buffer.x, buffer.y, settings.bloom);
+      }
+      const worldTarget = settings.cel ? targets!.world : null;
+      if (measure) measure("World", scene, () => drawWorld(gl, scene, camera, worldTarget));
+      else drawWorld(gl, scene, camera, worldTarget);
+
+      // The panorama is one 12-triangle draw, separate from world geometry.
+      const worldDraws = collect ? gl.info.render.calls - 1 : 0;
+      const worldTriangles = collect ? gl.info.render.triangles - 12 : 0;
+      if (settings.cel && post) {
+        const passes = post;
+        if (settings.bloom) {
+          if (measure) measure("Bloom", passes.scene, () => passes.bloom(gl));
+          else passes.bloom(gl);
+        }
+        if (measure) {
+          measure("Cel composite", passes.scene, () => passes.composite(gl, camera, buffer.x, buffer.y, settings.bloom));
+        } else {
+          passes.composite(gl, camera, buffer.x, buffer.y, settings.bloom);
+        }
+      }
+      if (!collect) return;
+      return {
+        worldDraws, worldTriangles,
+        totalDraws: gl.info.render.calls,
+        totalTriangles: gl.info.render.triangles,
+        geometries: gl.info.memory.geometries,
+        textures: gl.info.memory.textures,
+        bufferWidth: buffer.x, bufferHeight: buffer.y,
+        effectiveDpr: gl.getPixelRatio(),
+      };
+    },
+    dispose() {
+      post?.dispose();
+      targets?.dispose();
+    },
+  };
+}

@@ -1,0 +1,17 @@
+import { stopIds } from "../rail/rail";
+import type { CourtyardSession } from "../session";
+
+export function connectDevShortcuts(session: CourtyardSession) {
+  function shortcut(event: KeyboardEvent) {
+    if (event.defaultPrevented || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey ||
+        !/^[0-7]$/.test(event.key) || document.hidden || session.worldSuspended || session.benchmarking ||
+        session.store.getState().status !== "ready") return;
+    const focus = document.activeElement;
+    if (focus instanceof HTMLElement &&
+        (focus.isContentEditable || focus.closest("input, textarea, select, [data-courtyard-dashboard]"))) return;
+    session.rail.seek(session.rail.stopProgress(stopIds[Number(event.key)]));
+    event.preventDefault();
+  }
+  window.addEventListener("keydown", shortcut);
+  return () => window.removeEventListener("keydown", shortcut);
+}

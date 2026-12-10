@@ -1,0 +1,58 @@
+import type { RailController } from "./controller";
+
+export function connectRailInput(world: HTMLElement, rail: RailController, canTravel: () => boolean) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let touch: { id: number; y: number } | undefined;
+
+  function wheel(event: WheelEvent) {
+    if (!canTravel() || event.ctrlKey) return;
+    event.preventDefault();
+    const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? world.clientHeight : 1;
+    rail.scroll(event.deltaY * multiplier, reduced.matches, performance.now());
+  }
+
+  function start(event: PointerEvent) {
+    if (event.pointerType !== "touch" || !event.isPrimary || !canTravel()) return;
+    touch = { id: event.pointerId, y: event.clientY };
+    world.setPointerCapture(event.pointerId);
+  }
+
+  let reducedDelta = 0;
+  function move(event: PointerEvent) {
+    if (touch?.id !== event.pointerId) return;
+    const delta = touch.y - event.clientY;
+    touch.y = event.clientY;
+    if (!canTravel()) return;
+    if (reduced.matches) {
+      reducedDelta += delta;
+      if (Math.abs(reducedDelta) < 35) return;
+      rail.scroll(reducedDelta, true, performance.now());
+      touch = undefined;
+    } else {
+      rail.scroll(delta, false, performance.now());
+    }
+  }
+
+  function end() {
+    touch = undefined;
+    reducedDelta = 0;
+  }
+
+  world.addEventListener("wheel", wheel, { passive: false });
+  world.addEventListener("pointerdown", start);
+  world.addEventListener("pointermove", move);
+  world.addEventListener("pointerup", end);
+  world.addEventListener("pointercancel", end);
+  world.addEventListener("lostpointercapture", end);
+  return {
+    reset: end,
+    dispose() {
+      world.removeEventListener("wheel", wheel);
+      world.removeEventListener("pointerdown", start);
+      world.removeEventListener("pointermove", move);
+      world.removeEventListener("pointerup", end);
+      world.removeEventListener("pointercancel", end);
+      world.removeEventListener("lostpointercapture", end);
+    },
+  };
+}

@@ -1,0 +1,25 @@
+.perf-dashboard {
+  position: absolute;
+  z-index: 1;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: min(24rem, calc(100vw - 3.5rem));
+  max-height: calc(100dvh - 3rem);
+  overflow: auto;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #666957;
+  background: #181c17f5;
+  font: 0.75rem/1.4 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.perf-dashboard summary { cursor: pointer; font-weight: 700; }
+.perf-dashboard h2 { font-size: 0.9rem; }
+.perf-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 0.7rem; margin-top: 0.65rem; }
+.perf-controls label { display: flex; align-items: center; gap: 0.35rem; }
+.perf-controls input[type="number"] { width: 4.6em; }
+.perf-path { display: grid; margin-top: 0.5rem; }
+.perf-dashboard dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.6rem; }
+.perf-dashboard dd { margin: 0; }
+.perf-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.perf-dashboard svg { width: 100%; max-height: 9rem; }
+.perf-dashboard svg text { fill: currentColor; font-size: 10px; }

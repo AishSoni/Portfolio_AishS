@@ -1,0 +1,75 @@
+import type { CourtyardSession, ObservedFrame } from "../session";
+import type { PresetName, RenderSettings } from "../render-presets";
+import { summarizeFrameIntervals } from "./frame-metrics";
+
+export type CaptureSettings = {
+  preset: PresetName;
+  settings: RenderSettings;
+  width: number;
+  height: number;
+  bufferWidth: number;
+  bufferHeight: number;
+  effectiveDpr: number;
+};
+
+export interface BenchmarkResult {
+  intervals: number[];
+  summary: NonNullable<ReturnType<typeof summarizeFrameIntervals>>;
+  capture: CaptureSettings;
+  travelSpeed: number;
+}
+
+export type BenchmarkState =
+  | { status: "idle" | "warming" | "running" }
+  | { status: "invalid"; reason: string }
+  | { status: "complete"; result: BenchmarkResult };
+
+export function createBenchmark(session: CourtyardSession, publish: (value: BenchmarkState) => void) {
+  let run: { capture: CaptureSettings; warmStart?: number; intervals?: number[] } | undefined;
+  const contact = session.rail.stopProgress("contact");
+  return {
+    start(capture: CaptureSettings) {
+      if (run || session.store.getState().status !== "ready" || document.hidden || session.worldSuspended) return;
+      run = { capture };
+      session.benchmarking = true;
+      session.rail.seek(session.rail.stopProgress("kiosk"));
+      publish({ status: "warming" });
+    },
+    invalidate(reason: string) {
+      if (!run) return;
+      run = undefined;
+      session.benchmarking = false;
+      session.rail.clearInput();
+      publish({ status: "invalid", reason });
+    },
+    frame(frame: ObservedFrame) {
+      if (!run) return;
+      const { capture } = run;
+      if (capture.settings !== session.settings || frame.width !== capture.width || frame.height !== capture.height ||
+          frame.bufferWidth !== capture.bufferWidth || frame.bufferHeight !== capture.bufferHeight) {
+        this.invalidate("Render settings or viewport changed.");
+        return;
+      }
+      if (!run.intervals) {
+        run.warmStart ??= frame.now;
+        if (frame.now - run.warmStart >= 750) {
+          run.intervals = [];
+          session.rail.driveTo(contact);
+          publish({ status: "running" });
+        }
+        return;
+      }
+      run.intervals.push(frame.elapsedMs);
+      if (session.rail.progress < contact - Number.EPSILON) return;
+      const { intervals } = run;
+      const summary = summarizeFrameIntervals(intervals)!;
+      run = undefined;
+      session.benchmarking = false;
+      session.rail.seek(contact);
+      publish({
+        status: "complete",
+        result: { intervals, summary, capture, travelSpeed: Math.min(capture.settings.speed, 4) },
+      });
+    },
+  };
+}

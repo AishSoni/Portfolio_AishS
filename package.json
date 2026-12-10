@@ -1,0 +1,30 @@
+{
+  "name": "courtyard-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "next": "^16.5.1",
+    "r3f-perf": "^7.2.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "spectorjs": "^0.9.33",
+    "three": "0.187.0",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "0.187.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

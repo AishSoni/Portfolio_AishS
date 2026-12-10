@@ -1,0 +1,35 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #161a17;
+  color: #f3eee4;
+}
+
+body { margin: 0; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+
+.courtyard {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.courtyard-world {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+.base-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: #161a17;
+  text-align: center;
+  padding: 1.5rem;
+}
