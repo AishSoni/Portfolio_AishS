@@ -13,7 +13,7 @@ export const railSnapMarginLimits = { min: 0, max: 0.1, step: 0.0001 } as const;
 export const railSnapSpeedRatio = 0.35;
 export const railSnapBrakeSeconds = 0.32;
 
-// Distances along the normalized rail (0–1), measured outward from each authored stop.
+// Distances along the normalized rail (0–1), measured outward from each  stop.
 export const defaultRailSnapMargins = {
   kiosk: { before: 0, after: 0.004 },
   philosophy: { before: 0.004, after: 0.004 },

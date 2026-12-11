@@ -1,5 +1,4 @@
 import type { RailSnapMargins } from "./rail/rail-constants";
-import { defaultOrtonTuning } from "./render-preset-constants";
 import type {
   bloomRanges, celRanges, fpsLocks, inkRanges, ortonRanges, presetNames,
 } from "./render-preset-constants";
@@ -31,6 +30,7 @@ export type RenderPreset = {
   effects: {
     cel: CelValues & { enabled: boolean };
     bloom: BloomTuning & { enabled: boolean };
+    orton: OrtonTuning;
   };
 };
 export type RenderPresets = Record<PresetName, RenderPreset>;
@@ -40,7 +40,7 @@ export function loadRenderSettings({ rendering, camera, effects }: RenderPreset)
   const { enabled: bloom, ...bloomTuning } = effects.bloom;
   return {
     ...rendering, ...camera, cel, bloom, celTuning: { ...celTuning, view: 0 }, bloomTuning,
-    ortonTuning: defaultOrtonTuning,
+    ortonTuning: effects.orton,
   };
 }
 
@@ -54,11 +54,15 @@ export function activePostEffects(settings: RenderSettings) {
 }
 
 export function toRenderPreset(settings: RenderSettings): RenderPreset {
-  const { fps, dpr, speed, verticalFov, snapMargins, cel, bloom, celTuning, bloomTuning } = settings;
+  const { fps, dpr, speed, verticalFov, snapMargins, cel, bloom, celTuning, bloomTuning, ortonTuning } = settings;
   const { view: _preview, ...celValues } = celTuning;
   return {
     rendering: { fps, dpr },
     camera: { speed, verticalFov, snapMargins },
-    effects: { cel: { enabled: cel, ...celValues }, bloom: { enabled: bloom, ...bloomTuning } },
+    effects: {
+      cel: { enabled: cel, ...celValues },
+      bloom: { enabled: bloom, ...bloomTuning },
+      orton: ortonTuning,
+    },
   };
 }

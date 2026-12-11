@@ -120,7 +120,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
 
   function loadPreset(name: PresetName) {
     selectPreset(name);
-    update({ ...loadRenderSettings(savedPresets[name]), ortonTuning: session.settings.ortonTuning });
+    update(loadRenderSettings(savedPresets[name]));
     setSaveMessage("");
   }
 

@@ -76,6 +76,11 @@
         "threshold": 0.08,
         "knee": 0.39,
         "size": 1
+      },
+      "orton": {
+        "enabled": true,
+        "radius": 12,
+        "opacity": 45
       }
     }
   },
@@ -118,6 +123,11 @@
         "threshold": 0.08,
         "knee": 0.39,
         "size": 1
+      },
+      "orton": {
+        "enabled": false,
+        "radius": 16,
+        "opacity": 45
       }
     }
   }

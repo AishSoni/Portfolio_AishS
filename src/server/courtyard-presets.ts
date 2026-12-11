@@ -5,7 +5,7 @@ import {
   defaultRailSnapMargins, railSnapMarginLimits, stopIds, type RailSnapMargins,
 } from "../features/courtyard/rail/rail-constants";
 import {
-  bloomRanges, celRanges, fpsLocks, inkRanges, presetLimits, type TuningRange,
+  bloomRanges, celRanges, defaultOrtonTuning, fpsLocks, inkRanges, ortonRanges, presetLimits, type TuningRange,
 } from "../features/courtyard/render-preset-constants";
 import type { PresetName, RenderPreset, RenderPresets } from "../features/courtyard/render-presets";
 import { presetPath, presetTintPattern } from "./preset-constants";
@@ -60,6 +60,7 @@ export function parseRenderPreset(value: unknown): RenderPreset {
   const effects = object(preset.effects, "effects");
   const cel = object(effects.cel, "effects.cel");
   const bloom = object(effects.bloom, "effects.bloom");
+  const orton = effects.orton === undefined ? defaultOrtonTuning : object(effects.orton, "effects.orton");
   const fps = fpsLocks.find((lock) => lock === rendering.fps);
   if (!fps) throw new Error(`rendering.fps must be one of ${fpsLocks.join(", ")}.`);
   if (!Number.isInteger(cel.bands)) throw new Error("effects.cel.bands must be an integer.");
@@ -83,6 +84,10 @@ export function parseRenderPreset(value: unknown): RenderPreset {
         enabled: enabled(bloom.enabled, "effects.bloom"),
         tint: tint(bloom.tint, "effects.bloom.tint"),
         ...tuning(bloom, bloomRanges),
+      },
+      orton: {
+        enabled: enabled(orton.enabled, "effects.orton"),
+        ...tuning(orton, ortonRanges),
       },
     },
   };
