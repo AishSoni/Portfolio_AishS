@@ -1,12 +1,16 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "scope": "site handoff",
   "sourceScene": "Main",
-  "sourceBlendSha256": "2dbde4bdd7b2e070729867b05b143e3293953c85b690be781bf95bd5eed2e2e4",
+  "sourceBlendSha256": "61d6dc82510cb931523d42420aa76b691e8541afc8eb12dd29f0a0df7e251672",
   "files": {
+    "LICENSES.md": {
+      "bytes": 2012,
+      "sha256": "0b5f0c79329570c36428131c1713a1bab4b42287b4ab2103c4d904cefd8bb3d7"
+    },
     "README.md": {
-      "bytes": 3828,
-      "sha256": "d4fa45c71faf87ec43c70e068cb12e1f77aeab0531d0a83b0c6e7d402f080427"
+      "bytes": 7370,
+      "sha256": "7e1b3453bcf18fcb004e630b91b8ddd613640dda177808906e262ce01b76d6c0"
     },
     "camera/bindings.json": {
       "bytes": 10736,
@@ -37,8 +41,8 @@
       "sha256": "a85891a27a4bbe2bf0b016ae09233a22faf9873adcbcf941f491f67a74ee5e59"
     },
     "environment/lighting.json": {
-      "bytes": 769,
-      "sha256": "817bbbfc614477aebe2f2732805f09aef7bd37c3373f4482df6457b035978bbb"
+      "bytes": 815,
+      "sha256": "77defea57df8e0e123087fb58833c16c10193ab4d8d0c66fbcffb4879bc0650a"
     },
     "environment/outer-mask.png": {
       "bytes": 4619,
@@ -84,33 +88,81 @@
       "bytes": 1365,
       "sha256": "af3205b99b2dee55d99bd8cab56ae1d3fd46f3750805872ebceecfd16ba6dcd6"
     },
-    "licenses/environment-sources.txt": {
-      "bytes": 640,
-      "sha256": "f1b7e4a1c52129928eb2f88577897b18c9372049b7197745d7458ba95a1c45d2"
+    "lighting/commons-lamps-512.exr": {
+      "bytes": 1022482,
+      "sha256": "7913564bb57cedae9409db41303241dcd28de1c7ee9df6ec5596bf2703b2dcf3"
     },
-    "licenses/icon-attribution.txt": {
-      "bytes": 494,
-      "sha256": "406f648b042676918f654dfe29b1f2d1def5f9f535c5f97f0e70d8abcbb5dad1"
+    "lighting/commons-shadow-512.exr": {
+      "bytes": 228258,
+      "sha256": "75af10c59ca2b72bdf5a3446a7659a7e553a57530dbf642676382aec8a8b8fac"
     },
-    "licenses/ivy-attribution.txt": {
-      "bytes": 736,
-      "sha256": "962fe3b2e0ae35d789e89c6c7c20638d7b33c317bd905054250d003c1708bcd9"
+    "lighting/commons-sun-512.exr": {
+      "bytes": 700965,
+      "sha256": "7b2c610424a5d926fccc3b61f85a37cd2582ebef032960ec11ced792ba7b36d5"
     },
-    "licenses/phosphor-mit.txt": {
-      "bytes": 1097,
-      "sha256": "549c8a86f7426da08cd5319404f1660871516656f3ed66a50111c4af36331e00"
+    "lighting/contact-landing-lamps-512.exr": {
+      "bytes": 411024,
+      "sha256": "9f176c43b3390e6a6bf316bc737524d38b2e66e463b9fc2fd9ea2d4ed2c6d4a2"
+    },
+    "lighting/contact-landing-shadow-512.exr": {
+      "bytes": 41410,
+      "sha256": "395dd32dc9a50175192f5dc773379654964bb98caa86367e1653f6f879ecda4f"
+    },
+    "lighting/contact-landing-sun-512.exr": {
+      "bytes": 284282,
+      "sha256": "47dc0b35840c0bf86e8f5a87c0dcd393536c789a7e1fae028f15c7510d89fdf1"
+    },
+    "lighting/entry-lamps-512.exr": {
+      "bytes": 927867,
+      "sha256": "ad1e66094b9d49f99158c658c51e6cbc31f4f56e8291ea2ae8bd8c8393559667"
+    },
+    "lighting/entry-shadow-512.exr": {
+      "bytes": 208954,
+      "sha256": "a9b425eb6f74f5a3c31bc2a0fc8807d68e15319ad2f644430118d085ccc7c0e7"
+    },
+    "lighting/entry-sun-512.exr": {
+      "bytes": 777262,
+      "sha256": "f0319aa8d2b019793047a6d0eb13df6afeb872a2aa3dcf60b744be7589cf9fc4"
+    },
+    "lighting/lightmaps.json": {
+      "bytes": 3416,
+      "sha256": "6a7417fd77359a88de8af68625022770dd8acb867be7bdc722392c13e6b060c6"
+    },
+    "lighting/selected-work-lamps-512.exr": {
+      "bytes": 621616,
+      "sha256": "47ab20f1c3a811d906af24f759e8c3e2db3d4612782b3cce3773517cae5eca14"
+    },
+    "lighting/selected-work-shadow-512.exr": {
+      "bytes": 133504,
+      "sha256": "bd429653c0bffa192f223a68ed66cc11ab97822208e00dff0612f0785a8da413"
+    },
+    "lighting/selected-work-sun-512.exr": {
+      "bytes": 506168,
+      "sha256": "f882d729b3c6a8b824f648d00dfc62d63de71b9ae230994d31eb600a06cea716"
+    },
+    "lighting/work-bays-lamps-512.exr": {
+      "bytes": 1045079,
+      "sha256": "bfd818f9f013610ec58a7f30101e88c640414328213c5c1c77ce54d531f5cc33"
+    },
+    "lighting/work-bays-shadow-512.exr": {
+      "bytes": 283352,
+      "sha256": "5817ba97c66eb17ae1c3cda8cd62b8b83988a40dc20006a9c79c7a042d1e98e6"
+    },
+    "lighting/work-bays-sun-512.exr": {
+      "bytes": 733891,
+      "sha256": "4568a54ba8f40ad25fae11cb551dbc23015866989565ffd015198cc23ae60485"
     },
     "models/backdrop.glb": {
       "bytes": 2245656,
       "sha256": "0c683f40499d8147a99d4feec56e03ee1af25a8741b3d510c0dba05b685b6115"
     },
     "models/courtyard-sakura.glb": {
-      "bytes": 1010924,
-      "sha256": "f0b0c23945ecf0af270f26b0741234f261d7881b8c1d5c47b0cebc50e311cc4d"
+      "bytes": 1037020,
+      "sha256": "8a03c4b73833e49749b5fd43d52bb50188005451c4af7ff7700ef12894e26ce1"
     },
     "models/courtyard.glb": {
-      "bytes": 11877256,
-      "sha256": "9cba6f3c58c1082ff0abaef57b230a77e67aa679645aaeab46088b5a9275ea65"
+      "bytes": 13311904,
+      "sha256": "a805fffbe10601809642d4ce0c9344c71046d831f83e24e6d46e49af5415ec6a"
     },
     "models/steppe-towers.glb": {
       "bytes": 43848,
@@ -133,7 +185,12 @@
     "keyboardBindings": 16,
     "textAnchors": 33,
     "cameraSamples": 1193,
-    "foregroundPrimitives": 421
+    "courtyardPrimitives": 420,
+    "courtyardAoPrimitives": 391,
+    "bakedLightReceiverNodes": 249,
+    "bakedLightPrimitives": 335,
+    "bakedLightAtlasFiles": 15,
+    "bakedLightResolution": 512
   },
   "sceneModels": [
     "models/courtyard.glb",
@@ -152,6 +209,8 @@
       "environment/sky-116/ny.png",
       "environment/sky-116/pz.png",
       "environment/sky-116/nz.png"
-    ]
-  }
+    ],
+    "bakedLighting": "lighting/lightmaps.json"
+  },
+  "bakedLighting": "lighting/lightmaps.json"
 }

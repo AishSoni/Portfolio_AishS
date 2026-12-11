@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "sourceScene": "Main",
+  "sourceFrame": 1,
+  "sourceBlendSha256": "61d6dc82510cb931523d42420aa76b691e8541afc8eb12dd29f0a0df7e251672",
+  "receiverModels": [
+    "models/courtyard.glb",
+    "models/courtyard-sakura.glb"
+  ],
+  "binding": "primitive.extras.stairwellLightmap",
+  "uvConvention": "glTF TEXCOORD_n. For Three.js EXRLoader with default flipY:false use vec2(uv.x,1.0-uv.y).",
+  "colorSpace": "linear-srgb",
+  "format": "OpenEXR ZIP RGBA half float",
+  "passes": {
+    "sun": {
+      "components": "rgb",
+      "meaning": "Neutral-albedo direct sun with cast shadows included; do not multiply by sunVisibility again."
+    },
+    "sunVisibility": {
+      "components": "r",
+      "meaning": "Sun transmittance 0..1; sample only for shadow mask or if applying live sun instead of baked sun RGB."
+    },
+    "lamps": {
+      "components": "rgb",
+      "meaning": "Neutral-albedo direct non-Sun lighting, including lamp shadows; no world/GI/emissive lighting."
+    }
+  },
+  "lights": {
+    "sun": [
+      "Backdrop / Sunset key"
+    ],
+    "lamps": [
+      "02 / kiosk strip spill.001",
+      "04 / display wall wash.001",
+      "05 / pools over repair bench.001",
+      "05 / propagation tint.001",
+      "06 / grazing archive spill.001",
+      "07 / warm window seat spill.001",
+      "08 / gallery threshold glow.001",
+      "Rain station / gauge pool.001",
+      "Kiosk / bounced light under canopy.001",
+      "Booth / warm ceiling spill.001",
+      "Booth / soft side lamp spill.001",
+      "04 Studio / soft task bounce.001",
+      "Daylight / cool skylight fill.001",
+      "Daylight / sky bounce under north lid.001",
+      "Daylight / warm floor-and-canopy bounce.001"
+    ]
+  },
+  "receiverNodes": 249,
+  "receiverPrimitives": 335,
+  "zones": {
+    "entry": {
+      "label": "Entry and canopy",
+      "textures": {
+        "sun": "lighting/entry-sun-512.exr",
+        "sunVisibility": "lighting/entry-shadow-512.exr",
+        "lamps": "lighting/entry-lamps-512.exr"
+      }
+    },
+    "commons": {
+      "label": "Commons and stair",
+      "textures": {
+        "sun": "lighting/commons-sun-512.exr",
+        "sunVisibility": "lighting/commons-shadow-512.exr",
+        "lamps": "lighting/commons-lamps-512.exr"
+      }
+    },
+    "work-bays": {
+      "label": "Work bays and gallery",
+      "textures": {
+        "sun": "lighting/work-bays-sun-512.exr",
+        "sunVisibility": "lighting/work-bays-shadow-512.exr",
+        "lamps": "lighting/work-bays-lamps-512.exr"
+      }
+    },
+    "selected-work": {
+      "label": "Selected Work detail",
+      "textures": {
+        "sun": "lighting/selected-work-sun-512.exr",
+        "sunVisibility": "lighting/selected-work-shadow-512.exr",
+        "lamps": "lighting/selected-work-lamps-512.exr"
+      }
+    },
+    "contact-landing": {
+      "label": "Contact landing detail",
+      "textures": {
+        "sun": "lighting/contact-landing-sun-512.exr",
+        "sunVisibility": "lighting/contact-landing-shadow-512.exr",
+        "lamps": "lighting/contact-landing-lamps-512.exr"
+      }
+    }
+  },
+  "resolution": 512,
+  "bake": {
+    "engine": "Cycles",
+    "device": "OPTIX",
+    "samples": 128,
+    "authoredSunAngleRadians": 0.019198622554540634,
+    "bakeSunAngleRadians": 0.001745329238474369
+  },
+  "exportProcessing": {
+    "sourceResolution": 1024,
+    "filter": "linear 2x2 box",
+    "geometryAndUVsUnchanged": true
+  }
+}

@@ -26,5 +26,6 @@
     "environment/sky-116/ny.png",
     "environment/sky-116/pz.png",
     "environment/sky-116/nz.png"
-  ]
+  ],
+  "bakedLighting": "lighting/lightmaps.json"
 }

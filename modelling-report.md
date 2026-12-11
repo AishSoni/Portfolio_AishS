@@ -1,6 +1,6 @@
 # The Stairwell — Modelling Report
 
-**Status:** `Main` is the editable Blender source. The [browser asset bundle](public/assets/stairwell/README.md) is installed at `public/assets/stairwell/` and includes the courtyard, backdrop, sakura, Steppe towers, and original skybox. The export retained the existing batching and did not modify the master. The [mobile benchmark](experiments/mobile-bench/README.md) and its [backdrop review](experiments/mobile-bench/BACKDROP-REVIEW.md) are separate from Blender's compositor and from the installed asset bundle. Production renderer integration, Phone (1) validation, and final portrait framing remain open. Nothing was deployed by this handoff.
+**Status:** `Main` is the editable Blender source. The [browser asset bundle](public/assets/stairwell/README.md) includes the courtyard, backdrop, sakura, Steppe towers, original skybox, and one 512 px set of static direct-light maps. The portfolio's Desktop preset uses the bake. The 512 px export does not change Blender's source bake, GLBs, ambient occlusion, geometry, sky, or light settings. Phone (1) validation and matching the Blender cel palette remain open. Nothing was deployed by this handoff.
 
 | Item | Source of truth |
 |---|---|
@@ -9,7 +9,7 @@
 | Walkthrough camera | `Walkthrough / distance-paced camera.001` is the   source. The official scene renders through `Backdrop / Walkthrough camera · long range`; all 1,193 transforms and focal lengths match the   source. |
 | Creative brief | [Design document](design.md) · [Journey](journey.md) |
 | Geometry evidence | [Installed pass 2 sweep](profiling/courtyard-optimization-pass2-browser.csv) · [Strategy comparisons](profiling/courtyard-optimization-pass2-strategies.csv) · [Batch membership](profiling/courtyard-optimization-pass2-batch-groups.csv). Previous: [pass 1](profiling/courtyard-optimization-pass1-browser.csv) · [Detail Pass scout](profiling/performance-check-2.md) · [pre-ivy stops](profiling/courtyard-geometry-budget.csv) · [pre-ivy objects](profiling/courtyard-object-budget.csv) · [measurement notes](profiling/performance-check-1.md) · [approved-ivy proxy A/B](profiling/courtyard-approved-ivy-browser.csv). |
-| Browser asset handoff | [Bundle README](public/assets/stairwell/README.md) · [Manifest](public/assets/stairwell/manifest.json) · [Runtime bindings](public/assets/stairwell/camera/bindings.json) |
+| Browser asset handoff | [Bundle README](public/assets/stairwell/README.md) · [Manifest](public/assets/stairwell/manifest.json) · [Runtime bindings](public/assets/stairwell/camera/bindings.json) · [Lightmap index](public/assets/stairwell/lighting/lightmaps.json) |
 | Camera implementation data | [Browser-ready Y-up rail](public/assets/stairwell/camera/rail.csv) · [Stops, lens and clipping metadata](public/assets/stairwell/camera/rail.json) · [Historical Blender-space benchmark reference](profiling/courtyard-camera-path-approved-ivy.csv) |
 
 ## 1. Environment and modelling decisions
@@ -30,7 +30,7 @@ The official scene uses Eevee. `ViewLayer` contains one render-enabled Sun and 1
 ### Installed baked courtyard ambient occlusion
 
 - Cycles (OptiX) baked 281 static courtyard meshes together, using a 0.85 m radius and three packed 1024×1024 linear AO atlases. `Courtyard AO UV` is separate from the original UVs. Transparent cutouts, display surfaces, and the distant backdrop were excluded.
-- In Eevee, `Courtyard baked occlusion` carries the baked value to the existing compositor. `Courtyard AO strength` defaults to 0.27 and only affects the fill in the shadow band. Set it to 0 to restore the pre-bake look. The current GLBs carry the AO as standard `occlusionTexture` inputs on UV channels 0, 1 or 2; standard Three.js materials can use them. The custom cel fixture does not yet apply this AO to its ambient term.
+- In Eevee, `Courtyard baked occlusion` carries the baked value to the existing compositor. `Courtyard AO strength` defaults to 0.27 and only affects the fill in the shadow band. Set it to 0 to restore the pre-bake look. The current GLBs carry AO as standard `occlusionTexture` on UV channels 0, 1 or 2. The portfolio's `prepareForeground` hooks it into indirect diffuse only; the new lightmaps are separate direct-light inputs.
 - Reopened the saved master, checked geometry, existing UVs, packed images, camera and sky, and rendered six before/after frames. At f97, setting AO to 0 reproduced the pre-bake render to within a one-level change in a single channel of one pixel. The one pre-AO recovery ZIP is `PortfolioSolarPunk before AO 66b75ddf4bf4.zip` in the Stairwell Backdrop Review recovery folder.
 - **Rebake after scene edits:** Refreshed all three packed atlases and the 281 AO UVs from the edited master. The existing AO compositor, material bindings, and   UVs were preserved. With AO off, all six before/after control frames matched pixel-for-pixel. Recovery: `PortfolioSolarPunk before AO rebake 227304804666.zip`.
 
@@ -182,16 +182,30 @@ The [asset bundle](public/assets/stairwell/README.md) is exported from `Main` �
 | `models/courtyard.glb` + `models/courtyard-sakura.glb` | Foreground and sakura, as siblings in the same world space. The models carry packed textures and AO; the courtyard also holds the decal atlas and interaction bindings. |
 | `models/backdrop.glb` + `models/steppe-towers.glb` | Landscape, procedural skyline and separate Steppe ring. The GLBs have unlit fallback materials. Use `environment/backdrop.json` for masks, palettes and layer settings; disable depth writes for blended rings and render them farthest to nearest. |
 | `environment/lighting.json` + `environment/fleet-motion.json` | Original sky panorama or six cubemap faces, sunset light metadata, and the sampled fleet motion. Load one sky representation, not both. |
+| [`lighting/lightmaps.json`](public/assets/stairwell/lighting/lightmaps.json) + `lighting/*.exr` | Direct sun with shadows, separate sun visibility, and direct illumination from all 15 non-Sun lights. Five UV zones, one 512×512 map per zone and pass. No higher-resolution variants in the portfolio. |
 | `camera/rail.csv`, `camera/rail.json`, `camera/bindings.json` | Sampled Y-up poses and FOV, stop metadata, and exact mesh, control and text IDs. |
-| `textures/kiosk/`, `licenses/` | Two kiosk portrait inputs and asset source/attribution notices. |
+| `textures/kiosk/`, [`LICENSES.md`](public/assets/stairwell/LICENSES.md) | Two kiosk portrait inputs and asset source/attribution notices. |
 
-**Verified:** All four GLBs were checked in Khronos glTF Validator with zero errors and warnings and loaded in Three.js r187. The check covered all 16 keyboard bindings, 33 text anchors and 1,193 camera samples. The courtyard was also smoke-tested in the existing cel fixture using its visor cutout approximation. This is not full Eevee look parity, complete interactivity, or a phone performance result.
+**Verified:** All four unchanged GLBs passed Khronos glTF Validator with zero errors and warnings and loaded in Three.js r187. The check covered the 16 keyboard bindings, 33 text anchors and 1,193 rail samples. All 15 portfolio lightmaps decode at 512×512; the live Desktop render fetches only the 10 direct-light maps. Matched 1K/0.5K views showed softer fine leaf shadows and booth shadow edges at 0.5K, with comparable overall lighting. These checks do not establish cel look parity or phone performance.
 
 | Remaining work | Acceptance check |
 |---|---|
-| **Integrate the runtime look** | Keep the backdrop out of the foreground ink pass, apply GLB AO to ambient fill using the correct texture channel, and handle the smoke-tinted visor in a transparency pass if preserving its blend. Add runtime lighting, haze, and bloom as needed. |
+| **Match the Blender cel palette** | The web surface renderer already replaces matching live direct-diffuse lighting on bound receivers. The cel composite still bands the finished lit image rather than choosing cool shade and warm sun from the sun/shadow signal. Any parity pass should preserve ambient AO, backdrop haze and ink exclusion, emissive materials (including the intentionally magenta rail), and live lighting on unbound surfaces. |
 | **Wire website interactions and content** | Use the bindings for kiosk portrait effects, project displays and confirmation, projector menu, timeline, photo wall, gallery entry and Contact. Supply the final graphics and text from the website rather than baking them into Blender. The [Render Room experiment](experiments/scene/README.md) remains separate. |
 | **Verify the complete route and device budget** | Check approach, holds and exits on desktop and portrait, through final framing, accessibility/touch targets and real Phone (1) profiling. Preserve the bundled asset credits. |
+
+### Direct light bake: coverage and Three.js integration
+
+Cycles isolated the frame-1 Sun and the 15 non-Sun lights against neutral albedo. The non-Sun lights were enabled for their own bake, not re-enabled in the Eevee Beauty render. The baked `sun` RGB includes cast shadows; `sunVisibility.r` is a separate visibility mask (0 blocked, 1 clear on surfaces facing the sun); `lamps` RGB includes the non-Sun lights and their shadows. These passes exclude world lighting, indirect bounce and mesh emission. There are **249 receiver nodes / 335 material primitives** in `courtyard.glb` and `courtyard-sakura.glb`. Unbound materials and moving props retain dynamic lighting. AO remains its own map and affects ambient fill, not the baked direct terms.
+
+**1K rebake:** Cycles OptiX, 128 samples. Separate atlas space for the Selected Work wall/worktop and Contact landing preserves sharper shadow detail with smaller maps. Only the temporary bake Sun used a 0.10° angle to approximate the authored harder Eevee shadow; the live Sun's settings were not changed. The new UVs and maps are installed in the open Blender scene, unsaved.
+
+**Portfolio export:** The approved 512 px set is a linear 2×2 downsample of the 1K Cycles bake. It preserves the UV layout, receiver coverage, linear HDR range, and renderer settings. The 1K sources are not served with the portfolio.
+
+1. Use `GLTFLoader` for the four GLBs. Read `environment/lighting.json` → `bakedLighting` to locate `lighting/lightmaps.json`. Resolve texture paths beneath `/assets/stairwell/`.
+2. For each bound mesh, use `gltf.parser.associations` to get the original mesh/primitive indices. Read `primitive.extras.stairwellLightmap` for `{ zone, texCoord }`. In Three.js r187 those three channels are `uv1`, `uv2`, and `uv3`; don't assume the AO, albedo, or lightmap UVs are interchangeable. Use `EXRLoader`, leave the loaded texture's `flipY` false, and sample at `vec2(u, 1.0 - v)`. The EXRs are linear half-float, so don't apply an sRGB decode or clamp the HDR values before shading.
+3. In the foreground surface shader, start with `albedo * (sunRGB * sunGain + lampsRGB * lampGain)` replacing the corresponding live direct-diffuse terms **only on bound primitives**. Keep ambient fill and its AO, emission, and independently tuned specular separate. If using a live sun instead, apply `sunVisibility.r` to that sun only and omit baked sun RGB. Multiplying baked sun RGB by visibility again double-applies the shadow. No extra full-screen pass is needed.
+4. Use the single **512×512** set on all devices. The 15 EXRs total **7.56 MiB** on disk, down from **22.91 MiB** at 1K. The 10 loaded sun and lamp maps total **6.70 MiB** (previously **20.65 MiB**). Only load the separate visibility maps for code that uses them. See the [Three.js loader example and shader notes](public/assets/stairwell/README.md#using-the-baked-lights-in-threejs).
 
 ## 7. Three.js test priorities
 

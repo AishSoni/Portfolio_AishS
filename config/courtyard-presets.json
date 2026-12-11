@@ -81,6 +81,10 @@
         "enabled": true,
         "radius": 12,
         "opacity": 45
+      },
+      "bakedLighting": {
+        "enabled": true,
+        "lampGain": 0.18
       }
     }
   },
@@ -128,6 +132,10 @@
         "enabled": false,
         "radius": 16,
         "opacity": 45
+      },
+      "bakedLighting": {
+        "enabled": false,
+        "lampGain": 0.18
       }
     }
   }
