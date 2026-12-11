@@ -48,7 +48,7 @@
     ]
   },
   "receiverNodes": 249,
-  "receiverPrimitives": 335,
+  "receiverPrimitives": 338,
   "zones": {
     "entry": {
       "label": "Entry and canopy",
@@ -89,6 +89,14 @@
         "sunVisibility": "lighting/contact-landing-shadow-512.exr",
         "lamps": "lighting/contact-landing-lamps-512.exr"
       }
+    },
+    "stair-rotor-reverse": {
+      "label": "Stair plaster and wind rotor reverse faces",
+      "textures": {
+        "sun": "lighting/stair-rotor-reverse-sun-512.exr",
+        "sunVisibility": "lighting/stair-rotor-reverse-shadow-512.exr",
+        "lamps": "lighting/stair-rotor-reverse-lamps-512.exr"
+      }
     }
   },
   "resolution": 512,
@@ -103,5 +111,63 @@
     "sourceResolution": 1024,
     "filter": "linear 2x2 box",
     "geometryAndUVsUnchanged": true
+  },
+  "reverseFaceBake": {
+    "zone": "stair-rotor-reverse",
+    "sourceBlendSha256": "31cf2c3499ebda8b607529504fe34698b5e9380567a79c06a9f81aa4f6e69d09",
+    "baseCourtyardSha256": "a805fffbe10601809642d4ce0c9344c71046d831f83e24e6d46e49af5415ec6a",
+    "bake": {
+      "engine": "Cycles",
+      "device": "OPTIX",
+      "samples": 128,
+      "resolution": 512,
+      "sourceFrame": 1,
+      "authoredSunAngleRadians": 0.019198622554540634,
+      "bakeSunAngleRadians": 0.001745329238474369
+    },
+    "primitives": [
+      {
+        "node": "P2 / 024 / Commons",
+        "frontPrimitive": 0,
+        "reversePrimitive": 1,
+        "triangles": 1206,
+        "vertices": 2392
+      },
+      {
+        "node": "Oculus east / Wind rotor",
+        "frontPrimitive": 3,
+        "reversePrimitive": 6,
+        "triangles": 48,
+        "vertices": 96
+      },
+      {
+        "node": "Oculus east / Wind rotor",
+        "frontPrimitive": 4,
+        "reversePrimitive": 7,
+        "triangles": 54,
+        "vertices": 112
+      }
+    ],
+    "stairDensityRepack": {
+      "texelsPerMeter": 58,
+      "otherStairChartScale": 0.9,
+      "panelTriangles": 120,
+      "originalStairTriangles": 1206,
+      "atlasResolution": 512,
+      "panelBox": [
+        491.93634033203125,
+        76.54705810546875
+      ],
+      "rotorProtectedTexels": 2965,
+      "bake": {
+        "engine": "Cycles",
+        "device": "OPTIX",
+        "samples": 128,
+        "resolution": 512,
+        "sourceFrame": 1,
+        "authoredSunAngleRadians": 0.019198622554540634,
+        "bakeSunAngleRadians": 0.001745329238474369
+      }
+    }
   }
 }

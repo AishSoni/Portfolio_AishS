@@ -9,8 +9,8 @@
       "sha256": "0b5f0c79329570c36428131c1713a1bab4b42287b4ab2103c4d904cefd8bb3d7"
     },
     "README.md": {
-      "bytes": 7370,
-      "sha256": "7e1b3453bcf18fcb004e630b91b8ddd613640dda177808906e262ce01b76d6c0"
+      "bytes": 7992,
+      "sha256": "aaf134bf1c72c75c3dd18673041bf8f7ce1f331f678123f22b1e9f0e2dd9a709"
     },
     "camera/bindings.json": {
       "bytes": 10736,
@@ -125,8 +125,8 @@
       "sha256": "f0319aa8d2b019793047a6d0eb13df6afeb872a2aa3dcf60b744be7589cf9fc4"
     },
     "lighting/lightmaps.json": {
-      "bytes": 3416,
-      "sha256": "6a7417fd77359a88de8af68625022770dd8acb867be7bdc722392c13e6b060c6"
+      "bytes": 5343,
+      "sha256": "2b3cc56ae3260438e6fc4db3d08015a837da13df7fa3a1bf01715f8f2c48cc33"
     },
     "lighting/selected-work-lamps-512.exr": {
       "bytes": 621616,
@@ -139,6 +139,18 @@
     "lighting/selected-work-sun-512.exr": {
       "bytes": 506168,
       "sha256": "f882d729b3c6a8b824f648d00dfc62d63de71b9ae230994d31eb600a06cea716"
+    },
+    "lighting/stair-rotor-reverse-lamps-512.exr": {
+      "bytes": 431303,
+      "sha256": "063fe71b46f7f50adee9ee708992de5b9328790312aa2adc713f3ef0fcf75e5a"
+    },
+    "lighting/stair-rotor-reverse-shadow-512.exr": {
+      "bytes": 116698,
+      "sha256": "3b9d846033e46031f7b04233e94b0341ba489aaad3b9f969ef9105ad3d950d79"
+    },
+    "lighting/stair-rotor-reverse-sun-512.exr": {
+      "bytes": 402798,
+      "sha256": "ceb59fcac563e09a94da3ca02316f79d0df41dd48c555fafe250dd36d6259cb6"
     },
     "lighting/work-bays-lamps-512.exr": {
       "bytes": 1045079,
@@ -161,8 +173,8 @@
       "sha256": "8a03c4b73833e49749b5fd43d52bb50188005451c4af7ff7700ef12894e26ce1"
     },
     "models/courtyard.glb": {
-      "bytes": 13311904,
-      "sha256": "a805fffbe10601809642d4ce0c9344c71046d831f83e24e6d46e49af5415ec6a"
+      "bytes": 13447232,
+      "sha256": "ce9a695e8ad0a816482761349a8bbf1de488bf6ea3951948add6b93d8476841f"
     },
     "models/steppe-towers.glb": {
       "bytes": 43848,
@@ -185,11 +197,11 @@
     "keyboardBindings": 16,
     "textAnchors": 33,
     "cameraSamples": 1193,
-    "courtyardPrimitives": 420,
-    "courtyardAoPrimitives": 391,
+    "courtyardPrimitives": 423,
+    "courtyardAoPrimitives": 394,
     "bakedLightReceiverNodes": 249,
-    "bakedLightPrimitives": 335,
-    "bakedLightAtlasFiles": 15,
+    "bakedLightPrimitives": 338,
+    "bakedLightAtlasFiles": 18,
     "bakedLightResolution": 512
   },
   "sceneModels": [

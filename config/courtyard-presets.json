@@ -63,8 +63,8 @@
         "silhouetteStrength": 0.86,
         "depthThreshold": 0.017,
         "depthSoftness": 0.033,
-        "creaseWidth": 1.1,
-        "creaseStrength": 0.66,
+        "creaseWidth": 1.85,
+        "creaseStrength": 0.78,
         "creaseThreshold": 0.09,
         "creaseSoftness": 0.15,
         "wobble": 0
