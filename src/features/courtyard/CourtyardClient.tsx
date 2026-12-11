@@ -45,6 +45,7 @@ export default function CourtyardClient({ presets }: { presets: RenderPresets })
     return () => { active = false; };
   }, [attempt, presets, session, store]);
 
+  useEffect(() => session?.connectLighting(), [session]);
   useEffect(() => () => clearTimeout(retryTimer.current), []);
 
   const failCanvasStartup = useCallback((message = "WebGL could not start. Retry to open the Courtyard.") => {

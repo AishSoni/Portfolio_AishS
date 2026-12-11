@@ -46,6 +46,12 @@ export const bloomRanges = [
   ["size", "Size", 0, 5, 0.05],
 ] as const satisfies readonly TuningRange[];
 
+export const bakedLightmapResolution = 512;
+export const bakedLampRanges = [
+  ["lampGain", "Lamp spill", 0, 1, 0.01],
+] as const satisfies readonly TuningRange[];
+export const defaultBakedLighting = { enabled: false, lampGain: 0.18 } as const;
+
 export const ortonRadiusLimit = 64;
 export const ortonRanges = [
   ["radius", "Blur radius (buffer px)", 2, ortonRadiusLimit, 1],

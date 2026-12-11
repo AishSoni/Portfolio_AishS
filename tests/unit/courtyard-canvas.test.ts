@@ -32,6 +32,7 @@ beforeEach(() => {
     scene: new Scene(),
     bindings: new Map(),
     aoStrength: { value: 1 },
+    loadLighting: vi.fn().mockResolvedValue({ lampGain: { value: 0.18 }, apply: vi.fn(), dispose: vi.fn() }),
     rail: { near: 0.1, far: 100, length: 1, track: [], stops: [{ id: "crossroads", u: 1, frame: 1 }] },
   });
   container = document.createElement("div");

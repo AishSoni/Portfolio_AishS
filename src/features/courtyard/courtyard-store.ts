@@ -6,6 +6,7 @@ export interface CourtyardState {
   message: string;
   section: StopId;
   contextVersion: number;
+  bakedLighting: "off" | "loading" | "on" | "failed";
 }
 
 export function createCourtyardStore() {
@@ -14,6 +15,7 @@ export function createCourtyardStore() {
     message: "Loading the Courtyard…",
     section: "kiosk",
     contextVersion: 0,
+    bakedLighting: "off",
   }));
 }
 

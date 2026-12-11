@@ -4,6 +4,7 @@ type Pair = [number, number];
 export interface LightingExport {
   worldAsset: string;
   sun: { directionOfTravel: Triple; colorLinear: Triple; energyBlender: number }[];
+  bakedLighting?: string;
 }
 
 export interface SkylineLayer {

@@ -9,6 +9,7 @@ export type PresetName = (typeof presetNames)[number];
 type CelValues = Record<(typeof celRanges | typeof inkRanges)[number][0], number> & { inkTint: string };
 export type CelTuning = Readonly<CelValues & { view: number }>;
 export type BloomTuning = Readonly<Record<(typeof bloomRanges)[number][0], number> & { tint: string }>;
+export type BakedLightingTuning = Readonly<{ lampGain: number }>;
 export type OrtonTuning = Readonly<Record<(typeof ortonRanges)[number][0], number> & { enabled: boolean }>;
 
 export type RenderSettings = {
@@ -19,6 +20,8 @@ export type RenderSettings = {
   snapMargins: RailSnapMargins;
   cel: boolean;
   bloom: boolean;
+  bakedLighting: boolean;
+  bakedLightingTuning: BakedLightingTuning;
   celTuning: CelTuning;
   bloomTuning: BloomTuning;
   ortonTuning: OrtonTuning;
@@ -31,6 +34,7 @@ export type RenderPreset = {
     cel: CelValues & { enabled: boolean };
     bloom: BloomTuning & { enabled: boolean };
     orton: OrtonTuning;
+    bakedLighting: BakedLightingTuning & { enabled: boolean };
   };
 };
 export type RenderPresets = Record<PresetName, RenderPreset>;
@@ -38,9 +42,10 @@ export type RenderPresets = Record<PresetName, RenderPreset>;
 export function loadRenderSettings({ rendering, camera, effects }: RenderPreset): RenderSettings {
   const { enabled: cel, ...celTuning } = effects.cel;
   const { enabled: bloom, ...bloomTuning } = effects.bloom;
+  const { enabled: bakedLighting, ...bakedLightingTuning } = effects.bakedLighting;
   return {
     ...rendering, ...camera, cel, bloom, celTuning: { ...celTuning, view: 0 }, bloomTuning,
-    ortonTuning: effects.orton,
+    ortonTuning: effects.orton, bakedLighting, bakedLightingTuning,
   };
 }
 
@@ -54,7 +59,8 @@ export function activePostEffects(settings: RenderSettings) {
 }
 
 export function toRenderPreset(settings: RenderSettings): RenderPreset {
-  const { fps, dpr, speed, verticalFov, snapMargins, cel, bloom, celTuning, bloomTuning, ortonTuning } = settings;
+  const { fps, dpr, speed, verticalFov, snapMargins, cel, bloom, celTuning, bloomTuning, ortonTuning,
+    bakedLighting, bakedLightingTuning } = settings;
   const { view: _preview, ...celValues } = celTuning;
   return {
     rendering: { fps, dpr },
@@ -63,6 +69,7 @@ export function toRenderPreset(settings: RenderSettings): RenderPreset {
       cel: { enabled: cel, ...celValues },
       bloom: { enabled: bloom, ...bloomTuning },
       orton: ortonTuning,
+      bakedLighting: { enabled: bakedLighting, ...bakedLightingTuning },
     },
   };
 }

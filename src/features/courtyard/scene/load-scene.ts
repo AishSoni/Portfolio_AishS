@@ -4,6 +4,7 @@ import {
 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { parseRail, type RailExport } from "../rail/rail";
+
 import { addLandscapeHaze, makeSky, skylineMaterial } from "../rendering/shaders/backdrop";
 import { prepareForeground } from "../rendering/shaders/surface";
 import { indexNodes, resolveBindings } from "./bindings";
@@ -75,8 +76,13 @@ export async function loadCourtyard() {
     });
   }
   const rail = parseRail(csv, metadata);
-  const aoStrength = prepareForeground(loadedModels.slice(0, foregroundModels.length).map((model) => model.scene));
-  return { scene, rail, bindings, aoStrength };
+  const foreground = loadedModels.slice(0, foregroundModels.length);
+  const aoStrength = prepareForeground(foreground.map((model) => model.scene));
+  const loadLighting = async () => {
+    const { loadBakedLighting } = await import("./baked-lighting");
+    return loadBakedLighting(foreground, lighting.bakedLighting, aoStrength);
+  };
+  return { scene, rail, bindings, aoStrength, loadLighting };
 }
 
 export type CourtyardAssets = Awaited<ReturnType<typeof loadCourtyard>>;

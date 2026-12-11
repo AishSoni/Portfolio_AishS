@@ -29,6 +29,7 @@ export class CourtyardSession {
   benchmarking = false;
   worldSuspended = false;
   syncVisibility?: () => void;
+  private syncLighting?: () => void;
 
   constructor(
     readonly assets: CourtyardAssets, readonly store: CourtyardStore,
@@ -36,6 +37,57 @@ export class CourtyardSession {
   ) {
     this.rail = new RailController(assets.rail);
     this.settings = loadRenderSettings(presets[defaultPreset]);
+  }
+
+  setSettings(settings: RenderSettings) {
+    const lightingChanged = this.settings.bakedLighting !== settings.bakedLighting ||
+      this.settings.bakedLightingTuning !== settings.bakedLightingTuning;
+    this.settings = settings;
+    if (lightingChanged) this.syncLighting?.();
+  }
+
+  connectLighting() {
+    let active = true;
+    let pending = false;
+    let lighting: Awaited<ReturnType<CourtyardAssets["loadLighting"]>> | undefined;
+    this.syncLighting = () => {
+      const { lampGain } = this.settings.bakedLightingTuning;
+      if (!this.settings.bakedLighting) {
+        lighting?.apply(false);
+        this.store.setState({ bakedLighting: "off" });
+        return;
+      }
+      if (lighting) {
+        lighting.lampGain.value = lampGain;
+        lighting.apply(true);
+        this.store.setState({ bakedLighting: "on" });
+        return;
+      }
+      this.store.setState({ bakedLighting: "loading" });
+      if (pending) return;
+      pending = true;
+      this.assets.loadLighting().then((loaded) => {
+        pending = false;
+        if (!active) {
+          loaded.dispose();
+          return;
+        }
+        lighting = loaded;
+        this.syncLighting?.();
+      }).catch((error: unknown) => {
+        pending = false;
+        if (!active || !this.settings.bakedLighting) return;
+
+        console.error("[Courtyard] Could not load baked lighting.", error);
+        this.store.setState({ bakedLighting: "failed" });
+      });
+    };
+    this.syncLighting();
+    return () => {
+      active = false;
+      this.syncLighting = undefined;
+      lighting?.dispose();
+    };
   }
 
   // A later flat view can keep control even if the retained WebGL world recovers.

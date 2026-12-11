@@ -47,6 +47,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
   const [saveMessage, setSaveMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const status = useStore(session.store, (state) => state.status);
+  const lighting = useStore(session.store, (state) => state.bakedLighting);
   const perf = usePerf((state) => state.log);
   const renderer = useRef<WebGLRenderer>(null);
   const spector = useRef<InstanceType<typeof import("spectorjs").Spector>>(null);
@@ -114,7 +115,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
   function update(next: Partial<RenderSettings>) {
     runner.current?.invalidate("Render settings changed.");
     const value = { ...session.settings, ...next };
-    session.settings = value;
+    session.setSettings(value);
     setSettings(value);
   }
 
@@ -239,7 +240,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
       {!!recentSpikes.length && <p>Recent spikes: {recentSpikes.map((sample) =>
         `${sample.ms.toFixed(1)} ms at ${place(sample)}`).join("; ")}</p>}
       <div className="perf-actions">
-        <button disabled={!canUse || !frame} onClick={() => {
+        <button disabled={!canUse || !frame || (settings.bakedLighting && lighting !== "on")} onClick={() => {
           const current = latest.current;
           if (current) runner.current?.start({
             preset, settings: session.settings,
@@ -256,7 +257,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
   return (
     <>
       <aside className="perf-left" aria-label="Shader and camera controls">
-        <ShaderControls settings={settings} saved={savedSettings} update={update} />
+        <ShaderControls settings={settings} saved={savedSettings} lighting={lighting} update={update} />
         <CameraControls rail={session.rail} progress={last?.u ?? session.rail.progress} camera={settings}
           saved={savedPreset.camera} preset={preset} presetControl={presetControl} update={update}
           canPreview={canUse} save={saveControl} />

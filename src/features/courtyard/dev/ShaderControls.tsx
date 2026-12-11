@@ -1,7 +1,8 @@
 import {
-  bloomRanges, celPreviewModes, celRanges, inkRanges, ortonRanges, type TuningRange,
+  bakedLampRanges, bakedLightmapResolution, bloomRanges, celPreviewModes, celRanges, inkRanges, ortonRanges, type TuningRange,
 } from "../render-preset-constants";
-import type { BloomTuning, CelTuning, OrtonTuning, RenderSettings } from "../render-presets";
+import type { CourtyardState } from "../courtyard-store";
+import type { BakedLightingTuning, BloomTuning, CelTuning, OrtonTuning, RenderSettings } from "../render-presets";
 import SettingRow from "./SettingRow";
 
 type NumericKey<T> = { [K in keyof T]: T[K] extends number ? K : never }[keyof T] & string;
@@ -26,12 +27,15 @@ function ShaderRanges<T>({
   ));
 }
 
-export default function ShaderControls({ settings, saved, update }: {
+export default function ShaderControls({ settings, saved, lighting, update }: {
   settings: RenderSettings;
   saved: RenderSettings;
+  lighting: CourtyardState["bakedLighting"];
   update: (change: Partial<RenderSettings>) => void;
 }) {
-  const { celTuning, bloomTuning, ortonTuning } = settings;
+  const { celTuning, bloomTuning, ortonTuning, bakedLightingTuning } = settings;
+  const changeLighting = (change: Partial<BakedLightingTuning>) =>
+    update({ bakedLightingTuning: { ...bakedLightingTuning, ...change } });
   const changeCel = (change: Partial<CelTuning>) => update({ celTuning: { ...celTuning, ...change } });
   const changeBloom = (change: Partial<BloomTuning>) => update({ bloomTuning: { ...bloomTuning, ...change } });
   const changeOrton = (change: Partial<OrtonTuning>) => update({ ortonTuning: { ...ortonTuning, ...change } });
@@ -41,6 +45,25 @@ export default function ShaderControls({ settings, saved, update }: {
 
   return (
     <>
+      <details className="perf-panel perf-shaders">
+        <summary>Baked lighting</summary>
+        <SettingRow label="Enable baked lighting" resetDisabled={settings.bakedLighting === saved.bakedLighting}
+          onReset={() => update({ bakedLighting: saved.bakedLighting })}>
+          <input type="checkbox" checked={settings.bakedLighting}
+            onChange={(event) => update({ bakedLighting: event.currentTarget.checked })} />
+        </SettingRow>
+        <fieldset>
+          <legend>{bakedLightmapResolution} px lightmaps</legend>
+          <ShaderRanges ranges={bakedLampRanges} values={bakedLightingTuning} saved={saved.bakedLightingTuning}
+            change={changeLighting} disabled={lighting !== "on"} />
+        </fieldset>
+        <small role="status">
+          {lighting === "loading" && "Loading the sun and lamp maps…"}
+          {lighting === "failed" && "Could not load the maps. Live lighting is active; toggle off and on to retry."}
+          {lighting === "on" && "Baked sun, lamp spill, and cast shadows are active."}
+          {lighting === "off" && "Live lighting is active."}
+        </small>
+      </details>
       <details className="perf-panel perf-shaders">
         <summary>Cel shader</summary>
         <SettingRow label="Enable cel shader" resetDisabled={settings.cel === saved.cel}

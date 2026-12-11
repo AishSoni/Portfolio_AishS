@@ -4,6 +4,8 @@ export const assetBase = "/assets/stairwell/";
 export const foregroundModels = ["courtyard", "courtyard-sakura"] as const;
 export const sceneModels = [...foregroundModels, "backdrop", "steppe-towers"] as const;
 
+export const bakedLightmapUvAttributes = ["uv", "uv1", "uv2", "uv3"] as const;
+
 export const sceneLighting = {
   sunEnergyScale: 0.65,
   sunDistance: 50,

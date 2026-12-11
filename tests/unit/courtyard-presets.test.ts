@@ -47,9 +47,28 @@ test.each([{ enabled: "true" }, { radius: 65 }, { opacity: -1 }])(
   },
 );
 
+test("baked lighting defaults off for old presets and retains a saved override", () => {
+  const { bakedLighting: _bakedLighting, ...effects } = parseRenderPreset(presets.Desktop).effects;
+  const legacy = { ...presets.Desktop, effects };
+  const settings = loadRenderSettings(parseRenderPreset(legacy));
+  expect(settings.bakedLighting).toBe(false);
+  expect(parseRenderPreset({ ...legacy, effects: { ...effects, bakedLighting: true } }).effects.bakedLighting)
+    .toEqual({ enabled: true, lampGain: 0.18 });
+  const tuned = { lampGain: 0.35 } as const;
+  for (const sunDetail of ["mobile", "full"]) {
+    const old = { ...legacy, effects: { ...effects, bakedLighting: { enabled: true, ...tuned, sunDetail } } };
+    expect(parseRenderPreset(old).effects.bakedLighting).toEqual({ enabled: true, ...tuned });
+  }
+  expect(parseRenderPreset(toRenderPreset({ ...settings, bakedLighting: true, bakedLightingTuning: tuned })).effects.bakedLighting)
+    .toEqual({ enabled: true, ...tuned });
+  expect(() => parseRenderPreset({ ...legacy, effects: { ...effects, bakedLighting: "true" } })).toThrow("effects.bakedLighting");
+  expect(() => parseRenderPreset({ ...legacy, effects: { ...effects, bakedLighting: { enabled: true, ...tuned, lampGain: 2 } } }))
+    .toThrow("lampGain");
+});
+
 test("Orton Effect runs only after Bloom in the final cel image", () => {
   const preset = parseRenderPreset(presets.Desktop);
-  const settings = { ...loadRenderSettings(preset), cel: true, bloom: true };
+  const settings = { ...loadRenderSettings(preset), cel: true, bloom: true, ortonTuning: defaultOrtonTuning };
   expect(activePostEffects(settings)).toEqual({ bloom: true, orton: undefined });
 
   const ortonTuning = { ...settings.ortonTuning, enabled: true, opacity: 45 };

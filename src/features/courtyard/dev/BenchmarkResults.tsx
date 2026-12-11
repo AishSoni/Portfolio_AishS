@@ -38,6 +38,9 @@ export default function BenchmarkResults({ state }: { state: BenchmarkState }) {
       </p>
       <p>
         {settings.cel ? `Cel${bloom ? " + Bloom" : ""}${orton ? " + Orton Effect" : ""}` : "Simple"}
+        {" · "}{settings.bakedLighting
+          ? `Baked lighting (${settings.bakedLightingTuning.lampGain} lamp spill)`
+          : "Live lighting"}
         {" · "}{settings.verticalFov === null ? "Exported FoV" : `${settings.verticalFov}° FoV`}
         {" · "}{travelSpeed} m/s ({settings.speed} m/s cap)
       </p>

@@ -5,7 +5,8 @@ import {
   defaultRailSnapMargins, railSnapMarginLimits, stopIds, type RailSnapMargins,
 } from "../features/courtyard/rail/rail-constants";
 import {
-  bloomRanges, celRanges, defaultOrtonTuning, fpsLocks, inkRanges, ortonRanges, presetLimits, type TuningRange,
+  bakedLampRanges, bloomRanges, celRanges, defaultBakedLighting, defaultOrtonTuning,
+  fpsLocks, inkRanges, ortonRanges, presetLimits, type TuningRange,
 } from "../features/courtyard/render-preset-constants";
 import type { PresetName, RenderPreset, RenderPresets } from "../features/courtyard/render-presets";
 import { presetPath, presetTintPattern } from "./preset-constants";
@@ -35,6 +36,15 @@ function tint(value: unknown, key: string) {
 function tuning<K extends string>(effect: Record<string, unknown>, ranges: readonly TuningRange<K>[]) {
   const entries = ranges.map(([key, , min, max]) => [key, bounded(effect[key], key, min, max)]);
   return Object.fromEntries(entries) as Record<K, number>;
+}
+
+function parseBakedLighting(value: unknown): RenderPreset["effects"]["bakedLighting"] {
+  if (value === undefined) return defaultBakedLighting;
+  if (typeof value === "boolean") return { ...defaultBakedLighting, enabled: value };
+  const path = "effects.bakedLighting";
+  const baked = object(value, path);
+  // Existing presets may include a sunDetail key; the export now has one resolution.
+  return { enabled: enabled(baked.enabled, path), ...tuning(baked, bakedLampRanges) };
 }
 
 function snapMargins(value: unknown): RailSnapMargins {
@@ -89,6 +99,7 @@ export function parseRenderPreset(value: unknown): RenderPreset {
         enabled: enabled(orton.enabled, "effects.orton"),
         ...tuning(orton, ortonRanges),
       },
+      bakedLighting: parseBakedLighting(effects.bakedLighting),
     },
   };
 }
