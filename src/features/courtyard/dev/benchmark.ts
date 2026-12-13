@@ -11,6 +11,7 @@ export type CaptureSettings = {
   bufferWidth: number;
   bufferHeight: number;
   effectiveDpr: number;
+  pacing: ObservedFrame["pacing"];
 };
 
 export interface BenchmarkResult {
@@ -47,8 +48,9 @@ export function createBenchmark(session: CourtyardSession, publish: (value: Benc
       if (!run) return;
       const { capture } = run;
       if (capture.settings !== session.settings || frame.width !== capture.width || frame.height !== capture.height ||
-          frame.bufferWidth !== capture.bufferWidth || frame.bufferHeight !== capture.bufferHeight) {
-        this.invalidate("Render settings or viewport changed.");
+          frame.bufferWidth !== capture.bufferWidth || frame.bufferHeight !== capture.bufferHeight ||
+          frame.pacing.fps !== capture.pacing.fps || frame.pacing.stride !== capture.pacing.stride) {
+        this.invalidate("Render settings, viewport, or frame pacing changed.");
         return;
       }
       if (!run.intervals) {

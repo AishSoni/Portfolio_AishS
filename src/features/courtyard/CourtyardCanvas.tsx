@@ -10,6 +10,7 @@ import type { CourtyardSession } from "./session";
 import { connectRailInput } from "./rail/input";
 import { createFrameLoop } from "./rendering/frame-loop";
 import { createPipeline, type RenderCounters } from "./rendering/pipeline";
+import { createGpuBacklogProbe } from "./rendering/webgl/backlog";
 
 const diagnostics = process.env.NEXT_PUBLIC_COURTYARD_DEV === "1";
 const Inspection = diagnostics
@@ -57,7 +58,7 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
       else failStartup(message);
     }
 
-    const loop = createFrameLoop(() => session.settings.fps, (now, elapsedMs) => {
+    const loop = createFrameLoop(() => session.settings, () => session.preset, (now, elapsedMs, pacing) => {
       if (store.getState().status === "failed") {
         loop.stop();
         return;
@@ -88,7 +89,7 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
         };
       }
       try {
-        if (viewport.dpr !== settings.dpr) setDpr(settings.dpr);
+        if (viewport.dpr !== pacing.dpr) setDpr(pacing.dpr);
         if (!validating) {
           observer?.beforeFrame();
           const speed = session.benchmarking ? Math.min(settings.speed, benchmarkMaxSpeed) : settings.speed;
@@ -111,7 +112,7 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
           hasValidatedFrame = true;
           if (diagnostics) console.info(`[Courtyard WebGL #${attempt}] Validated ${
             store.getState().status === "recovering" ? "restored" : "first"
-          } frame.`, { buffer: [context.drawingBufferWidth, context.drawingBufferHeight], dpr: settings.dpr });
+          } frame.`, { buffer: [context.drawingBufferWidth, context.drawingBufferHeight], dpr: pacing.dpr });
           store.setState({ status: "ready", message: "", section: rail.section });
           if (session.worldSuspended) loop.stop();
         } else if (store.getState().section !== rail.section) {
@@ -120,20 +121,21 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
         if (observer && counters && !validating) {
           observer.afterFrame({
             ...counters, now, elapsedMs, cpuMs: performance.now() - start,
-            width: size.width, height: size.height, fov: camera.fov,
+            width: size.width, height: size.height, fov: camera.fov, pacing,
           });
         }
+        return true;
       } catch (error) {
         console.error(`[Courtyard WebGL #${attempt}] ${validating ? "First frame" : "Render"} failed.`, {
           status: store.getState().status,
-          viewport: [size.width, size.height], dpr: settings.dpr, cel: settings.cel, bloom: settings.bloom, error,
+          viewport: [size.width, size.height], dpr: pacing.dpr, cel: settings.cel, bloom: settings.bloom, error,
         });
         fail("The Courtyard could not render. Retry to reopen this view.");
       } finally {
         renderFrame.current = undefined;
         gl.debug.onShaderError = original;
       }
-    });
+    }, "fenceSync" in context ? createGpuBacklogProbe(context) : undefined);
 
     function syncVisibility() {
       if (document.hidden || (session.worldSuspended && !needsValidation)) {

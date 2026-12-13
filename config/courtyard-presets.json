@@ -1,7 +1,7 @@
 {
   "Desktop": {
     "rendering": {
-      "fps": 60,
+      "fps": "auto",
       "dpr": 2
     },
     "camera": {

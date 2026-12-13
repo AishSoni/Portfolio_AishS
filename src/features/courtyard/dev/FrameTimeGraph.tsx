@@ -24,7 +24,7 @@ export default function FrameTimeGraph({ samples, fps, running }: {
         <span>{latest ? `${latest.ms.toFixed(1)} ms${running ? "" : " · Paused"}` : "Waiting for frames"}</span>
       </figcaption>
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Last ${windowSeconds} seconds, 0 to ${scale} milliseconds`}>
-        <title>Actual intervals between rendered frames</title>
+        <title>Actual intervals between render callbacks</title>
         <line x1="0" y1={y(budget)} x2={width} y2={y(budget)} className="perf-budget-line" />
         <polyline points={points} className="perf-frame-line" />
         {latest && <circle cx={width - 2} cy={y(latest.ms)} r="2" />}

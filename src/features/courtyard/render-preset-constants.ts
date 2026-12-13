@@ -1,5 +1,10 @@
-export const fpsLocks = [24, 30, 60, 72, 90, 120, 144] as const;
+export const fpsLocks = [24, 30, 60, 72, 90, 120, 144, "auto"] as const;
 export const presetNames = ["Desktop", "Mobile"] as const;
+
+export const autoFpsRange = {
+  Desktop: { min: 45, max: 72 },
+  Mobile: { min: 30, max: 60 },
+} as const;
 
 export const presetLimits = {
   dpr: { min: 0.5, max: 3, step: 0.1 },

@@ -2,6 +2,7 @@ import type { WebGLRenderer } from "three";
 import type { CourtyardStore } from "./courtyard-store";
 import { RailController } from "./rail/controller";
 import { loadRenderSettings, type PresetName, type RenderPresets, type RenderSettings } from "./render-presets";
+import type { FramePacing } from "./rendering/auto-frame-pacing";
 import type { MeasurePass, RenderCounters } from "./rendering/pipeline";
 import type { CourtyardAssets } from "./scene/load-scene";
 
@@ -12,6 +13,7 @@ export interface ObservedFrame extends RenderCounters {
   width: number;
   height: number;
   fov: number;
+  pacing: FramePacing;
 }
 
 export interface FrameObserver {
@@ -25,6 +27,7 @@ export interface FrameObserver {
 export class CourtyardSession {
   readonly rail: RailController;
   settings: RenderSettings;
+  preset: PresetName;
   observer?: FrameObserver;
   benchmarking = false;
   worldSuspended = false;
@@ -36,13 +39,15 @@ export class CourtyardSession {
     readonly presets: RenderPresets, readonly defaultPreset: PresetName,
   ) {
     this.rail = new RailController(assets.rail);
+    this.preset = defaultPreset;
     this.settings = loadRenderSettings(presets[defaultPreset]);
   }
 
-  setSettings(settings: RenderSettings) {
+  setSettings(settings: RenderSettings, preset = this.preset) {
     const lightingChanged = this.settings.bakedLighting !== settings.bakedLighting ||
       this.settings.bakedLightingTuning !== settings.bakedLightingTuning;
     this.settings = settings;
+    this.preset = preset;
     if (lightingChanged) this.syncLighting?.();
   }
 

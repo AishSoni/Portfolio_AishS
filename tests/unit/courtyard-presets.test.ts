@@ -1,9 +1,42 @@
-import { expect, test } from "vitest";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, test, vi } from "vitest";
 import presets from "../../config/courtyard-presets.json";
 import { defaultRailSnapMargins } from "../../src/features/courtyard/rail/rail-constants";
 import { defaultOrtonTuning } from "../../src/features/courtyard/render-preset-constants";
 import { activePostEffects, loadRenderSettings, toRenderPreset } from "../../src/features/courtyard/render-presets";
-import { parseRenderPreset } from "../../src/server/courtyard-presets";
+import { parseRenderPreset, readCourtyardPresets, saveCourtyardPreset } from "../../src/server/courtyard-presets";
+
+const fixture = vi.hoisted(() => ({ presetPath: "" }));
+
+vi.mock(import("../../src/server/preset-constants"), async (importOriginal) => ({
+  ...await importOriginal(),
+  get presetPath() { return fixture.presetPath; },
+}));
+
+test("saves and reloads Auto independently for both presets", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "courtyard-presets-"));
+  fixture.presetPath = join(directory, "courtyard-presets.json");
+  try {
+    await writeFile(fixture.presetPath, JSON.stringify(presets));
+    const original = await readCourtyardPresets();
+    for (const name of ["Desktop", "Mobile"] as const) {
+      const settings = loadRenderSettings(original[name]);
+      expect(settings.fps).toBe(presets[name].rendering.fps);
+      const next = toRenderPreset({ ...settings, fps: "auto" });
+      await saveCourtyardPreset(name, parseRenderPreset(next));
+      const reloaded = await readCourtyardPresets();
+      expect(loadRenderSettings(reloaded[name]).fps).toBe("auto");
+      expect(reloaded[name].rendering.dpr).toBe(settings.dpr);
+      if (name === "Desktop") expect(reloaded.Mobile).toEqual(original.Mobile);
+      expect(() => parseRenderPreset({ ...next, rendering: { ...next.rendering, fps: "72" } })).toThrow("rendering.fps");
+    }
+    expect((await readCourtyardPresets()).Desktop.rendering.fps).toBe("auto");
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
 
 test("rail margins use defaults for older presets and round-trip independent overrides", () => {
   const desktop = { ...presets.Desktop, camera: { speed: 4, verticalFov: null } };

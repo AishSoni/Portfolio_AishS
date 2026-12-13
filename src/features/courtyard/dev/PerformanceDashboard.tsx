@@ -5,9 +5,9 @@ import { usePerf } from "r3f-perf";
 import type { WebGLRenderer } from "three";
 import { useStore } from "zustand";
 import { presetFile, presetSaveEndpoint } from "../courtyard-constants";
-import { fpsLocks, presetLimits, presetNames } from "../render-preset-constants";
+import { autoFpsRange, fpsLocks, presetLimits, presetNames } from "../render-preset-constants";
 import {
-  activePostEffects, loadRenderSettings, toRenderPreset, type FpsLock, type PresetName, type RenderPresets, type RenderSettings,
+  activePostEffects, loadRenderSettings, toRenderPreset, type PresetName, type RenderPresets, type RenderSettings,
 } from "../render-presets";
 import type { CourtyardSession, FrameObserver, ObservedFrame } from "../session";
 import { createGpuTiming } from "../rendering/webgl/timing";
@@ -112,16 +112,18 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
     };
   }, [session]);
 
-  function update(next: Partial<RenderSettings>) {
+  function update(next: Partial<RenderSettings>, profile = preset) {
     runner.current?.invalidate("Render settings changed.");
     const value = { ...session.settings, ...next };
-    session.setSettings(value);
+    session.setSettings(value, profile);
+    latest.current = null;
+    setSnapshot(undefined);
     setSettings(value);
   }
 
   function loadPreset(name: PresetName) {
     selectPreset(name);
-    update(loadRenderSettings(savedPresets[name]));
+    update(loadRenderSettings(savedPresets[name]), name);
     setSaveMessage("");
   }
 
@@ -176,6 +178,8 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
   const recentTime = recent.reduce((sum, sample) => sum + sample.ms, 0);
   const recentFps = recentTime > 0 ? 1000 * recent.length / recentTime : null;
   const frame = snapshot?.frame;
+  const pacing = frame?.pacing;
+  const targetFps = settings.fps === "auto" ? pacing?.fps ?? autoFpsRange[preset].max : settings.fps;
   const effects = activePostEffects(settings);
   const savedPreset = savedPresets[preset];
   const savedSettings = loadRenderSettings(savedPreset);
@@ -204,8 +208,11 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
         {presetControl}
         <SettingRow label="FPS lock" resetDisabled={settings.fps === savedSettings.fps}
           onReset={() => update({ fps: savedSettings.fps })}>
-          <select value={settings.fps} onChange={(event) => update({ fps: Number(event.currentTarget.value) as FpsLock })}>
-            {fpsLocks.map((fps) => <option key={fps}>{fps}</option>)}
+          <select value={settings.fps} onChange={(event) => {
+            const fps = fpsLocks.find((lock) => String(lock) === event.currentTarget.value);
+            if (fps !== undefined) update({ fps });
+          }}>
+            {fpsLocks.map((fps) => <option key={fps} value={fps}>{fps === "auto" ? "Auto" : fps}</option>)}
           </select>
         </SettingRow>
         <SettingRow label="DPR" resetDisabled={settings.dpr === savedSettings.dpr}
@@ -222,6 +229,10 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
         <dt>Render path</dt><dd>{settings.cel ? "Cel" : "Simple"} · {passes.join(", ")}</dd>
         <dt>Viewport / buffer</dt><dd>{frame ? `${frame.width} × ${frame.height} / ${frame.bufferWidth} × ${frame.bufferHeight}` : "—"}</dd>
         <dt>Effective DPR / FoV</dt><dd>{frame ? `${frame.effectiveDpr.toFixed(2)} / ${frame.fov.toFixed(1)}°` : "—"}</dd>
+        <dt>Browser cadence</dt><dd>{pacing?.browserHz === undefined ? "Measuring…" : `${pacing.browserHz.toFixed(1)} Hz`}</dd>
+        <dt>FPS target</dt><dd>{Number(targetFps.toFixed(1))} · {
+          pacing?.stride ? `Every ${pacing.stride === 1 ? "refresh" : `${pacing.stride} refreshes`}` : "Average cap"
+        }</dd>
         <dt>Stop / position</dt><dd>{last ? place(last) : "—"}</dd>
         <dt>FPS: last {recentFpsWindowMs / 1000} s / avg</dt><dd>{stats && recentFps !== null ? `${recentFps.toFixed(1)} / ${stats.averageFps.toFixed(1)}` : "—"}</dd>
         <dt>p50 / p95 / p99</dt><dd>{stats ? `${stats.p50.toFixed(1)} / ${stats.p95.toFixed(1)} / ${stats.p99.toFixed(1)} ms` : "—"}</dd>
@@ -245,7 +256,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
           if (current) runner.current?.start({
             preset, settings: session.settings,
             width: current.width, height: current.height, bufferWidth: current.bufferWidth,
-            bufferHeight: current.bufferHeight, effectiveDpr: current.effectiveDpr,
+            bufferHeight: current.bufferHeight, effectiveDpr: current.effectiveDpr, pacing: current.pacing,
           });
         }}>Run benchmark</button>
         <button disabled={!canUse} onClick={captureFrame}>Capture frame</button>
@@ -263,7 +274,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
           canPreview={canUse} save={saveControl} />
       </aside>
       <aside className="perf-right" aria-label="Courtyard performance tools">
-        <FrameTimeGraph samples={samples} fps={settings.fps} running={status === "ready"} />
+        <FrameTimeGraph samples={samples} fps={targetFps} running={status === "ready"} />
         {dashboard}
       </aside>
     </>

@@ -33,7 +33,8 @@ export default function BenchmarkResults({ state }: { state: BenchmarkState }) {
         <polyline points={points} stroke="#ead19d" strokeWidth="1.3" fill="none" />
       </svg>
       <p>
-        {capture.preset} · {settings.fps} cap · {capture.width} × {capture.height} CSS px
+        {capture.preset} · {Number(capture.pacing.fps.toFixed(1))} FPS cap{settings.fps === "auto" && " (Auto)"}
+        {" · "}{capture.width} × {capture.height} CSS px
         {" · "}{capture.bufferWidth} × {capture.bufferHeight} buffer · {capture.effectiveDpr} DPR
       </p>
       <p>

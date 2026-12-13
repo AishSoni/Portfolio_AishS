@@ -120,10 +120,12 @@ Keep the named **Desktop** and **Mobile** presets and their setting defaults in 
 | **Path slider** | Place the camera by distance along the full path. Show progress as 0–100%, with the kiosk pose at the start and the test-only closing view at the end. The live slider position is transient, not a saved preset value. |
 | **Shader checkbox** | On uses the Courtyard cel renderer; off bypasses it and uses the simple render path on the same scene, camera, and DPR for comparison. This is the world shader toggle, not a kiosk effect toggle. |
 | **Post-effect checkboxes** | One checkbox per independently bypassable post effect actually implemented in Base. Turning a pass off skips its work; it does not merely hide its output. No separate tuning controls. |
-| **FPS lock** | Offer only **24, 30, 60, 72, 90, 120, 144**. Cap rendered cadence without changing camera travel speed or effect timing. A display or device that runs slower may render fewer frames; show the actual cadence alongside the selected cap. |
+| **FPS lock** | Offer **24, 30, 60, 72, 90, 120, 144** and **Auto**. Cap rendered cadence without changing camera travel speed or effect timing. A display or device that runs slower may render fewer frames; show the actual cadence alongside the selected cap. |
 | **DPR** | Set the render pixel ratio through the active preset or a dev override. Show the effective DPR and drawing-buffer dimensions so comparisons can be reproduced. |
 
 Start the FPS cap at the SLO's 60 fps aim for both presets. Leave the production DPR, camera speed, and any mobile FoV override to the Base comparison rather than assigning untested values here.
+
+Auto is saveable per preset. Using the observed browser animation cadence, it chooses the fastest even interval in the Desktop 45–72 FPS or Mobile 30–60 FPS range. If no even interval fits, Auto uses the range ceiling as an average cap. Sustained misses can lower Auto's target to another even interval, then lower effective DPR; recovery waits for sustained headroom. These ranges govern Auto's targets, not the machine's delivered FPS. Show the effective target, browser cadence, DPR, and raw frame times in the dashboard.
 
 ### Frame loop
 
