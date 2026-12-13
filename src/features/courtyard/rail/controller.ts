@@ -1,4 +1,6 @@
 import type { PerspectiveCamera } from "three";
+import type { FovKey } from "../camera-presets";
+import { sampleFov } from "./fov";
 import { sampleRail, travelToward, type Rail, type StopId } from "./rail";
 import {
   brakeSeconds, defaultRailSnapMargins, inputLeadSeconds, metresPerPixel, railSnapBrakeSeconds,
@@ -124,10 +126,10 @@ export class RailController {
     this.target = u;
   }
 
-  apply(camera: PerspectiveCamera, verticalFov: number | null, aspect: number) {
-    const fov = sampleRail(this.rail, this.progress, camera.position, camera.quaternion);
+  apply(camera: PerspectiveCamera, fovKeys: readonly FovKey[], aspect: number) {
+    const exportedFov = sampleRail(this.rail, this.progress, camera.position, camera.quaternion);
     const { near, far } = this.rail;
-    const lens = verticalFov ?? fov;
+    const lens = sampleFov(fovKeys, this.progress, exportedFov);
     if (camera.fov !== lens || camera.aspect !== aspect || camera.near !== near || camera.far !== far) {
       camera.fov = lens;
       camera.aspect = aspect;

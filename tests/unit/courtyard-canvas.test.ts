@@ -4,9 +4,11 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Scene } from "three";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import savedPresets from "../../config/courtyard-presets.json";
+import savedCameraPresets from "../../config/camera-preset.json";
+import savedPresets from "../../config/graphics-preset.json";
 import CourtyardClient from "../../src/features/courtyard/CourtyardClient";
 import { loadCourtyard } from "../../src/features/courtyard/scene/load-scene";
+import { parseCameraPreset } from "../../src/server/camera-presets";
 import { parseRenderPreset } from "../../src/server/courtyard-presets";
 
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
@@ -16,6 +18,10 @@ vi.mock("../../src/features/courtyard/rendering/pipeline", () => ({ createPipeli
 const presets = {
   Desktop: parseRenderPreset(savedPresets.Desktop),
   Mobile: parseRenderPreset(savedPresets.Mobile),
+};
+const cameraPresets = {
+  Desktop: parseCameraPreset(savedCameraPresets.Desktop),
+  Mobile: parseCameraPreset(savedCameraPresets.Mobile),
 };
 
 let container: HTMLDivElement;
@@ -50,7 +56,7 @@ afterEach(async () => {
 
 it("does not report WebGL failure when React mounts the canvas fallback before renderer startup", async () => {
   const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
-  await act(() => root.render(createElement(CourtyardClient, { presets })));
+  await act(() => root.render(createElement(CourtyardClient, { presets, cameraPresets })));
 
   // Real R3F mounts the fallback inside <canvas> even while waiting for layout.
   // A failure callback in that fallback's mount effect used to show Retry here.
@@ -64,7 +70,7 @@ it("retries a rejected WebGL2 startup three times, 500 ms apart, before showing 
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   vi.spyOn(console, "error").mockImplementation(() => {});
-  await act(() => root.render(createElement(CourtyardClient, { presets })));
+  await act(() => root.render(createElement(CourtyardClient, { presets, cameraPresets })));
 
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect")
     .mockReturnValue(new DOMRect(0, 0, 640, 480));

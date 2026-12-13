@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { usePerf } from "r3f-perf";
 import type { WebGLRenderer } from "three";
 import { useStore } from "zustand";
-import { presetFile, presetSaveEndpoint } from "../courtyard-constants";
+import type { CameraPreset } from "../camera-presets";
 import { autoFpsRange, fpsLocks, presetLimits, presetNames } from "../render-preset-constants";
 import {
-  activePostEffects, loadRenderSettings, toRenderPreset, type PresetName, type RenderPresets, type RenderSettings,
+  activePostEffects, loadRenderSettings, toRenderPreset, type PresetName, type RenderSettings,
 } from "../render-presets";
 import type { CourtyardSession, FrameObserver, ObservedFrame } from "../session";
 import { createGpuTiming } from "../rendering/webgl/timing";
@@ -15,6 +15,7 @@ import type { PassName } from "../rendering/pipeline";
 import BenchmarkResults from "./BenchmarkResults";
 import CameraControls from "./CameraControls";
 import FrameTimeGraph from "./FrameTimeGraph";
+import PresetSave from "./PresetSave";
 import SettingRow from "./SettingRow";
 import ShaderControls from "./ShaderControls";
 import { createBenchmark, type BenchmarkState } from "./benchmark";
@@ -41,11 +42,12 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
   const [preset, selectPreset] = useState(session.defaultPreset);
   const [savedPresets, setSavedPresets] = useState(session.presets);
   const [settings, setSettings] = useState(session.settings);
+  const [cameraPreset, selectCameraPreset] = useState(session.defaultPreset);
+  const [savedCameraPresets, setSavedCameraPresets] = useState(session.cameraPresets);
+  const [camera, setCamera] = useState(session.camera);
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [benchmark, setBenchmark] = useState<BenchmarkState>({ status: "idle" });
   const [captureMessage, setCaptureMessage] = useState("");
-  const [saveMessage, setSaveMessage] = useState("");
-  const [saving, setSaving] = useState(false);
   const status = useStore(session.store, (state) => state.status);
   const lighting = useStore(session.store, (state) => state.bakedLighting);
   const perf = usePerf((state) => state.log);
@@ -61,6 +63,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
     let lastPublish = 0;
     let samples: Sample[] = [];
     let activeSettings: RenderSettings | undefined;
+    let activeCamera: CameraPreset | undefined;
     let peak: Snapshot["peak"] | undefined;
     const observer: FrameObserver = {
       connect(gl) {
@@ -84,8 +87,9 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
       afterFrame(frame) {
         latest.current = frame;
         capture.frame(frame);
-        if (activeSettings !== session.settings) {
+        if (activeSettings !== session.settings || activeCamera !== session.camera) {
           activeSettings = session.settings;
+          activeCamera = session.camera;
           samples = [];
           peak = undefined;
         }
@@ -113,7 +117,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
   }, [session]);
 
   function update(next: Partial<RenderSettings>, profile = preset) {
-    runner.current?.invalidate("Render settings changed.");
+    runner.current?.invalidate("Graphics settings changed.");
     const value = { ...session.settings, ...next };
     session.setSettings(value, profile);
     latest.current = null;
@@ -124,29 +128,19 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
   function loadPreset(name: PresetName) {
     selectPreset(name);
     update(loadRenderSettings(savedPresets[name]), name);
-    setSaveMessage("");
   }
 
-  async function savePreset() {
-    setSaving(true);
-    setSaveMessage("");
-    try {
-      const response = await fetch(presetSaveEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: preset, preset: toRenderPreset(session.settings) }),
-      });
-      if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        throw new Error(body.error ?? `Could not save ${preset} (HTTP ${response.status}).`);
-      }
-      setSavedPresets(await response.json() as RenderPresets);
-      setSaveMessage(`Saved ${preset} to ${presetFile}.`);
-    } catch (error) {
-      setSaveMessage(error instanceof Error ? error.message : `Could not save ${preset}.`);
-    } finally {
-      setSaving(false);
-    }
+  function updateCamera(next: Partial<CameraPreset>) {
+    runner.current?.invalidate("Camera settings changed.");
+    session.camera = { ...session.camera, ...next };
+    latest.current = null;
+    setSnapshot(undefined);
+    setCamera(session.camera);
+  }
+
+  function loadCameraPreset(name: PresetName) {
+    selectCameraPreset(name);
+    updateCamera(savedCameraPresets[name]);
   }
 
   async function captureFrame() {
@@ -188,14 +182,8 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
   if (settings.cel) passes.push("Cel composite");
   if (effects.orton) passes.push("Orton Effect");
 
-  const saveControl = process.env.NODE_ENV === "development" && (
-    <div className="perf-preset-save">
-      <button disabled={saving} onClick={savePreset}>{saving ? "Saving…" : `Save ${preset} preset`}</button>
-      {saveMessage && <p>{saveMessage}</p>}
-    </div>
-  );
   const presetControl = (
-    <SettingRow label="Preset" resetDisabled={preset === session.defaultPreset} onReset={() => loadPreset(session.defaultPreset)}>
+    <SettingRow label="Graphics preset" resetDisabled={preset === session.defaultPreset} onReset={() => loadPreset(session.defaultPreset)}>
       <select value={preset} onChange={(event) => loadPreset(event.currentTarget.value as PresetName)}>
         {presetNames.map((name) => <option key={name}>{name}</option>)}
       </select>
@@ -224,7 +212,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
             }} />
         </SettingRow>
       </div>
-      {saveControl && <div aria-live="polite">{saveControl}</div>}
+      <PresetSave kind="graphics" name={preset} value={() => toRenderPreset(session.settings)} onSaved={setSavedPresets} />
       <dl>
         <dt>Render path</dt><dd>{settings.cel ? "Cel" : "Simple"} · {passes.join(", ")}</dd>
         <dt>Viewport / buffer</dt><dd>{frame ? `${frame.width} × ${frame.height} / ${frame.bufferWidth} × ${frame.bufferHeight}` : "—"}</dd>
@@ -254,7 +242,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
         <button disabled={!canUse || !frame || (settings.bakedLighting && lighting !== "on")} onClick={() => {
           const current = latest.current;
           if (current) runner.current?.start({
-            preset, settings: session.settings,
+            preset, settings: session.settings, cameraPreset, camera: session.camera,
             width: current.width, height: current.height, bufferWidth: current.bufferWidth,
             bufferHeight: current.bufferHeight, effectiveDpr: current.effectiveDpr, pacing: current.pacing,
           });
@@ -269,9 +257,17 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
     <>
       <aside className="perf-left" aria-label="Shader and camera controls">
         <ShaderControls settings={settings} saved={savedSettings} lighting={lighting} update={update} />
-        <CameraControls rail={session.rail} progress={last?.u ?? session.rail.progress} camera={settings}
-          saved={savedPreset.camera} preset={preset} presetControl={presetControl} update={update}
-          canPreview={canUse} save={saveControl} />
+        <CameraControls rail={session.rail} progress={last?.u ?? session.rail.progress} camera={camera}
+          saved={savedCameraPresets[cameraPreset]} preset={cameraPreset} update={updateCamera} canPreview={canUse}
+          presetControl={(
+            <SettingRow label="Camera preset" resetDisabled={cameraPreset === session.defaultPreset}
+              onReset={() => loadCameraPreset(session.defaultPreset)}>
+              <select value={cameraPreset} onChange={(event) => loadCameraPreset(event.currentTarget.value as PresetName)}>
+                {presetNames.map((name) => <option key={name}>{name}</option>)}
+              </select>
+            </SettingRow>
+          )}
+          save={<PresetSave kind="camera" name={cameraPreset} value={() => session.camera} onSaved={setSavedCameraPresets} />} />
       </aside>
       <aside className="perf-right" aria-label="Courtyard performance tools">
         <FrameTimeGraph samples={samples} fps={targetFps} running={status === "ready"} />

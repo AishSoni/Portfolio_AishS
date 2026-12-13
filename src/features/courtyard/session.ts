@@ -1,4 +1,5 @@
 import type { WebGLRenderer } from "three";
+import type { CameraPreset, CameraPresets } from "./camera-presets";
 import type { CourtyardStore } from "./courtyard-store";
 import { RailController } from "./rail/controller";
 import { loadRenderSettings, type PresetName, type RenderPresets, type RenderSettings } from "./render-presets";
@@ -27,6 +28,7 @@ export interface FrameObserver {
 export class CourtyardSession {
   readonly rail: RailController;
   settings: RenderSettings;
+  camera: CameraPreset;
   preset: PresetName;
   observer?: FrameObserver;
   benchmarking = false;
@@ -36,11 +38,12 @@ export class CourtyardSession {
 
   constructor(
     readonly assets: CourtyardAssets, readonly store: CourtyardStore,
-    readonly presets: RenderPresets, readonly defaultPreset: PresetName,
+    readonly presets: RenderPresets, readonly cameraPresets: CameraPresets, readonly defaultPreset: PresetName,
   ) {
     this.rail = new RailController(assets.rail);
     this.preset = defaultPreset;
     this.settings = loadRenderSettings(presets[defaultPreset]);
+    this.camera = cameraPresets[defaultPreset];
   }
 
   setSettings(settings: RenderSettings, preset = this.preset) {

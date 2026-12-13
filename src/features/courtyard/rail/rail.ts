@@ -71,7 +71,7 @@ export function buildRail(samples: RailPose[], stops: RailStop[]) {
 
 export type Rail = ReturnType<typeof buildRail>;
 
-export function sampleRail(rail: Rail, u: number, position: Vector3, rotation: Quaternion) {
+export function sampleRail(rail: Rail, u: number, position?: Vector3, rotation?: Quaternion) {
   const { track } = rail;
   let low = 0;
   let high = track.length - 1;
@@ -83,8 +83,8 @@ export function sampleRail(rail: Rail, u: number, position: Vector3, rotation: Q
   const [endU, end] = track[low];
   const [startU, start] = track[Math.max(0, low - 1)];
   const t = endU === startU ? 1 : Math.max(0, Math.min(1, (u - startU) / (endU - startU)));
-  position.lerpVectors(start.position, end.position, t);
-  rotation.slerpQuaternions(start.rotation, end.rotation, t);
+  position?.lerpVectors(start.position, end.position, t);
+  rotation?.slerpQuaternions(start.rotation, end.rotation, t);
   return start.fov + (end.fov - start.fov) * t;
 }
 

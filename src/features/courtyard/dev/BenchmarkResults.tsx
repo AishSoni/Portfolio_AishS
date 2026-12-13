@@ -33,7 +33,8 @@ export default function BenchmarkResults({ state }: { state: BenchmarkState }) {
         <polyline points={points} stroke="#ead19d" strokeWidth="1.3" fill="none" />
       </svg>
       <p>
-        {capture.preset} · {Number(capture.pacing.fps.toFixed(1))} FPS cap{settings.fps === "auto" && " (Auto)"}
+        {capture.preset} graphics · {capture.cameraPreset} camera
+        {" · "}{Number(capture.pacing.fps.toFixed(1))} FPS cap{settings.fps === "auto" && " (Auto)"}
         {" · "}{capture.width} × {capture.height} CSS px
         {" · "}{capture.bufferWidth} × {capture.bufferHeight} buffer · {capture.effectiveDpr} DPR
       </p>
@@ -42,8 +43,8 @@ export default function BenchmarkResults({ state }: { state: BenchmarkState }) {
         {" · "}{settings.bakedLighting
           ? `Baked lighting (${settings.bakedLightingTuning.lampGain} lamp spill)`
           : "Live lighting"}
-        {" · "}{settings.verticalFov === null ? "Exported FoV" : `${settings.verticalFov}° FoV`}
-        {" · "}{travelSpeed} m/s ({settings.speed} m/s cap)
+        {" · "}{capture.camera.fovKeys.some((key) => key.fov !== null) ? "Custom FoV track" : "Exported FoV"}
+        {" · "}{travelSpeed} m/s ({capture.camera.speed} m/s cap)
       </p>
       {orton && <p>
         Orton Effect: {orton.radius} buffer px · {orton.opacity}% Lighten

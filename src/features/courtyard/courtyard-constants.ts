@@ -1,3 +1,4 @@
 export const mobilePresetQuery = "(max-width: 767px) and (pointer: coarse)";
-export const presetFile = "config/courtyard-presets.json";
+export const graphicsPresetFile = "config/graphics-preset.json";
+export const cameraPresetFile = "config/camera-preset.json";
 export const presetSaveEndpoint = "/api/dev/courtyard-presets";

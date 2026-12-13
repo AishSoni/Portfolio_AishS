@@ -1,3 +1,4 @@
+import type { CameraPreset } from "../camera-presets";
 import type { CourtyardSession, ObservedFrame } from "../session";
 import type { PresetName, RenderSettings } from "../render-presets";
 import { summarizeFrameIntervals } from "./frame-metrics";
@@ -6,6 +7,8 @@ import { benchmarkMaxSpeed, benchmarkWarmupMs } from "./performance-constants";
 export type CaptureSettings = {
   preset: PresetName;
   settings: RenderSettings;
+  cameraPreset: PresetName;
+  camera: CameraPreset;
   width: number;
   height: number;
   bufferWidth: number;
@@ -47,10 +50,11 @@ export function createBenchmark(session: CourtyardSession, publish: (value: Benc
     frame(frame: ObservedFrame) {
       if (!run) return;
       const { capture } = run;
-      if (capture.settings !== session.settings || frame.width !== capture.width || frame.height !== capture.height ||
+      if (capture.settings !== session.settings || capture.camera !== session.camera ||
+          frame.width !== capture.width || frame.height !== capture.height ||
           frame.bufferWidth !== capture.bufferWidth || frame.bufferHeight !== capture.bufferHeight ||
           frame.pacing.fps !== capture.pacing.fps || frame.pacing.stride !== capture.pacing.stride) {
-        this.invalidate("Render settings, viewport, or frame pacing changed.");
+        this.invalidate("Graphics, camera, viewport, or frame pacing changed.");
         return;
       }
       if (!run.intervals) {
@@ -71,7 +75,7 @@ export function createBenchmark(session: CourtyardSession, publish: (value: Benc
       session.rail.seek(contact);
       publish({
         status: "complete",
-        result: { intervals, summary, capture, travelSpeed: Math.min(capture.settings.speed, benchmarkMaxSpeed) },
+        result: { intervals, summary, capture, travelSpeed: Math.min(capture.camera.speed, benchmarkMaxSpeed) },
       });
     },
   };

@@ -8,8 +8,6 @@ export const autoFpsRange = {
 
 export const presetLimits = {
   dpr: { min: 0.5, max: 3, step: 0.1 },
-  speed: { min: 0.5, max: 15, step: 0.1 },
-  verticalFov: { min: 20, max: 100, step: 1 },
 } as const;
 
 export const celPreviewModes = [

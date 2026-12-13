@@ -1,27 +1,11 @@
-import { randomUUID } from "node:crypto";
-import { readFile, rename, rm, writeFile } from "node:fs/promises";
-import { presetFile } from "../features/courtyard/courtyard-constants";
-import {
-  defaultRailSnapMargins, railSnapMarginLimits, stopIds, type RailSnapMargins,
-} from "../features/courtyard/rail/rail-constants";
+import { graphicsPresetFile } from "../features/courtyard/courtyard-constants";
 import {
   bakedLampRanges, bloomRanges, celRanges, defaultBakedLighting, defaultOrtonTuning,
   fpsLocks, inkRanges, ortonRanges, presetLimits, type TuningRange,
 } from "../features/courtyard/render-preset-constants";
-import type { PresetName, RenderPreset, RenderPresets } from "../features/courtyard/render-presets";
-import { presetPath, presetTintPattern } from "./preset-constants";
-
-let pendingWrite: Promise<unknown> = Promise.resolve();
-
-function object(value: unknown, key: string): Record<string, unknown> {
-  if (value && typeof value === "object" && !Array.isArray(value)) return value as Record<string, unknown>;
-  throw new Error(`${key} must be an object.`);
-}
-
-function bounded(value: unknown, key: string, min: number, max: number) {
-  if (typeof value === "number" && Number.isFinite(value) && value >= min && value <= max) return value;
-  throw new Error(`${key} must be a number from ${min} to ${max}.`);
-}
+import type { RenderPreset } from "../features/courtyard/render-presets";
+import { graphicsPresetPath, presetTintPattern } from "./preset-constants";
+import { bounded, createPresetStore, object } from "./preset-store";
 
 function enabled(value: unknown, key: string) {
   if (typeof value === "boolean") return value;
@@ -47,26 +31,9 @@ function parseBakedLighting(value: unknown): RenderPreset["effects"]["bakedLight
   return { enabled: enabled(baked.enabled, path), ...tuning(baked, bakedLampRanges) };
 }
 
-function snapMargins(value: unknown): RailSnapMargins {
-  if (value === undefined) return defaultRailSnapMargins;
-  const path = "camera.snapMargins";
-  const margins = object(value, path);
-  const { min, max } = railSnapMarginLimits;
-  return Object.fromEntries(stopIds.map((id) => {
-    const defaults = defaultRailSnapMargins[id];
-    if (margins[id] === undefined) return [id, defaults];
-    const stop = object(margins[id], `${path}.${id}`);
-    return [id, {
-      before: bounded(stop.before === undefined ? defaults.before : stop.before, `${path}.${id}.before`, min, max),
-      after: bounded(stop.after === undefined ? defaults.after : stop.after, `${path}.${id}.after`, min, max),
-    }];
-  })) as RailSnapMargins;
-}
-
 export function parseRenderPreset(value: unknown): RenderPreset {
   const preset = object(value, "Preset");
   const rendering = object(preset.rendering, "rendering");
-  const camera = object(preset.camera, "camera");
   const effects = object(preset.effects, "effects");
   const cel = object(effects.cel, "effects.cel");
   const bloom = object(effects.bloom, "effects.bloom");
@@ -74,15 +41,9 @@ export function parseRenderPreset(value: unknown): RenderPreset {
   const fps = fpsLocks.find((lock) => lock === rendering.fps);
   if (!fps) throw new Error(`rendering.fps must be one of ${fpsLocks.join(", ")}.`);
   if (!Number.isInteger(cel.bands)) throw new Error("effects.cel.bands must be an integer.");
-  const { dpr, speed, verticalFov } = presetLimits;
+  const { dpr } = presetLimits;
   return {
     rendering: { fps, dpr: bounded(rendering.dpr, "rendering.dpr", dpr.min, dpr.max) },
-    camera: {
-      speed: bounded(camera.speed, "camera.speed", speed.min, speed.max),
-      verticalFov: camera.verticalFov === null
-        ? null : bounded(camera.verticalFov, "camera.verticalFov", verticalFov.min, verticalFov.max),
-      snapMargins: snapMargins(camera.snapMargins),
-    },
     effects: {
       cel: {
         enabled: enabled(cel.enabled, "effects.cel"),
@@ -104,34 +65,5 @@ export function parseRenderPreset(value: unknown): RenderPreset {
   };
 }
 
-async function readPresetFile() {
-  try {
-    const file = object(JSON.parse(await readFile(presetPath, "utf8")), "Preset file");
-    const presets: RenderPresets = { Desktop: parseRenderPreset(file.Desktop), Mobile: parseRenderPreset(file.Mobile) };
-    return { file, presets };
-  } catch (cause) {
-    throw new Error(`Could not load ${presetFile}.`, { cause });
-  }
-}
-
-export async function readCourtyardPresets() {
-  const { presets } = await readPresetFile();
-  return presets;
-}
-
-export function saveCourtyardPreset(name: PresetName, value: RenderPreset) {
-  const save = pendingWrite.then(async () => {
-    const { file, presets } = await readPresetFile();
-    const temp = `${presetPath}.${randomUUID()}.tmp`;
-    try {
-      await writeFile(temp, `${JSON.stringify({ ...file, [name]: value }, null, 2)}\n`, { flag: "wx" });
-      await rename(temp, presetPath);
-    } catch (error) {
-      await rm(temp, { force: true }).catch(() => {});
-      throw error;
-    }
-    return { ...presets, [name]: value };
-  });
-  pendingWrite = save.catch(() => {});
-  return save;
-}
+export const { read: readCourtyardPresets, save: saveCourtyardPreset } =
+  createPresetStore(() => graphicsPresetPath, graphicsPresetFile, parseRenderPreset);

@@ -111,13 +111,14 @@ In the cel path, keep the distant backdrop out of the ink pass, use the baked AO
 
 Use the cel effect as a screen-space pass over rendered scene data. Baked sun shadows are not required for Base; revisit them only if performance measurements show a need. The bundle's baked AO is a separate input.
 
-Keep the named **Desktop** and **Mobile** presets and their setting defaults in a separate constants file. Both the public renderer and the dev dashboard read from that file. Dashboard edits are session overrides; they do not rewrite the presets. The controls below are exhaustive for Base.
+Keep **Desktop** and **Mobile** settings in separate [graphics](../config/graphics-preset.json) and [camera](../config/camera-preset.json) preset files. Both the public renderer and the dev dashboard read these files. The dashboard can preview the two presets independently; only the explicit dev save actions write the files.
 
 | Control | Behavior |
 | --- | --- |
-| **FoV** | Use the exported vertical FoV track by default for the initial comparison. A dev override sets vertical FoV in degrees without changing the camera path; clearing it restores the active preset's lens behavior. Update projection on FoV or viewport changes. |
+| **FoV** | Use the exported vertical FoV track when there are no custom keys. Author vertical FoV keys in degrees at normalized path distances and ease between them by distance. Exported keys (`fov: null`) blend to or from the exported track; the route ends are exported by default unless keyed. Update projection on FoV or viewport changes. |
 | **Camera speed cap** | Set the maximum travel speed in scene meters per second for normal scroll and pull-in. Choose the preset values during Base testing. |
 | **Path slider** | Place the camera by distance along the full path. Show progress as 0–100%, with the kiosk pose at the start and the test-only closing view at the end. The live slider position is transient, not a saved preset value. |
+| **Soft-snap bounds** | Set the distances before and after each named stop where the camera can pull in. Save the windows with the camera preset. |
 | **Shader checkbox** | On uses the Courtyard cel renderer; off bypasses it and uses the simple render path on the same scene, camera, and DPR for comparison. This is the world shader toggle, not a kiosk effect toggle. |
 | **Post-effect checkboxes** | One checkbox per independently bypassable post effect actually implemented in Base. Turning a pass off skips its work; it does not merely hide its output. No separate tuning controls. |
 | **FPS lock** | Offer **24, 30, 60, 72, 90, 120, 144** and **Auto**. Cap rendered cadence without changing camera travel speed or effect timing. A display or device that runs slower may render fewer frames; show the actual cadence alongside the selected cap. |

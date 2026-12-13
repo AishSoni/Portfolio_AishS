@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 import BaseLoadingStatus from "./BaseLoadingStatus";
+import type { CameraPresets } from "./camera-presets";
 import CourtyardCanvas from "./CourtyardCanvas";
 import { canvasRetryDelayMs, canvasRetryLimit } from "./canvas-constants";
 import { mobilePresetQuery } from "./courtyard-constants";
@@ -16,7 +17,10 @@ const Dashboard = process.env.NEXT_PUBLIC_COURTYARD_DEV === "1"
   ? dynamic(() => import("./dev/PerformanceDashboard"), { ssr: false })
   : null;
 
-export default function CourtyardClient({ presets }: { presets: RenderPresets }) {
+export default function CourtyardClient({ presets, cameraPresets }: {
+  presets: RenderPresets;
+  cameraPresets: CameraPresets;
+}) {
   const [store] = useState(createCourtyardStore);
   const { status, message } = useStore(store);
   const [session, setSession] = useState<CourtyardSession>();
@@ -35,7 +39,7 @@ export default function CourtyardClient({ presets }: { presets: RenderPresets })
     request.then((assets) => {
       if (!active) return;
       const preset = matchMedia(mobilePresetQuery).matches ? "Mobile" : "Desktop";
-      setSession(new CourtyardSession(assets, store, presets, preset));
+      setSession(new CourtyardSession(assets, store, presets, cameraPresets, preset));
     }).catch((error: unknown) => {
       if (pending.current === request) pending.current = null;
       if (!active) return;
@@ -43,7 +47,7 @@ export default function CourtyardClient({ presets }: { presets: RenderPresets })
       store.setState({ status: "failed", message: "The Courtyard could not load. Check your connection and retry." });
     });
     return () => { active = false; };
-  }, [attempt, presets, session, store]);
+  }, [attempt, presets, cameraPresets, session, store]);
 
   useEffect(() => session?.connectLighting(), [session]);
   useEffect(() => () => clearTimeout(retryTimer.current), []);

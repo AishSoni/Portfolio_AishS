@@ -4,48 +4,6 @@
       "fps": "auto",
       "dpr": 2
     },
-    "camera": {
-      "speed": 9,
-      "verticalFov": null,
-      "snapMargins": {
-        "kiosk": {
-          "before": 0,
-          "after": 0.01
-        },
-        "philosophy": {
-          "before": 0.025,
-          "after": 0.025
-        },
-        "selected-work": {
-          "before": 0.004,
-          "after": 0.004
-        },
-        "more-work": {
-          "before": 0.004,
-          "after": 0.004
-        },
-        "experience": {
-          "before": 0.004,
-          "after": 0.004
-        },
-        "life-beyond": {
-          "before": 0.004,
-          "after": 0.004
-        },
-        "crossroads": {
-          "before": 0.004,
-          "after": 0.004
-        },
-        "contact": {
-          "before": 0.004,
-          "after": 0.004
-        },
-        "closing": {
-          "before": 0.004,
-          "after": 0
-        }
-      }
-    },
     "effects": {
       "cel": {
         "enabled": true,
@@ -59,7 +17,7 @@
         "inkTint": "#1d1922",
         "inkDensity": 1,
         "inkLight": 0.26,
-        "silhouetteWidth": 1.3,
+        "silhouetteWidth": 1.7,
         "silhouetteStrength": 0.86,
         "depthThreshold": 0.017,
         "depthSoftness": 0.033,
@@ -90,12 +48,8 @@
   },
   "Mobile": {
     "rendering": {
-      "fps": 60,
-      "dpr": 1
-    },
-    "camera": {
-      "speed": 3,
-      "verticalFov": null
+      "fps": "auto",
+      "dpr": 1.5
     },
     "effects": {
       "cel": {
@@ -129,12 +83,12 @@
         "size": 1
       },
       "orton": {
-        "enabled": false,
+        "enabled": true,
         "radius": 16,
         "opacity": 45
       },
       "bakedLighting": {
-        "enabled": false,
+        "enabled": true,
         "lampGain": 0.18
       }
     }

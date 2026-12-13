@@ -1,24 +1,24 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { cameraLimits, type CameraPreset } from "../camera-presets";
 import type { RailController } from "../rail/controller";
 import { railPathSliderLimits, railSnapMarginLimits } from "../rail/rail-constants";
 import type { StopId } from "../rail/rail";
-import { presetLimits } from "../render-preset-constants";
-import type { PresetName, RenderPreset } from "../render-presets";
+import type { PresetName } from "../render-presets";
+import FovControls from "./FovControls";
 import SettingRow from "./SettingRow";
 
 const sides = ["before", "after"] as const;
-type CameraSettings = RenderPreset["camera"];
 
 export default function CameraControls({
   rail, progress, camera, saved, preset, presetControl, update, canPreview, save,
 }: {
   rail: RailController;
   progress: number;
-  camera: CameraSettings;
-  saved: CameraSettings;
+  camera: CameraPreset;
+  saved: CameraPreset;
   preset: PresetName;
   presetControl: ReactNode;
-  update: (camera: Partial<CameraSettings>) => void;
+  update: (camera: Partial<CameraPreset>) => void;
   canPreview: boolean;
   save: ReactNode;
 }) {
@@ -26,8 +26,7 @@ export default function CameraControls({
   const firstStop = stops[0].id;
   const [stopId, selectStop] = useState<StopId>(firstStop);
   const [slider, setSlider] = useState<number | null>(null);
-  const fovInput = useRef<HTMLInputElement>(null);
-  const { speed, verticalFov, snapMargins } = camera;
+  const { speed, fovKeys, snapMargins } = camera;
   const center = rail.stopProgress(stopId);
   const current = snapMargins[stopId];
   const start = Math.max(0, center - current.before);
@@ -39,29 +38,21 @@ export default function CameraControls({
     update({ snapMargins: { ...snapMargins, [stopId]: { ...current, [side]: value } } });
   }
 
+  function seek(u: number) {
+    rail.seek(u);
+    setSlider(null);
+  }
+
   return (
     <details className="perf-panel perf-camera" data-courtyard-camera-controls>
       <summary>Camera controls</summary>
       {presetControl}
       <SettingRow label="Speed cap (m/s)" resetDisabled={speed === saved.speed} onReset={() => update({ speed: saved.speed })}>
-        <input type="number" {...presetLimits.speed} value={speed}
+        <input type="number" {...cameraLimits.speed} value={speed}
           onChange={(event) => {
             const value = event.currentTarget.valueAsNumber;
-            if (value >= presetLimits.speed.min && value <= presetLimits.speed.max) update({ speed: value });
+            if (value >= cameraLimits.speed.min && value <= cameraLimits.speed.max) update({ speed: value });
           }} />
-      </SettingRow>
-      <SettingRow label="Vertical FoV (°)" resetDisabled={verticalFov === saved.verticalFov} onReset={() => {
-        if (fovInput.current) fovInput.current.value = String(saved.verticalFov ?? "");
-        update({ verticalFov: saved.verticalFov });
-      }}>
-        <input type="number" {...presetLimits.verticalFov} placeholder="Exported"
-          ref={fovInput} defaultValue={verticalFov ?? ""} key={preset}
-          onChange={(event) => {
-            const value = event.currentTarget.valueAsNumber;
-            if (value >= presetLimits.verticalFov.min && value <= presetLimits.verticalFov.max) update({ verticalFov: value });
-            else if (!event.currentTarget.value) update({ verticalFov: null });
-          }}
-          onBlur={(event) => { event.currentTarget.value = String(verticalFov ?? ""); }} />
       </SettingRow>
       <SettingRow label="Path preview" resetDisabled={!canPreview || position === kiosk}
         onReset={() => {
@@ -78,6 +69,9 @@ export default function CameraControls({
           onKeyUp={() => setSlider(null)} onBlur={() => setSlider(null)} />
         <span className="perf-range-value" aria-hidden="true">{(position * 100).toFixed(2)}%</span>
       </SettingRow>
+      <FovControls key={preset} rail={rail.rail} progress={position} keys={fovKeys} saved={saved.fovKeys}
+        canPreview={canPreview} currentPosition={() => rail.progress} seek={seek}
+        update={(fovKeys) => update({ fovKeys })} />
       <fieldset>
         <legend>Rail snapping</legend>
         <SettingRow label="Stop" resetDisabled={stopId === firstStop} onReset={() => selectStop(firstStop)}>
@@ -100,6 +94,7 @@ export default function CameraControls({
           </SettingRow>
         ))}
         <div className="perf-actions">
+          <button disabled={!canPreview} onClick={() => seek(center)}>Jump to stop</button>
           <button disabled={!canPreview || start === center} onClick={() => rail.previewSnap(start)}>Preview before</button>
           <button disabled={!canPreview || end === center} onClick={() => rail.previewSnap(end)}>Preview after</button>
           <button onClick={() => update({ snapMargins: { ...snapMargins, [stopId]: saved.snapMargins[stopId] } })}>

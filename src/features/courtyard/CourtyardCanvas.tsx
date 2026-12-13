@@ -44,7 +44,7 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
     const input = connectRailInput(
       world.current, rail,
       () => !document.hidden && !session.worldSuspended && !session.benchmarking && store.getState().status === "ready",
-      () => session.settings.speed,
+      () => session.camera.speed,
     );
 
     function fail(message: string) {
@@ -92,10 +92,10 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
         if (viewport.dpr !== pacing.dpr) setDpr(pacing.dpr);
         if (!validating) {
           observer?.beforeFrame();
-          const speed = session.benchmarking ? Math.min(settings.speed, benchmarkMaxSpeed) : settings.speed;
-          rail.step(elapsedMs / 1000, speed, settings.snapMargins);
+          const { speed, snapMargins } = session.camera;
+          rail.step(elapsedMs / 1000, session.benchmarking ? Math.min(speed, benchmarkMaxSpeed) : speed, snapMargins);
         }
-        rail.apply(camera, settings.verticalFov, size.width / size.height);
+        rail.apply(camera, session.camera.fovKeys, size.width / size.height);
         const frame: { counters?: RenderCounters } = {};
         renderFrame.current = () => {
           frame.counters = pipeline.render(session.assets.scene, camera, settings, observer?.measure);

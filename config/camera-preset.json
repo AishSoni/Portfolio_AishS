@@ -1,0 +1,91 @@
+{
+  "Desktop": {
+    "speed": 9,
+    "snapMargins": {
+      "kiosk": {
+        "before": 0,
+        "after": 0.0125
+      },
+      "philosophy": {
+        "before": 0.025,
+        "after": 0.025
+      },
+      "selected-work": {
+        "before": 0.014,
+        "after": 0.011
+      },
+      "more-work": {
+        "before": 0.011,
+        "after": 0.011
+      },
+      "experience": {
+        "before": 0.02,
+        "after": 0.016
+      },
+      "life-beyond": {
+        "before": 0.018,
+        "after": 0.014
+      },
+      "crossroads": {
+        "before": 0.015,
+        "after": 0.01
+      },
+      "contact": {
+        "before": 0.004,
+        "after": 0.004
+      },
+      "closing": {
+        "before": 0.004,
+        "after": 0
+      }
+    },
+    "fovKeys": []
+  },
+  "Mobile": {
+    "speed": 9,
+    "snapMargins": {
+      "kiosk": {
+        "before": 0,
+        "after": 0.1
+      },
+      "philosophy": {
+        "before": 0.025,
+        "after": 0.025
+      },
+      "selected-work": {
+        "before": 0.04,
+        "after": 0.03
+      },
+      "more-work": {
+        "before": 0.02,
+        "after": 0.03
+      },
+      "experience": {
+        "before": 0.04,
+        "after": 0.025
+      },
+      "life-beyond": {
+        "before": 0.025,
+        "after": 0.03
+      },
+      "crossroads": {
+        "before": 0.02,
+        "after": 0.02
+      },
+      "contact": {
+        "before": 0.004,
+        "after": 0.004
+      },
+      "closing": {
+        "before": 0.004,
+        "after": 0
+      }
+    },
+    "fovKeys": [
+      {
+        "u": 0.8661453243390429,
+        "fov": 80
+      }
+    ]
+  }
+}

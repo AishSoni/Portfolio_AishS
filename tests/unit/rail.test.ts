@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { Quaternion, Vector3 } from "three";
+import { PerspectiveCamera, Quaternion, Vector3 } from "three";
 import { RailController } from "../../src/features/courtyard/rail/controller";
 import { defaultRailSnapMargins } from "../../src/features/courtyard/rail/rail-constants";
 import { buildRail, sampleRail, travelToward, type RailPose } from "../../src/features/courtyard/rail/rail";
@@ -38,6 +38,29 @@ const scrollRail = {
   ),
   near: 0.1, far: 100,
 };
+
+test("eases FoV by distance in either direction and falls back to the exported lens outside the keys", () => {
+  const controller = new RailController(scrollRail);
+  const camera = new PerspectiveCamera();
+  const keys = [
+    { u: 0.125, fov: null }, { u: 0.375, fov: 61 },
+    { u: 0.625, fov: 61 }, { u: 0.875, fov: null },
+  ];
+  const positions = [
+    { u: 0, fov: 45 }, { u: 0.125, fov: 45 }, { u: 0.1875, fov: 47.5 },
+    { u: 0.375, fov: 61 }, { u: 0.5, fov: 61 }, { u: 0.8125, fov: 47.5 }, { u: 1, fov: 45 },
+  ];
+  for (const { u, fov } of [...positions, ...positions.toReversed()]) {
+    controller.seek(u);
+    controller.apply(camera, keys, 0.5);
+    expect(camera.fov).toBeCloseTo(fov);
+    expect(camera.position.x).toBeCloseTo(u * 10);
+    expect(camera.aspect).toBe(0.5);
+  }
+  controller.seek(0.5);
+  controller.apply(camera, [], 1.8);
+  expect(camera.fov).toBe(45);
+});
 
 test("fast scroll sheds its excess input and eases out at different FPS caps", () => {
   for (const fps of [24, 60, 144]) {

@@ -1,6 +1,7 @@
 import { isIP } from "node:net";
-import { presetFile } from "../../../../features/courtyard/courtyard-constants";
+import { cameraPresetFile, graphicsPresetFile } from "../../../../features/courtyard/courtyard-constants";
 import { presetNames } from "../../../../features/courtyard/render-preset-constants";
+import { parseCameraPreset, saveCameraPreset } from "../../../../server/camera-presets";
 import { parseRenderPreset, saveCourtyardPreset } from "../../../../server/courtyard-presets";
 import { localIpv4Pattern, maxPresetBodyLength } from "../../../../server/preset-constants";
 
@@ -28,22 +29,31 @@ export async function POST(request: Request) {
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json") {
     return Response.json({ error: "Expected a JSON preset." }, { status: 415 });
   }
-  let name;
-  let preset;
+  let file = graphicsPresetFile;
+  let save: () => Promise<unknown>;
   try {
     const body = await request.text();
     if (body.length > maxPresetBodyLength) return Response.json({ error: "Preset is too large." }, { status: 413 });
     const data = JSON.parse(body);
-    name = presetNames.find((candidate) => candidate === data?.name);
+    const name = presetNames.find((candidate) => candidate === data?.name);
     if (!name) throw new Error("Choose Desktop or Mobile.");
-    preset = parseRenderPreset(data.preset);
+    if (data.kind === "camera") {
+      file = cameraPresetFile;
+      const preset = parseCameraPreset(data.preset);
+      save = () => saveCameraPreset(name, preset);
+    } else if (data.kind === "graphics" || data.kind === undefined) {
+      const preset = parseRenderPreset(data.preset);
+      save = () => saveCourtyardPreset(name, preset);
+    } else {
+      throw new Error("Choose a camera or graphics preset.");
+    }
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : "Invalid preset." }, { status: 400 });
   }
   try {
-    return Response.json(await saveCourtyardPreset(name, preset));
+    return Response.json(await save());
   } catch (error) {
-    console.error(`Could not write ${presetFile}.`, error);
-    return Response.json({ error: `Could not write ${presetFile}. See the dev server log.` }, { status: 500 });
+    console.error(`Could not write ${file}.`, error);
+    return Response.json({ error: `Could not write ${file}. See the dev server log.` }, { status: 500 });
   }
 }
