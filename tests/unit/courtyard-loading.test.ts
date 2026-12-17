@@ -1,8 +1,11 @@
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { collectLoadTiming, summarizeLoad, type TimedLoadEvent } from "../../src/features/courtyard/dev/load-metrics";
 import { planMainGroups } from "../../src/features/courtyard/loading/asset-groups";
 import { LoadCoordinator } from "../../src/features/courtyard/loading/load-coordinator";
+import { loadPortraits } from "../../src/features/courtyard/loading/portraits";
 import { entryStops, resolveSectionEntry } from "../../src/features/courtyard/navigation/section-entry";
+
+afterEach(() => vi.unstubAllGlobals());
 
 it("loads all installed scenery before entry and schedules kiosk portraits separately from other entry views", () => {
   for (const strategy of ["staged", "eager"] as const) {
@@ -43,6 +46,38 @@ it("shares in-flight and successful asset work across groups and retries failure
   loading.ready("baked-lighting");
   loading.invalidateRenderer();
   expect(loading.status("baked-lighting")).toBe("prepared");
+});
+
+it.each([
+  { naturalHeight: 1834, accepted: true },
+  { naturalHeight: 1720, accepted: false },
+])("accepts resolution differences but rejects mismatched portrait framing: $naturalHeight", async ({
+  naturalHeight, accepted,
+}) => {
+  vi.stubGlobal("fetch", async () => Response.json({ portraits: { natural: "/natural", solarpunk: "/solarpunk" } }));
+  vi.stubGlobal("Image", class {
+    width = 0;
+    height = 0;
+    onload?: () => void;
+
+    set src(url: string) {
+      this.width = url === "/natural" ? 1376 : 1086;
+      this.height = url === "/natural" ? naturalHeight : 1448;
+      this.onload?.();
+    }
+
+    async decode() {}
+  });
+
+  const portraits = loadPortraits(new LoadCoordinator(), false);
+  if (accepted) {
+    await expect(portraits).resolves.toMatchObject({
+      natural: { image: { width: 1376, height: naturalHeight } },
+      solarpunk: { image: { width: 1086, height: 1448 } },
+    });
+  } else {
+    await expect(portraits).rejects.toThrow("same canvas aspect ratio");
+  }
 });
 
 it("requires the actual swipe and loader signals and uses wall-clock marks for overlapping work", () => {

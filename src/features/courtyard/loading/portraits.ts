@@ -46,8 +46,14 @@ export async function loadPortraits(load: LoadCoordinator, fixtures: boolean) {
   if (solarpunkResult.status === "rejected") return invalidPair(solarpunkResult.reason);
   const natural = naturalResult.value;
   const solarpunk = solarpunkResult.value;
-  if (!fixtures && (natural.image.width !== solarpunk.image.width || natural.image.height !== solarpunk.image.height)) {
-    return invalidPair(new Error("The kiosk portraits must use the same canvas dimensions."));
+  const naturalImage = natural.image;
+  const solarpunkImage = solarpunk.image;
+  const commonWidth = Math.min(naturalImage.width, solarpunkImage.width);
+  const naturalAspect = naturalImage.height / naturalImage.width;
+  const solarpunkAspect = solarpunkImage.height / solarpunkImage.width;
+  // Allow a one-pixel export rounding difference at the smaller image's width.
+  if (!fixtures && Math.abs(naturalAspect - solarpunkAspect) * commonWidth > 1) {
+    return invalidPair(new Error("The kiosk portraits must use the same canvas aspect ratio."));
   }
   return { natural, solarpunk };
 }
