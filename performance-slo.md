@@ -7,9 +7,11 @@ These are soft production objectives. Benchmark results are comparison baselines
 | Tier | Test conditions | Cold load to first usable hero | Motion |
 |---|---|---|---|
 | Desktop | Aish's PC on fast internet | 8–10 s aim; 15 s soft upper tolerance | 60 fps aim |
-| Mobile | Nothing Phone (1) on Fast 4G: 8.1 Mbps down, 1.35 Mbps up, 165 ms latency | 20 s soft target | 60 fps aim |
+| Mobile | Nothing Phone (1) on the unthrottled home network (~80–100 Mbps) | 20 s soft target | 60 fps aim |
 
 Faster startup is welcome on both tiers.
+
+Chrome Fast 4G (8.1 Mbps down, 1.35 Mbps up, 165 ms latency) is a separate stress test. Record its results separately from the mobile SLO.
 
 ## Startup readiness
 

@@ -75,6 +75,21 @@
 .perf-frame-line { fill: none; stroke: #cedf91; stroke-width: 1.5; }
 .perf-frame-time circle { fill: #cedf91; }
 .perf-graph-key { color: #bfc4ab; }
+.perf-load {
+  position: absolute;
+  z-index: 2;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  width: min(34rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  overflow-wrap: anywhere;
+}
+.perf-load:not([open]) { width: auto; }
+.perf-load-resources { padding-left: 1.3rem; }
+.perf-load-resources li + li { margin-top: 0.55rem; }
+.perf-load .perf-actions { margin-top: 0.6rem; }
+.perf-waterfall { display: block; position: relative; height: 0.25rem; background: #11150f; }
+.perf-waterfall span { position: absolute; height: 100%; min-width: 1px; background: #cedf91; }
 
 @media (max-width: 650px) {
   .perf-panel { padding: 0.45rem 0.5rem; }

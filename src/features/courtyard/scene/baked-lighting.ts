@@ -1,6 +1,8 @@
 import { Mesh, MeshStandardMaterial, type DataTexture } from "three";
 import { EXRLoader } from "three/addons/loaders/EXRLoader.js";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { fetchAsset, loadJson } from "../loading/asset-requests";
+import type { LoadCoordinator } from "../loading/load-coordinator";
 import { bakedLightmapResolution, defaultBakedLighting } from "../render-preset-constants";
 import { prepareSurface, type BakedSurface } from "../rendering/shaders/surface";
 import { assetBase, bakedLightmapUvAttributes } from "./scene-constants";
@@ -41,36 +43,38 @@ function findReceivers(models: GLTF[], index: LightmapIndex) {
   return receivers;
 }
 
-export async function loadBakedLighting(
-  models: GLTF[], indexPath: string | undefined, aoStrength: { value: number },
-) {
+export async function loadBakedMaps(load: LoadCoordinator, indexPath: string | undefined) {
+  const group = "baked-lighting";
   if (!indexPath) throw new Error("No baked lighting index is present in this scene export.");
-  const response = await fetch(assetBase + indexPath);
-  if (!response.ok) throw new Error(`Could not load ${indexPath} (HTTP ${response.status}).`);
-  const index: LightmapIndex = await response.json();
+  const index = await loadJson<LightmapIndex>(load, group, assetBase + indexPath);
   if (index.schemaVersion !== 2 || index.resolution !== bakedLightmapResolution || !index.zones) {
     throw new Error("Unsupported baked lighting index.");
   }
+  const paths = new Set(Object.values(index.zones).flatMap(({ textures }) => [textures.sun, textures.lamps]));
+  const loader = new EXRLoader();
+  const entries = await Promise.all([...paths].map(async (path) => {
+    const url = assetBase + path;
+    const texture = await load.asset(group, url, async () => {
+      const buffer = await (await fetchAsset(url)).arrayBuffer();
+      return load.decode(group, url, () => {
+        const decoded = loader.createDataTexture(buffer);
+        if (decoded.image.width !== index.resolution || decoded.image.height !== index.resolution) {
+          decoded.dispose();
+          throw new Error(`Unexpected baked lightmap resolution for ${path}.`);
+        }
+        return decoded;
+      });
+    });
+    return [path, texture] as const;
+  }));
+  return { index, textures: new Map<string, DataTexture>(entries) };
+}
+
+export function bindBakedLighting(
+  models: GLTF[], { index, textures }: Awaited<ReturnType<typeof loadBakedMaps>>, aoStrength: { value: number },
+) {
   const receivers = findReceivers(models, index);
   if (!receivers.length) throw new Error("The scene has no baked lighting receivers.");
-
-  const paths = new Set(receivers.flatMap(({ paths }) => [paths.sun, paths.lamps]));
-  const loader = new EXRLoader();
-  const textures = new Map<string, DataTexture>();
-  const results = await Promise.allSettled([...paths].map(async (path) => {
-    const texture = await loader.loadAsync(assetBase + path);
-    if (texture.image.width !== index.resolution || texture.image.height !== index.resolution) {
-      texture.dispose();
-      throw new Error(`Unexpected baked lightmap resolution for ${path}.`);
-    }
-    textures.set(path, texture);
-  }));
-  const failure = results.find((result) => result.status === "rejected");
-  if (failure) {
-    for (const texture of textures.values()) texture.dispose();
-    throw failure.reason;
-  }
-
   const variants = new Map<string, MeshStandardMaterial>();
   const lampGain: { value: number } = { value: defaultBakedLighting.lampGain };
   const swaps = receivers.map(({ mesh, live, zone, uv, paths }) => {
@@ -91,13 +95,8 @@ export async function loadBakedLighting(
   }
 
   return {
-
     lampGain,
     apply,
-    dispose() {
-      apply(false);
-      for (const material of variants.values()) material.dispose();
-      for (const texture of textures.values()) texture.dispose();
-    },
+    textures: [...textures.values()],
   };
 }

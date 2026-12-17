@@ -90,5 +90,6 @@ export function sampleRail(rail: Rail, u: number, position?: Vector3, rotation?:
 
 export function travelToward(u: number, target: number, speed: number, seconds: number, length: number) {
   const cap = speed * seconds / length;
-  return u + Math.max(-cap, Math.min(cap, target - u));
+  const remaining = target - u;
+  return Math.abs(remaining) <= cap ? target : u + Math.sign(remaining) * cap;
 }

@@ -2,11 +2,12 @@
 
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { Scene } from "three";
+import { Scene, Texture } from "three";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import savedCameraPresets from "../../config/camera-preset.json";
 import savedPresets from "../../config/graphics-preset.json";
 import CourtyardClient from "../../src/features/courtyard/CourtyardClient";
+import { loadPortraits } from "../../src/features/courtyard/loading/portraits";
 import { loadCourtyard } from "../../src/features/courtyard/scene/load-scene";
 import { parseCameraPreset } from "../../src/server/camera-presets";
 import { parseRenderPreset } from "../../src/server/courtyard-presets";
@@ -14,10 +15,17 @@ import { parseRenderPreset } from "../../src/server/courtyard-presets";
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
 vi.mock("../../src/features/courtyard/scene/load-scene", () => ({ loadCourtyard: vi.fn() }));
 vi.mock("../../src/features/courtyard/rendering/pipeline", () => ({ createPipeline: vi.fn() }));
+vi.mock("../../src/features/courtyard/loading/portraits", () => ({ loadPortraits: vi.fn() }));
 
 const presets = {
-  Desktop: parseRenderPreset(savedPresets.Desktop),
-  Mobile: parseRenderPreset(savedPresets.Mobile),
+  Desktop: parseRenderPreset({
+    ...savedPresets.Desktop,
+    effects: { ...savedPresets.Desktop.effects, bakedLighting: { enabled: false, lampGain: 0.18 } },
+  }),
+  Mobile: parseRenderPreset({
+    ...savedPresets.Mobile,
+    effects: { ...savedPresets.Mobile.effects, bakedLighting: { enabled: false, lampGain: 0.18 } },
+  }),
 };
 const cameraPresets = {
   Desktop: parseCameraPreset(savedCameraPresets.Desktop),
@@ -34,12 +42,14 @@ beforeEach(() => {
     observe() {}
     disconnect() {}
   });
+  vi.mocked(loadPortraits).mockResolvedValue({ natural: new Texture(), solarpunk: new Texture() });
   vi.mocked(loadCourtyard).mockReset().mockResolvedValue({
     scene: new Scene(),
     bindings: new Map(),
     aoStrength: { value: 1 },
-    loadLighting: vi.fn().mockResolvedValue({ lampGain: { value: 0.18 }, apply: vi.fn(), dispose: vi.fn() }),
-    rail: { near: 0.1, far: 100, length: 1, track: [], stops: [{ id: "crossroads", u: 1, frame: 1 }] },
+    foreground: [],
+    rail: { near: 0.1, far: 100, length: 1, track: [],
+      stops: [{ id: "kiosk", u: 0, frame: 0 }, { id: "crossroads", u: 1, frame: 1 }] },
   });
   container = document.createElement("div");
   document.body.append(container);

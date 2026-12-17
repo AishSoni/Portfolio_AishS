@@ -27,11 +27,15 @@ export class RailController {
   private target = 0;
   private direction = 0;
   private snap: "scroll" | "preview" | null = null;
+  private pendingJump: number | undefined;
   private lastReducedEvent = -Infinity;
   readonly crossroads: number;
 
-  constructor(readonly rail: LoadedRail) {
+  constructor(readonly rail: LoadedRail, entry: StopId = "kiosk",
+    private readonly readyProgress: (from: number, to: number) => number = (_from, to) => to,
+  ) {
     this.crossroads = this.stopProgress("crossroads");
+    this.progress = this.target = this.stopProgress(entry);
   }
 
   stopProgress(id: StopId) {
@@ -48,12 +52,22 @@ export class RailController {
     this.target = this.progress;
     this.direction = 0;
     this.snap = null;
+    this.pendingJump = undefined;
     this.lastReducedEvent = -Infinity;
   }
 
   seek(u: number) {
-    this.progress = Math.max(0, Math.min(1, u));
     this.clearInput();
+    this.jumpTo(Math.max(0, Math.min(1, u)));
+  }
+
+  private jumpTo(u: number) {
+    if (this.readyProgress(this.progress, u) === u) {
+      this.progress = this.target = u;
+      this.pendingJump = undefined;
+    } else {
+      this.pendingJump = u;
+    }
   }
 
   previewSnap(u: number) {
@@ -72,13 +86,15 @@ export class RailController {
       this.lastReducedEvent = time;
       this.direction = direction;
       if (consecutive) return;
+      this.pendingJump = undefined;
       const stop = direction > 0
         ? this.rail.stops.find((entry) => entry.u > this.progress && entry.u <= this.crossroads)
         : this.rail.stops.findLast((entry) => entry.u < this.progress && entry.u <= this.crossroads);
-      if (stop) this.progress = this.target = stop.u;
+      if (stop) this.jumpTo(stop.u);
       return;
     }
 
+    this.pendingJump = undefined;
     if (direction !== this.direction) this.target = this.progress;
     this.direction = direction;
     this.snap = "scroll";
@@ -92,12 +108,17 @@ export class RailController {
 
   step(seconds: number, speed: number, margins: RailSnapMargins = defaultRailSnapMargins) {
     if (seconds <= 0 || speed <= 0) return;
+    if (this.pendingJump !== undefined) {
+      this.jumpTo(this.pendingJump);
+      return;
+    }
     const { length, stops } = this.rail;
     // Drain direct travel first. Fresh input always takes over from a pull-in.
     if (this.progress !== this.target) {
-      this.progress = this.snap === "scroll"
+      const next = this.snap === "scroll"
         ? easeToward(this.progress, this.target, speed, seconds, length, brakeSeconds)
         : travelToward(this.progress, this.target, speed, seconds, length);
+      this.progress = this.readyProgress(this.progress, next);
       return;
     }
     if (!this.snap) return;
@@ -116,9 +137,10 @@ export class RailController {
       }
     }
     if (nearest === this.progress) return;
-    this.target = this.progress = easeToward(
+    const next = easeToward(
       this.progress, nearest, speed * railSnapSpeedRatio, seconds, length, railSnapBrakeSeconds,
     );
+    this.target = this.progress = this.readyProgress(this.progress, next);
   }
 
   driveTo(u: number) {

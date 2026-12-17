@@ -49,6 +49,10 @@ export function createBenchmark(session: CourtyardSession, publish: (value: Benc
     },
     frame(frame: ObservedFrame) {
       if (!run) return;
+      if (session.loading.groups.required.some((group) => session.loading.status(group) === "failed")) {
+        this.invalidate("A required world group failed.");
+        return;
+      }
       const { capture } = run;
       if (capture.settings !== session.settings || capture.camera !== session.camera ||
           frame.width !== capture.width || frame.height !== capture.height ||
@@ -58,6 +62,8 @@ export function createBenchmark(session: CourtyardSession, publish: (value: Benc
         return;
       }
       if (!run.intervals) {
+        if (session.rail.progress !== session.rail.stopProgress("kiosk") ||
+          session.loading.groups.required.some((group) => session.loading.status(group) !== "ready")) return;
         run.warmStart ??= frame.now;
         if (frame.now - run.warmStart >= benchmarkWarmupMs) {
           run.intervals = [];

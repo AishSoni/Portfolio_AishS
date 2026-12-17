@@ -31,7 +31,8 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
     if (!(camera instanceof PerspectiveCamera) || !world.current) return;
     const canvas = gl.domElement;
     const context = gl.getContext();
-    const { rail, store } = session;
+    const { rail, store, loading } = session;
+    loading.invalidateRenderer();
     let pipeline = createPipeline(gl, session.assets.aoStrength);
     let gpu = true;
     let failed = false;
@@ -53,6 +54,7 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
       rail.clearInput();
       input.reset();
       session.observer?.paused(message);
+      if (hasValidatedFrame) session.loadCapture?.fail(message);
       clearTimeout(timeout);
       if (hasValidatedFrame) store.setState({ status: "failed", message });
       else failStartup(message);
@@ -90,6 +92,24 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
       }
       try {
         if (viewport.dpr !== pacing.dpr) setDpr(pacing.dpr);
+        const usingBaked = settings.bakedLighting && loading.prepareLighting(gl);
+        if (validating && settings.bakedLighting && loading.initialBaked && !usingBaked) return;
+        if (loading.lighting) {
+          loading.lighting.lampGain.value = settings.bakedLightingTuning.lampGain;
+          loading.lighting.apply(usingBaked);
+        }
+        try {
+          loading.preparePortraits(gl);
+        } catch (error) {
+          if (context.isContextLost()) return;
+          if (validating && session.atKiosk) {
+            store.setState({ status: "failed", message: "The kiosk portraits could not be prepared. Retry to open the Courtyard." });
+            return;
+          }
+          console.error("[Courtyard] Could not prepare kiosk portraits.", error);
+        }
+        if (validating && session.atKiosk && loading.status("kiosk-portraits") !== "ready") return;
+        if (loading.status("kiosk-portraits") === "ready") session.releaseHold();
         if (!validating) {
           observer?.beforeFrame();
           const { speed, snapMargins } = session.camera;
@@ -97,23 +117,35 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
         }
         rail.apply(camera, session.camera.fovKeys, size.width / size.height);
         const frame: { counters?: RenderCounters } = {};
+        const lightingFirstUse = usingBaked && loading.status("baked-lighting") === "prepared";
+        if (validating) loading.record({ type: "renderer-start", group: "world" });
         renderFrame.current = () => {
           frame.counters = pipeline.render(session.assets.scene, camera, settings, observer?.measure);
         };
         advance(now / 1000, !!observer);
         const { counters } = frame;
         if (context.isContextLost()) return;
-        if (validating) {
+        if (validating || lightingFirstUse) {
           const error = context.getError();
           if (shaderError || error !== context.NO_ERROR) {
             throw new Error(`Frame validation failed (${shaderError ? "shader error, " : ""}GL 0x${error.toString(16)}).`);
           }
+        }
+        if (lightingFirstUse) {
+          loading.ready("baked-lighting");
+          store.setState({ bakedLighting: "on" });
+        }
+        if (validating) {
           needsValidation = false;
           hasValidatedFrame = true;
           if (diagnostics) console.info(`[Courtyard WebGL #${attempt}] Validated ${
             store.getState().status === "recovering" ? "restored" : "first"
           } frame.`, { buffer: [context.drawingBufferWidth, context.drawingBufferHeight], dpr: pacing.dpr });
+          loading.record({ type: "renderer-end", group: "world" });
+          loading.ready("world");
+          loading.record({ type: "first-view" });
           store.setState({ status: "ready", message: "", section: rail.section });
+          loading.record({ type: "controls-enabled" });
           if (session.worldSuspended) loop.stop();
         } else if (store.getState().section !== rail.section) {
           store.setState({ section: rail.section });
@@ -124,6 +156,7 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
             width: size.width, height: size.height, fov: camera.fov, pacing,
           });
         }
+        session.loadCapture?.frame();
         return true;
       } catch (error) {
         console.error(`[Courtyard WebGL #${attempt}] ${validating ? "First frame" : "Render"} failed.`, {
@@ -143,6 +176,7 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
         rail.clearInput();
         input.reset();
         session.observer?.paused(document.hidden ? "The tab was hidden." : "The world was suspended.");
+        session.loadCapture?.interrupt(document.hidden ? "The tab was hidden." : "The world was suspended.");
       } else if (gpu && !failed) {
         loop.start();
       }
@@ -159,6 +193,8 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
       rail.clearInput();
       input.reset();
       session.observer?.paused("The WebGL context was lost.");
+      session.loadCapture?.interrupt("The WebGL context was lost.");
+      loading.invalidateRenderer();
       disconnect?.();
       disconnect = connected = undefined;
       pipeline.dispose();

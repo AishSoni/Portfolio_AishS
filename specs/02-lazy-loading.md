@@ -1,6 +1,6 @@
 # Spec 02 — Lazy Loading
 
-Change the [Base](01-base.md) from loading the entire Courtyard up front to loading what visitors need next. Keep the eager mode for comparison, add loading controls to the existing performance dashboard, and give load times their own dev dashboard. Set up Sanity as the source of photos and videos.
+Load a complete entry view first, then automatically continue loading the rest of the main world. Keep the eager mode for comparison, add a loading strategy to the existing performance dashboard, and give load times their own dev dashboard. Set up Sanity as the source of photos and videos.
 
 The [Performance SLO](../performance-slo.md) owns the soft targets and test conditions. The [performance guide](../performance-guide.md) records the planned loading approach. The browser benchmark results in [Performance Check 3](../profiling/performance-check-3.md) are reference data, not measurements of the finished site.
 
@@ -8,19 +8,19 @@ The [Performance SLO](../performance-slo.md) owns the soft targets and test cond
 
 Maintain a list of the asset groups needed at entry and along the rail. Track transfer, decode or parse, renderer preparation, and readiness separately. Share in-flight fetch and decode or parse work across consumers, and keep successful loads available for the rest of the Courtyard visit so reversing direction does not refetch scenery.
 
-The load coordinator schedules work; the renderer prepares the required textures and shaders for the active passes and reports when they are usable. A group is ready when its required scenery can be drawn and its required controls and interactions can be used without waiting for more loading or setup. Prepare later groups in bounded batches so prefetch does not cause a large upload or shader setup hitch during travel.
+The load coordinator schedules work; the renderer prepares the required textures and shaders for the active passes and reports when they are usable. A group is ready when its required scenery can be drawn and its required controls and interactions can be used without waiting for more loading or setup. After revealing the entry, begin the remaining required main-route work in dependency order, even if the visitor never moves. Prepare later groups in bounded batches.
 
 | When | What to load |
 | --- | --- |
-| **Plain `/`** | The kiosk and its surroundings, enough shared scenery to begin moving toward Philosophy, the rail and journey controls, and both kiosk portraits. Start the next reachable group early enough for travel at the normal scroll cap. |
+| **Plain `/`** | The four installed GLBs, environment, rail and journey controls, the enabled baked-lighting batch, and both kiosk portraits. |
 | **Direct section hash** | The target pose and everything required to render and use that stop, including the scenery visible around it. Wait for the destination's first rendered view and required controls, without gating on unrelated kiosk assets. Enter directly at the stop without travelling there from the kiosk or opening a write-up. Spec 03 owns URL and history behavior. |
-| **Travel** | Prioritize the next reachable stretch in the direction of travel. Use coverage along the camera path, including the stretches between stops, to decide which assets must be visible. A change of direction reuses completed and in-flight work. |
+| **Travel** | Check readiness along the camera path, including between stops. Movement and reversals do not start or reprioritize the background queue. |
 | **Contact** | Load Contact assets before the Contact approach. The later navbar bypass still traverses the remaining rail; it needs scenery for the stretches it passes through without activating intermediate interactions or revealing their in-site UI. Spec 10 owns that travel behavior. |
 | **Gallery** | `/` loads the physical door and assets for its main-route interaction only. No `/gallery` asset requests, media queries, or route prefetch on approach or at the crossroads. Start gallery loading only after explicit entry, on `/gallery`, behind its own loader. |
 
 ### Resolve the entry before loading
 
-The server does not receive `#section`. Before scheduling staged startup, the browser uses Spec 03's shared hash mapping to resolve the stable stop ID and passes that destination to the load coordinator. An absent or unknown hash selects the kiosk. The coordinator selects its entry group, starts its scene requests, and requests any required published media references for that group from the app server in parallel. A direct entry that does not need the kiosk must not query or fetch its portraits or initialize the swipe.
+The server does not receive `#section`. Before scheduling startup, the browser resolves the stable stop ID through the shared hash mapping and passes that destination to the load coordinator. An absent or unknown hash selects the kiosk. The coordinator selects its entry groups, starts its scene requests, and requests any required published media references for those groups from the app server in parallel. A direct entry elsewhere reveals without querying or fetching the kiosk portraits or initializing the swipe. Kiosk preparation can then run in the background.
 
 Retry keeps the selected entry and URL. Start a fresh attempt for failed work and reuse successful loads and matching work already in flight.
 
@@ -34,9 +34,7 @@ For a later group that falls behind, keep the camera within ready scenery rather
 
 ### Scene packaging
 
-Start with the installed [Courtyard bundle](../public/assets/stairwell/README.md). Treat the existing model files as the actual units of transfer: do not report a partly visible `courtyard.glb` as a partly downloaded asset.
-
-Keep the intact foreground as the default starting point. If it prevents meaningful startup savings, compare it with **one coarse split**: opening plus shared scenery, then later detail. Check visibility throughout each affected segment on desktop and portrait before accepting a split. Preserve scene coordinates, bindings, and baked material data. This spec does not require new Blender work, fine-grained splitting, or a compression migration.
+Keep all four GLBs in the installed [Courtyard bundle](../public/assets/stairwell/README.md) intact and in the initial load. Treat each model file as a whole transfer. Keep the enabled baked-lighting batch in the initial load unless desktop and portrait verification shows a zone can wait without visible changes or routine travel holds.
 
 ## 2. Sanity media setup
 
@@ -58,8 +56,8 @@ src/
       scene/                       # existing model and environment loaders
       loading/
         asset-groups.ts             # required groups and their rail coverage
-        loading-presets.ts          # default strategy and prefetch setting
-        load-coordinator.ts         # prioritization, shared requests, and readiness
+        loading-presets.ts          # default and dev comparison strategies
+        load-coordinator.ts         # entry, background queue, shared requests, and readiness
       dev/
         PerformanceDashboard.tsx   # existing panel; add loading settings
         LoadTimeDashboard.tsx      # separate load-time panel
@@ -75,18 +73,17 @@ The load coordinator decides what to fetch and exposes readiness. The rail contr
 
 In the **performance dashboard**, add:
 
-- **Loading strategy:** `Staged` (the intended production mode) or `Eager main world` (the Base comparison, still excluding the gallery).
-- **Next-stretch prefetch:** on/off in staged mode. Off waits until the next group is needed; it does not disable readiness checks.
+- **Loading strategy:** `Staged` (entry first, then automatic background work) or `Eager main world` (load the required main-world work up front, excluding gallery, optional detail media, and unrelated kiosk media on direct entry).
 
 Apply dev settings before the startup requests for a fresh navigation so an eager/staged comparison can start cold. Keep overrides local to the dev session.
 
 ### Load benchmark
 
-Extend Base's **Run benchmark** action with a **Load** mode alongside the existing render-only mode. Arm the next navigation with the selected loading strategy and prefetch setting, then load a fresh document at `/` or the section hash under test. Changing only the fragment within the current document is not a startup run. Carry the run ID and settings across that navigation so capture includes startup. Keep the normal loader, renderer, and readiness rules in effect.
+Extend Base's **Run benchmark** action with a **Load** mode alongside the existing render-only mode. Arm the next navigation with the selected loading strategy, then load a fresh document at `/` or the section hash under test. Changing only the fragment within the current document is not a startup run. Carry the run ID and settings across that navigation so capture includes startup. Keep the normal loader, renderer, and readiness rules in effect.
 
 - **Entry run:** Measure from navigation start to the first usable hero or the requested section's ready view. Before Specs 03 and 04 supply their signals, report only completed milestones and flag first usable hero as unavailable.
-- **Full main-journey run:** Capture the same startup milestones, then follow a repeatable itinerary through the declared main-journey groups at a fixed scroll pace within the normal cap. Use normal loading priorities and readiness holds. No eager warm-up for staged runs, no gallery entry, and no opening optional detail views. If required groups or the Contact path are not implemented yet, report which portions ran and leave full main-journey load pending. The result includes the itinerary and any time spent waiting for scenery; it is comparable only across matching itineraries.
-- **Comparison:** For a cold SLO run, disable the browser cache before navigation and use the device and network conditions defined in the SLO. The benchmark does not claim a reload is cold or apply a throttle itself. Record cache and network conditions with the result; label unverified conditions as such. Keep warm runs separate. Allow eager/staged and prefetch on/off comparisons without changing the render preset or itinerary.
+- **Full main-journey run:** Capture the same startup milestones, then follow a repeatable itinerary at a fixed pace within the normal cap. Use the normal background queue and readiness holds. No warm-up for staged runs, no gallery entry, and no optional detail views. If required groups or the Contact path are not implemented yet, report which portions ran and leave full main-journey load pending. Compare matching itineraries and include any time spent waiting for scenery.
+- **Comparison:** For a cold SLO run, disable the browser cache before navigation and use the device and network conditions defined in the SLO. Record cache and network conditions; label unverified conditions as such. Keep warm runs and Fast 4G stress tests separate. Compare eager and staged with the same render preset and itinerary.
 
 ### Load instrumentation
 
@@ -112,13 +109,13 @@ In the **separate load-time dashboard**, show:
 | **Group timing** | Record when a group is requested, download/decode and renderer preparation milestones where observable, and when it becomes usable. Include failures, retries, and holds for missing assets. |
 | **Requests and transfer** | Resource waterfall and transfer sizes for the opening and subsequent groups, including Sanity requests. Distinguish cached responses from unavailable timing or byte data rather than treating missing data as zero. |
 | **Full main-journey load** | Time from navigation start until all declared main-journey groups are ready. If some groups have not been requested, show the measure as pending and list what remains. Report assets fetched only when a visitor opens a detail view separately. Exclude `/gallery`. |
-| **Comparison context** | Loading strategy, prefetch setting, entry destination, and whether the run is cold or warm. Record the device and network conditions alongside the result when comparing against the SLO. |
+| **Comparison context** | Loading strategy, entry destination, and whether the run is cold or warm. Record the device and network conditions alongside the result when comparing against the SLO. |
 
 Provide a downloadable JSON report with the run conditions, milestone times, waterfall, group holds, and completion status. Keep it local to the dev session; omit credentials and sensitive URL parameters. Keep render-only results distinct from load results. Do not treat the first frame, a progress bar reaching 100%, or the duration of an eager fixture as first usable hero.
 
 ## 5. Verification
 
-- **Unit:** Use three tiny fake groups for opening, next stretch, and gallery. Verify that competing requests for the next stretch share one load, and that none of the main-route entry or prefetch paths schedule the gallery group. With synthetic timestamps, check that a missing readiness signal leaves the associated result pending and overlapping work is not double-counted. Use no real network or clock timing assertions.
-- **Browser:** Run cold eager and staged benchmarks with matching conditions. Check that the settings survive startup, the early document and asset requests appear in the exported waterfall, and `/gallery` stays out of it even at the crossroads. Compare the waterfall with the browser's network panel. In staged mode, open a direct section hash that does not need the kiosk and verify that the stop renders and its controls work without querying or fetching the portraits or starting the swipe effect. Report only that stop's entry time, without an ascent or a hero result.
-- **Travel:** Move forward at the normal cap and reverse mid-segment in desktop and portrait. Check for missing visible scenery, avoidable holds, repeat requests, and hitches. Load a later scenery group after the opening has rendered; verify that its geometry appears on the first frame where it is needed, through the screen-space cel effect with baked AO intact. Exercise a delayed and a failed required group to verify that waiting and retry behave as specified without a second full-screen loader.
+- **Unit:** Verify that the entry and automatic background queue schedule only main-route groups, competing requests share one load, and retry preserves successful work. With synthetic timestamps, check that missing readiness signals leave results pending and overlapping work is not double-counted. Use no real network or clock timing assertions.
+- **Browser:** Run cold eager and staged benchmarks with matching conditions. Check that the settings survive startup, the early document and asset requests appear in the exported waterfall, and `/gallery` stays out of it even at the crossroads. Compare the waterfall with the browser's network panel. In staged mode, open a direct section hash that does not need the kiosk and verify that the stop renders and its controls work before kiosk requests or swipe setup begin. Report only that stop's entry time, without an ascent or a hero result.
+- **Travel:** Verify the background queue runs in the same order while stationary, moving, or reversing. Check immediate capped travel in desktop and portrait for missing scenery, lighting changes, repeat requests, and hitches. Exercise a delayed and a failed required group without a second full-screen loader. Move repeat offenders into initial loading.
 - **Readiness:** Once Specs 03 and 04 land, confirm the first swipe works immediately after the initials transition on both SLO tiers. Check both portrait inputs come from published Sanity media and the load dashboard reports first usable hero independently of full main-journey load. Carry the final production comparison to Spec 12.

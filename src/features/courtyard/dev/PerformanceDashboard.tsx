@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePerf } from "r3f-perf";
 import type { WebGLRenderer } from "three";
 import { useStore } from "zustand";
@@ -10,6 +10,8 @@ import {
   activePostEffects, loadRenderSettings, toRenderPreset, type PresetName, type RenderSettings,
 } from "../render-presets";
 import type { CourtyardSession, FrameObserver, ObservedFrame } from "../session";
+import { loadingStrategies, loadingStrategyLabels, type LoadingStrategy } from "../loading/loading-presets";
+import { entryStops, type EntryStop } from "../navigation/section-entry";
 import { createGpuTiming } from "../rendering/webgl/timing";
 import type { PassName } from "../rendering/pipeline";
 import BenchmarkResults from "./BenchmarkResults";
@@ -20,6 +22,7 @@ import SettingRow from "./SettingRow";
 import ShaderControls from "./ShaderControls";
 import { createBenchmark, type BenchmarkState } from "./benchmark";
 import { summarizeFrameIntervals } from "./frame-metrics";
+import { armLoadBenchmark, saveLoadingStrategy, type LoadCapture, type LoadConditions, type LoadRunMode } from "./load-benchmark";
 import {
   frameSpikeThresholdMs, performancePublishIntervalMs, performanceSampleLimit, recentFpsWindowMs, recentSpikeLimit,
 } from "./performance-constants";
@@ -37,16 +40,25 @@ type Snapshot = {
 
 const path = (u: number) => `${(u * 100).toFixed(2)}%`;
 const place = ({ u, stop }: Location) => `${path(u)} · ${stop}`;
+const noCapture = () => 0;
+const noSubscription = () => () => {};
 
-export default function PerformanceDashboard({ session }: { session: CourtyardSession }) {
-  const [preset, selectPreset] = useState(session.defaultPreset);
+export default function PerformanceDashboard({ session, loadCapture }: { session: CourtyardSession; loadCapture?: LoadCapture }) {
+  useSyncExternalStore(loadCapture?.subscribe ?? noSubscription, loadCapture?.getVersion ?? noCapture, noCapture);
+  const [preset, selectPreset] = useState(session.preset);
   const [savedPresets, setSavedPresets] = useState(session.presets);
   const [settings, setSettings] = useState(session.settings);
-  const [cameraPreset, selectCameraPreset] = useState(session.defaultPreset);
+  const [cameraPreset, selectCameraPreset] = useState(loadCapture?.cameraPreset ?? session.defaultPreset);
   const [savedCameraPresets, setSavedCameraPresets] = useState(session.cameraPresets);
   const [camera, setCamera] = useState(session.camera);
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [benchmark, setBenchmark] = useState<BenchmarkState>({ status: "idle" });
+  const [benchmarkMode, setBenchmarkMode] = useState<"render" | LoadRunMode>("render");
+  const [loadingStrategy, setLoadingStrategy] = useState(session.loading.strategy);
+  const [entry, setEntry] = useState<EntryStop>(session.loading.destination);
+  const [cache, setCache] = useState<LoadConditions["cache"]>("unverified");
+  const [network, setNetwork] = useState<LoadConditions["network"]>("unverified");
+  const [loadMessage, setLoadMessage] = useState("");
   const [captureMessage, setCaptureMessage] = useState("");
   const status = useStore(session.store, (state) => state.status);
   const lighting = useStore(session.store, (state) => state.bakedLighting);
@@ -132,6 +144,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
 
   function updateCamera(next: Partial<CameraPreset>) {
     runner.current?.invalidate("Camera settings changed.");
+    session.loadCapture?.interrupt("Camera settings changed.");
     session.camera = { ...session.camera, ...next };
     latest.current = null;
     setSnapshot(undefined);
@@ -162,7 +175,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
     }
   }
 
-  const inRun = benchmark.status === "warming" || benchmark.status === "running";
+  const inRun = benchmark.status === "warming" || benchmark.status === "running" || !!loadCapture?.armedAndRecording();
   const canUse = status === "ready" && !inRun;
   const samples = snapshot?.samples ?? [];
   const stats = summarizeFrameIntervals(samples.map((sample) => sample.ms));
@@ -194,6 +207,24 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
       <summary>Courtyard performance</summary>
       <div className="perf-controls">
         {presetControl}
+        <label className="perf-setting">
+          Loading strategy (next navigation)
+          <select value={loadingStrategy} onChange={(event) => {
+            const strategy = event.currentTarget.value as LoadingStrategy;
+            try {
+              saveLoadingStrategy(strategy);
+              session.loadCapture?.interrupt("Loading settings changed.");
+              setLoadingStrategy(strategy);
+              setLoadMessage("");
+            } catch {
+              setLoadMessage("This browser is blocking session storage.");
+            }
+          }}>
+            {loadingStrategies.map((strategy) => (
+              <option value={strategy} key={strategy}>{loadingStrategyLabels[strategy]}</option>
+            ))}
+          </select>
+        </label>
         <SettingRow label="FPS lock" resetDisabled={settings.fps === savedSettings.fps}
           onReset={() => update({ fps: savedSettings.fps })}>
           <select value={settings.fps} onChange={(event) => {
@@ -238,8 +269,44 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
       </dl>
       {!!recentSpikes.length && <p>Recent spikes: {recentSpikes.map((sample) =>
         `${sample.ms.toFixed(1)} ms at ${place(sample)}`).join("; ")}</p>}
+      <label className="perf-setting">Benchmark mode
+        <select value={benchmarkMode} onChange={(event) => setBenchmarkMode(event.currentTarget.value as typeof benchmarkMode)}>
+          <option value="render">Render</option>
+          <option value="entry">Load: Entry</option>
+          <option value="journey">Load: Full main journey</option>
+        </select>
+      </label>
+      {benchmarkMode !== "render" && <>
+        <label className="perf-setting">Entry
+          <select value={entry} onChange={(event) => setEntry(event.currentTarget.value as EntryStop)}>
+            {entryStops.map((stop) => <option key={stop} value={stop}>{stop === "kiosk" ? "/" : `/#${stop}`}</option>)}
+          </select>
+        </label>
+        <label className="perf-setting">Browser cache (manual)
+          <select value={cache} onChange={(event) => setCache(event.currentTarget.value as typeof cache)}>
+            <option value="unverified">Unverified</option><option value="disabled">Disabled for cold run</option>
+            <option value="warm">Warm</option>
+          </select>
+        </label>
+        <label className="perf-setting">Network (manual)
+          <select value={network} onChange={(event) => setNetwork(event.currentTarget.value as typeof network)}>
+            <option value="unverified">Unverified</option><option value="unthrottled-home">Unthrottled home</option>
+            <option value="fast-4g">Fast 4G stress</option><option value="other">Other</option>
+          </select>
+        </label>
+      </>}
       <div className="perf-actions">
-        <button disabled={!canUse || !frame || (settings.bakedLighting && lighting !== "on")} onClick={() => {
+        <button disabled={!canUse || (benchmarkMode === "render" &&
+          (!frame || (settings.bakedLighting && lighting !== "on")))} onClick={() => {
+          if (benchmarkMode !== "render") {
+            try {
+              armLoadBenchmark({ mode: benchmarkMode, destination: entry, strategy: loadingStrategy,
+                conditions: { cache, network }, preset, settings: session.settings, cameraPreset, camera: session.camera });
+            } catch {
+              setLoadMessage("Could not save load settings for the next navigation.");
+            }
+            return;
+          }
           const current = latest.current;
           if (current) runner.current?.start({
             preset, settings: session.settings, cameraPreset, camera: session.camera,
@@ -249,6 +316,7 @@ export default function PerformanceDashboard({ session }: { session: CourtyardSe
         }}>Run benchmark</button>
         <button disabled={!canUse} onClick={captureFrame}>Capture frame</button>
       </div>
+      {loadMessage && <p role="status">{loadMessage}</p>}
       {captureMessage && <p role="status">{captureMessage}</p>}
       <BenchmarkResults state={benchmark} />
     </details>

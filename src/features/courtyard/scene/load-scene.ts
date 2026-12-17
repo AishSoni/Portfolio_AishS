@@ -3,6 +3,9 @@ import {
   Mesh, MeshBasicMaterial, Scene, SRGBColorSpace, TextureLoader, Vector3, type Texture,
 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { MainGroup } from "../loading/asset-groups";
+import { fetchAsset, loadJson } from "../loading/asset-requests";
+import type { LoadCoordinator } from "../loading/load-coordinator";
 import { parseRail, type RailExport } from "../rail/rail";
 
 import { addLandscapeHaze, makeSky, skylineMaterial } from "../rendering/shaders/backdrop";
@@ -11,36 +14,42 @@ import { indexNodes, resolveBindings } from "./bindings";
 import { assetBase, foregroundModels, sceneLighting, sceneModels } from "./scene-constants";
 import type { BackdropExport, BindingExport, LightingExport, SkylineLayer } from "./scene-metadata";
 
-async function fetchAsset(path: string) {
-  const response = await fetch(assetBase + path);
-  if (!response.ok) throw new Error(`Could not load ${path} (HTTP ${response.status}).`);
-  return response;
+export function loadLightingExport(load: LoadCoordinator, group: MainGroup) {
+  return loadJson<LightingExport>(load, group, assetBase + "environment/lighting.json");
 }
 
-async function json<T>(path: string): Promise<T> {
-  return (await fetchAsset(path)).json();
-}
-
-export async function loadCourtyard() {
+export async function loadCourtyard(load: LoadCoordinator) {
+  const group = "world";
   const gltf = new GLTFLoader();
   const textures = new TextureLoader();
+  const texture = (path: string) => {
+    const url = assetBase + path;
+    return load.asset(group, url, () => textures.loadAsync(url));
+  };
+  const railPath = assetBase + "camera/rail.csv";
   const [loadedModels, csv, metadata, bindingExport, environment] = await Promise.all([
-    Promise.all(sceneModels.map((name) => gltf.loadAsync(`${assetBase}models/${name}.glb`))),
-    fetchAsset("camera/rail.csv").then((response) => response.text()),
-    json<RailExport>("camera/rail.json"),
-    json<BindingExport>("camera/bindings.json"),
+    Promise.all(sceneModels.map((name) => {
+      const url = `${assetBase}models/${name}.glb`;
+      return load.asset(group, url, async () => {
+        const buffer = await (await fetchAsset(url)).arrayBuffer();
+        return load.decode(group, url, () => gltf.parseAsync(buffer, `${assetBase}models/`));
+      });
+    })),
+    load.asset(group, railPath, () => fetchAsset(railPath).then((response) => response.text())),
+    loadJson<RailExport>(load, group, assetBase + "camera/rail.json"),
+    loadJson<BindingExport>(load, group, assetBase + "camera/bindings.json"),
     Promise.all([
-      json<LightingExport>("environment/lighting.json").then(async (lighting) => [
-        lighting, await textures.loadAsync(assetBase + lighting.worldAsset),
+      loadLightingExport(load, group).then(async (lighting) => [
+        lighting, await texture(lighting.worldAsset),
       ] as const),
-      json<BackdropExport>("environment/backdrop.json").then(async ({ layers }) => {
+      loadJson<BackdropExport>(load, group, assetBase + "environment/backdrop.json").then(async ({ layers }) => {
         const skyline = layers.filter((layer): layer is SkylineLayer => layer.kind === "skyline")
           .sort((a, b) => b.radiusM - a.radiusM);
         const masks = await Promise.all(skyline.map(async ({ mask }) => {
-          const texture = await textures.loadAsync(assetBase + mask);
+          const maskTexture = await texture(mask);
           // glTF UVs point down; the raw masks use the same orientation as the embedded textures.
-          texture.flipY = false;
-          return texture;
+          maskTexture.flipY = false;
+          return maskTexture;
         }));
         return { layers, skyline, masks };
       }),
@@ -78,11 +87,7 @@ export async function loadCourtyard() {
   const rail = parseRail(csv, metadata);
   const foreground = loadedModels.slice(0, foregroundModels.length);
   const aoStrength = prepareForeground(foreground.map((model) => model.scene));
-  const loadLighting = async () => {
-    const { loadBakedLighting } = await import("./baked-lighting");
-    return loadBakedLighting(foreground, lighting.bakedLighting, aoStrength);
-  };
-  return { scene, rail, bindings, aoStrength, loadLighting };
+  return { scene, rail, bindings, aoStrength, foreground };
 }
 
 export type CourtyardAssets = Awaited<ReturnType<typeof loadCourtyard>>;
