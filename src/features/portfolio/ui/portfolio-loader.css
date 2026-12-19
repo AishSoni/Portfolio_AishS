@@ -1,0 +1,82 @@
+/* Monogram loader shown over the portfolio while it boots. */
+.portfolio-loader-screen {
+  --loader-paper: #f4ead4;
+  --loader-fill: #1f3027;
+  --loader-echo-near: rgb(53 72 60 / .42);
+  --loader-echo-far: rgb(53 72 60 / .2);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+/* Paper layer painted below the monogram while the loader fades into the page. */
+.portfolio-loader-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--loader-paper);
+  opacity: 1;
+}
+
+/* Entrance wrapper and the stacked monogram layers. */
+.portfolio-loader-lift { position: relative; opacity: 0; will-change: transform, opacity; }
+
+.portfolio-loader-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(6rem, 30vmin, 18rem);
+  line-height: .86;
+  letter-spacing: -.045em;
+  transform-origin: 34% 55%;
+  will-change: transform, opacity;
+}
+
+.portfolio-loader-layer {
+  grid-area: 1 / 1;
+  display: block;
+  white-space: nowrap;
+  margin-right: -.045em;
+}
+
+.portfolio-loader-ghost {
+  color: rgb(53 72 60 / .17);
+  z-index: 1;
+}
+
+.portfolio-loader-echo {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.portfolio-loader-echo-far { color: var(--loader-echo-far); z-index: 2; }
+.portfolio-loader-echo-near { color: var(--loader-echo-near); z-index: 3; }
+
+.portfolio-loader-fill {
+  z-index: 4;
+  color: var(--loader-fill);
+  will-change: mask-image;
+  -webkit-mask-image: linear-gradient(to top, transparent, transparent);
+  mask-image: linear-gradient(to top, transparent, transparent);
+}
+
+.portfolio-loader-sheen {
+  z-index: 5;
+  opacity: 0;
+  color: transparent;
+  background-image: linear-gradient(112deg,
+    #16241c 0%, #1f3328 26%, #34503f 43%, #4f6f5b 50%, #2c4536 60%, #1a2b22 82%, #142019 100%);
+  background-size: 220% 220%;
+  background-position: 10% 10%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  will-change: opacity, background-position;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-loader-lift, .portfolio-loader-echo, .portfolio-loader-sheen { will-change: auto; }
+}

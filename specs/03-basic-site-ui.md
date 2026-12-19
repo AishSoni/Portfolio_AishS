@@ -6,13 +6,12 @@ Build the shared in-site UI for the portfolio: both loading screens, the navbar,
 
 Follow the [design terminology](../design.md#71-overall-approach). **In-site UI** is presented as part of the website: overlays, controls, panels, or full-screen views. **In-world screen UI** is presented on a physical display in the 3D scene. A scene object can open an in-site dialogue; the puck's projected menu is an in-world interface without a screen.
 
-Use the Base client shell to coordinate visibility and input. Put **each section's in-site UI in its own `.tsx` file** as that section is implemented. Give each distinct shared in-site UI its own `.tsx` file as well, with the two loaders' markup kept in their standalone HTML files. The page and client shell assemble these components; they do not contain their markup. Keep display composition, raycasting, and physical control animation outside the in-site components. If a transition connects the two interfaces, the section spec names the source and destination and defines when input passes between them.
+Use the Base client shell to coordinate visibility and input. Put **each section's in-site UI in its own `.tsx` file** as that section is implemented. Give each distinct shared in-site UI its own `.tsx` file as well, with the portfolio loader as its own component and the gallery loader's markup kept in its standalone HTML file. The page and client shell assemble these components; they do not contain their markup. Keep display composition, raycasting, and physical control animation outside the in-site components. If a transition connects the two interfaces, the section spec names the source and destination and defines when input passes between them.
 
 ```text
 content/                             # editable copy and write-ups in MDX
 velite.config.ts
 public/loaders/
-  portfolio.html                     # standalone initials loader
   gallery.html                       # standalone art-account logo loader
 src/
   server/
@@ -25,7 +24,9 @@ src/
       section-entry.ts               # section hash to stop mapping
       journey-history.ts             # same-URL views, Back, and return handling
     ui/
-      LoadingScreenHost.tsx          # connects HTML loaders to app readiness
+      LoadingScreenHost.tsx          # connects loaders to app readiness
+      PortfolioLoader.tsx            # initials loader component and controller
+      portfolio-loader.css           # initials loader styling
       StartupFailure.tsx            # portfolio failsafe outside the canvas
       Navbar.tsx
       ConfirmationDialog.tsx
@@ -57,13 +58,13 @@ There are two visitor routes: `/` and `/gallery`. Use `#section` hashes on `/` f
 
 `FullScreenView.tsx` provides the shared in-site layer and focus handling. When a section's transition finishes and the flat view takes over from an in-world screen or another scene surface, suspend portfolio rendering and stop camera input. Keep the return snapshot and the required scene resources. On exit, restore the origin and selection, resume rendering, and reveal the world when the restored view is ready. Restore focus to the opening control where applicable. Section specs own how the camera and transition look; the shared shell owns input, render suspension, and return.
 
-## 3. Standalone loading screens
+## 3. Loading screens
 
-Implement **two independent HTML files** for the in-site loaders. Each owns its markup, styling, and animation. The React host only presents the file and connects progress, readiness, and completion to the app. These are static assets, not additional portfolio routes. The host must not contribute its own Browser Back steps.
+Implement **two independent loading screens**. The portfolio loader is a self-contained React component (`PortfolioLoader.tsx` with `portfolio-loader.css`); the gallery loader is a standalone HTML file. Each owns its markup, styling, and animation. The host only connects progress, readiness, and completion to the app. These are not additional portfolio routes. The host must not contribute its own Browser Back steps.
 
-| File | What it presents | When it clears |
+| Screen | What it presents | When it clears |
 | --- | --- | --- |
-| `portfolio.html` | Enlarged centered initials that fill as the opening becomes ready, then zoom into the portfolio. Hide the navbar while the loader is visible. | On normal `/` entry, run the exit after the opening scene, camera controls, and full first-gesture kiosk swipe are ready. For a direct section hash, wait for that stop's ready view and reveal it without an ascent. |
+| `PortfolioLoader.tsx` | Enlarged centered initials that fill as the opening becomes ready, then zoom into the portfolio. Hide the navbar while the loader is visible. | On normal `/` entry, run the exit after the opening scene, camera controls, and full first-gesture kiosk swipe are ready. For a direct section hash, wait for that stop's ready view and reveal it without an ascent. |
 | `gallery.html` | The separate art-account logo animation. Use the art-account logo reference for its own treatment. | The gallery host clears it when its destination is ready. Prepare the HTML now; mount it only on explicit gallery entry once that route is wired. Never load it or its media from the main journey. |
 
 Use the [load coordinator's readiness](02-lazy-loading.md#1-loading-and-readiness) rather than a timer to decide when to reveal. Animate progress toward work the coordinator has reported; completion of the animation alone cannot release the loader. Use the same loader for ordinary entry and benchmark capture. If required gallery startup work fails, keep its destination covered and offer Retry when that route is wired.
