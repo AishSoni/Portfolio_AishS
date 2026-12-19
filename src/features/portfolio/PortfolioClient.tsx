@@ -3,19 +3,19 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
-import type { CourtyardCopy } from "./courtyard-copy";
+import type { PortfolioCopy } from "./portfolio-copy";
 import type { CameraPresets } from "./camera-presets";
-import CourtyardCanvas from "./CourtyardCanvas";
+import PortfolioCanvas from "./PortfolioCanvas";
 import { canvasRetryDelayMs, canvasRetryLimit } from "./canvas-constants";
-import { mobilePresetQuery } from "./courtyard-constants";
-import { createCourtyardStore } from "./courtyard-store";
+import { mobilePresetQuery } from "./portfolio-constants";
+import { createPortfolioStore } from "./portfolio-store";
 import { loadRenderSettings, type RenderPresets } from "./render-presets";
-import { CourtyardLoading } from "./loading/courtyard-loading";
+import { PortfolioLoading } from "./loading/portfolio-loading";
 import { explicitSectionEntry, resolveSectionEntry } from "./navigation/section-entry";
 import { JourneyHistory } from "./navigation/journey-history";
-import { CourtyardSession } from "./session";
+import { PortfolioSession } from "./session";
 import { createLoadCapture, selectedLoadingStrategy, takeLoadBenchmark, type LoadCapture } from "./dev/load-benchmark";
-import { CourtyardLoadingScreen } from "./ui/LoadingScreenHost";
+import { PortfolioLoadingScreen } from "./ui/LoadingScreenHost";
 import StartupFailure from "./ui/StartupFailure";
 import Navbar from "./ui/Navbar";
 import ConfirmationDialog from "./ui/ConfirmationDialog";
@@ -25,9 +25,9 @@ import WriteUpView from "./ui/WriteUpView";
 import WorldCursor from "./ui/WorldCursor";
 import TravelLoadStatus from "./ui/TravelLoadStatus";
 import RecoveryStatus from "./ui/RecoveryStatus";
-import "./ui/courtyard-ui.css";
+import "./ui/portfolio-ui.css";
 
-const dev = process.env.NEXT_PUBLIC_COURTYARD_DEV === "1";
+const dev = process.env.NEXT_PUBLIC_PORTFOLIO_DEV === "1";
 const Dashboard = dev
   ? dynamic(() => import("./dev/PerformanceDashboard"), { ssr: false })
   : null;
@@ -35,17 +35,17 @@ const LoadDashboard = dev
   ? dynamic(() => import("./dev/LoadTimeDashboard"), { ssr: false })
   : null;
 
-type Boot = { loading: CourtyardLoading; capture?: LoadCapture; startSession: () => Promise<CourtyardSession> };
+type Boot = { loading: PortfolioLoading; capture?: LoadCapture; startSession: () => Promise<PortfolioSession> };
 
-export default function CourtyardClient({ presets, cameraPresets, copy }: {
+export default function PortfolioClient({ presets, cameraPresets, copy }: {
   presets: RenderPresets;
   cameraPresets: CameraPresets;
-  copy: CourtyardCopy;
+  copy: PortfolioCopy;
 }) {
-  const [store] = useState(createCourtyardStore);
+  const [store] = useState(createPortfolioStore);
   const { status, message, section, contextVersion, loaderCleared, swipeReady, confirmation, resume, view, returning } = useStore(store);
-  const [session, setSession] = useState<CourtyardSession>();
-  const [loading, setLoading] = useState<CourtyardLoading>();
+  const [session, setSession] = useState<PortfolioSession>();
+  const [loading, setLoading] = useState<PortfolioLoading>();
   const [capture, setCapture] = useState<LoadCapture>();
   const [replay, setReplay] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -68,9 +68,9 @@ export default function CourtyardClient({ presets, cameraPresets, copy }: {
       const settings = run?.settings ?? loadRenderSettings(presets[preset]);
       const cameraPreset = run?.cameraPreset ?? defaultPreset;
       const camera = run?.camera ?? cameraPresets[cameraPreset];
-      const fixtures = dev && process.env.NEXT_PUBLIC_COURTYARD_PORTRAIT_FIXTURES === "1";
+      const fixtures = dev && process.env.NEXT_PUBLIC_PORTFOLIO_PORTRAIT_FIXTURES === "1";
       const strategy = dev ? (run?.strategy ?? selectedLoadingStrategy()) : undefined;
-      const loading = new CourtyardLoading(destination, settings.bakedLighting, strategy, fixtures,
+      const loading = new PortfolioLoading(destination, settings.bakedLighting, strategy, fixtures,
         explicitSectionEntry(location.hash) !== undefined);
       const capture = dev ? createLoadCapture(loading, store, { start, preset, settings, cameraPreset, camera, fixtures, run }) : undefined;
       boot.current = {
@@ -78,7 +78,7 @@ export default function CourtyardClient({ presets, cameraPresets, copy }: {
         capture,
         async startSession() {
           const assets = await loading.loadEntry();
-          return new CourtyardSession(assets, store, presets, cameraPresets, defaultPreset, loading, preset, settings, camera);
+          return new PortfolioSession(assets, store, presets, cameraPresets, defaultPreset, loading, preset, settings, camera);
         },
       };
     }
@@ -92,7 +92,7 @@ export default function CourtyardClient({ presets, cameraPresets, copy }: {
     }).catch((error: unknown) => {
       if (!active) return;
       console.error(error);
-      store.setState({ status: "failed", message: "The Courtyard could not load. Check your connection and retry." });
+      store.setState({ status: "failed", message: "The portfolio could not load. Check your connection and retry." });
     });
     return () => { active = false; };
   }, [attempt, presets, cameraPresets, session, store]);
@@ -132,7 +132,7 @@ export default function CourtyardClient({ presets, cameraPresets, copy }: {
   const readCursorTarget = useCallback(() => session?.readHitTarget?.() ?? null, [session]);
   useEffect(() => () => clearTimeout(retryTimer.current), []);
 
-  const failCanvasStartup = useCallback((message = "WebGL could not start. Retry to open the Courtyard.") => {
+  const failCanvasStartup = useCallback((message = "WebGL could not start. Retry to open the portfolio.") => {
     const { status } = store.getState();
     if (retryTimer.current !== undefined || status === "failed") return;
     if (status === "ready" || canvasRetries.current >= canvasRetryLimit) {
@@ -147,18 +147,18 @@ export default function CourtyardClient({ presets, cameraPresets, copy }: {
       setWaitingForCanvasRetry(false);
     }, canvasRetryDelayMs);
     setWaitingForCanvasRetry(true);
-    store.setState({ status: "loading", message: "Loading the Courtyard…" });
+    store.setState({ status: "loading", message: "Loading the portfolio…" });
   }, [store]);
 
   const retry = () => {
     canvasRetries.current = 0;
-    store.setState({ status: "loading", message: "Loading the Courtyard…", loaderCleared: false });
+    store.setState({ status: "loading", message: "Loading the portfolio…", loaderCleared: false });
     if (session?.atKiosk && session.loading.status("kiosk-portraits") === "failed") {
       void session.loading.requestPortraits().then(() => {
         setAttempt((value) => value + 1);
       }).catch((error: unknown) => {
         console.error(error);
-        store.setState({ status: "failed", message: "The kiosk portraits could not load. Retry to open the Courtyard." });
+        store.setState({ status: "failed", message: "The kiosk portraits could not load. Retry to open the portfolio." });
       });
       return;
     }
@@ -169,17 +169,17 @@ export default function CourtyardClient({ presets, cameraPresets, copy }: {
   const worldActive = visible && !confirmation && !resume && !view && !returning;
   const closeView = () => session?.journey?.close();
   return (
-    <main className="courtyard">
-      <div className="courtyard-world" ref={world} inert={!worldActive}>
+    <main className="portfolio">
+      <div className="portfolio-world" ref={world} inert={!worldActive}>
         {session && !waitingForCanvasRetry && (
-          <CourtyardCanvas key={attempt} attempt={attempt + 1} session={session} world={world}
+          <PortfolioCanvas key={attempt} attempt={attempt + 1} session={session} world={world}
             failStartup={failCanvasStartup} />
         )}
       </div>
       <WorldCursor world={world} section={section} active={worldActive} readTarget={readCursorTarget} />
       {status === "failed" && <StartupFailure message={message} email={copy.email} retry={retry} />}
       {status === "recovering" && loaderCleared && !view && !resume && <RecoveryStatus message={message} />}
-      {status !== "failed" && !loaderCleared && <CourtyardLoadingScreen key={contextVersion} loading={loading}
+      {status !== "failed" && !loaderCleared && <PortfolioLoadingScreen key={contextVersion} loading={loading}
         rendered={status === "ready"} swipeReady={swipeReady} replay={replay} onCleared={finishLoader} />}
       {visible && session && <>
         <Navbar section={section}

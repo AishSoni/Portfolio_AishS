@@ -6,7 +6,7 @@ The [Performance SLO](../performance-slo.md) owns the soft targets and test cond
 
 ## 1. Loading and readiness
 
-Maintain a list of the asset groups needed at entry and along the rail. Track transfer, decode or parse, renderer preparation, and readiness separately. Share in-flight fetch and decode or parse work across consumers, and keep successful loads available for the rest of the Courtyard visit so reversing direction does not refetch scenery.
+Maintain a list of the asset groups needed at entry and along the rail. Track transfer, decode or parse, renderer preparation, and readiness separately. Share in-flight fetch and decode or parse work across consumers, and keep successful loads available for the rest of the portfolio visit so reversing direction does not refetch scenery.
 
 The load coordinator schedules work; the renderer prepares the required textures and shaders for the active passes and reports when they are usable. A group is ready when its required scenery can be drawn and its required controls and interactions can be used without waiting for more loading or setup. After revealing the entry, begin the remaining required main-route work in dependency order, even if the visitor never moves. Prepare later groups in bounded batches.
 
@@ -34,7 +34,7 @@ For a later group that falls behind, keep the camera within ready scenery rather
 
 ### Scene packaging
 
-Keep all four GLBs in the installed [Courtyard bundle](../public/assets/stairwell/README.md) intact and in the initial load. Treat each model file as a whole transfer. Keep the enabled baked-lighting batch in the initial load unless desktop and portrait verification shows a zone can wait without visible changes or routine travel holds.
+Keep all four GLBs in the installed [asset bundle](../public/assets/stairwell/README.md) intact and in the initial load. Treat each model file as a whole transfer. Keep the enabled baked-lighting batch in the initial load unless desktop and portrait verification shows a zone can wait without visible changes or routine travel holds.
 
 ## 2. Sanity media setup
 
@@ -52,7 +52,7 @@ src/
   server/
     sanity/                        # client configuration and published media queries
   features/
-    courtyard/
+    portfolio/
       scene/                       # existing model and environment loaders
       loading/
         asset-groups.ts             # required groups and their rail coverage

@@ -4,11 +4,11 @@ import FullScreenView from "./FullScreenView";
 export default function ResumeDocumentView({ close }: { close: () => void }) {
   return (
     <FullScreenView title="Résumé" close={close}>
-      <div className="courtyard-pdf">
+      <div className="portfolio-pdf">
         <object data={resumePdf} type="application/pdf" title="Résumé PDF" aria-label="Résumé PDF">
           <p>This browser cannot display the PDF here.</p>
         </object>
-        <div className="courtyard-actions">
+        <div className="portfolio-actions">
           <a href={resumePdf} target="_blank" rel="noreferrer">Open PDF in a new tab</a>
           <a href={resumeDownload} download>Download</a>
         </div>

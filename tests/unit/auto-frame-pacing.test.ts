@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
-import type { PresetName } from "../../src/features/courtyard/render-presets";
-import { createAutoFramePacing, manualTarget } from "../../src/features/courtyard/rendering/auto-frame-pacing";
-import { createFramePacer } from "../../src/features/courtyard/rendering/frame-pacer";
-import { createRefreshCadence } from "../../src/features/courtyard/rendering/refresh-cadence";
+import type { PresetName } from "../../src/features/portfolio/render-presets";
+import { createAutoFramePacing, manualTarget } from "../../src/features/portfolio/rendering/auto-frame-pacing";
+import { createFramePacer } from "../../src/features/portfolio/rendering/frame-pacer";
+import { createRefreshCadence } from "../../src/features/portfolio/rendering/refresh-cadence";
 
 test.each<[PresetName, number, number, number | undefined]>([
   ["Desktop", 60, 60, 1],

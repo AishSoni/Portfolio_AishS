@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { EXRLoader } from "three/addons/loaders/EXRLoader.js";
 import { expect, test } from "vitest";
-import { bakedLightmapResolution } from "../../src/features/courtyard/render-preset-constants";
+import { bakedLightmapResolution } from "../../src/features/portfolio/render-preset-constants";
 
 const root = new URL("../../public/assets/stairwell/", import.meta.url);
 

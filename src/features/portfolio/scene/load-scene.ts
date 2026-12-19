@@ -18,7 +18,7 @@ export function loadLightingExport(load: LoadCoordinator, group: MainGroup) {
   return loadJson<LightingExport>(load, group, assetBase + "environment/lighting.json");
 }
 
-export async function loadCourtyard(load: LoadCoordinator) {
+export async function loadPortfolio(load: LoadCoordinator) {
   const group = "world";
   const gltf = new GLTFLoader();
   const textures = new TextureLoader();
@@ -90,4 +90,4 @@ export async function loadCourtyard(load: LoadCoordinator) {
   return { scene, rail, bindings, aoStrength, foreground };
 }
 
-export type CourtyardAssets = Awaited<ReturnType<typeof loadCourtyard>>;
+export type PortfolioAssets = Awaited<ReturnType<typeof loadPortfolio>>;

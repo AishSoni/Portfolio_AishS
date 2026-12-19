@@ -1,4 +1,4 @@
-# The Courtyard — Performance SLO
+# Portfolio — Performance SLO
 
 These are soft production objectives. Benchmark results are comparison baselines; there is no hard launch gate or production percentile requirement.
 

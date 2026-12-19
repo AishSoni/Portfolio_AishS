@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFile, rename, rm, writeFile } from "node:fs/promises";
-import type { PresetName } from "../features/courtyard/render-presets";
+import type { PresetName } from "../features/portfolio/render-presets";
 
 export function object(value: unknown, key: string): Record<string, unknown> {
   if (value && typeof value === "object" && !Array.isArray(value)) return value as Record<string, unknown>;

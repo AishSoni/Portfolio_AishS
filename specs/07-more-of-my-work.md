@@ -32,7 +32,7 @@ Give each published project a stable ID, radial label, short description, and di
 Prepare the anchor, projection and input targets, project summaries, and tool dialogue with the More Work group under [Spec 02](02-lazy-loading.md#1-loading-and-readiness). Direct entry waits for the usable station; the kiosk does not. Reuse the shared frame loop for projection animation. When the menu is closed or the stop is inactive, stop idle rotation and picking; on departure clear previews, dialogue, and pending input. Follow Base's hidden-tab and context recovery rules so there is no catch-up jump. Reduced motion affects camera travel only in this section.
 
 ```text
-src/features/courtyard/
+src/features/portfolio/
   sections/MoreWorkSection.tsx            # in-site tool dialogue
   sections/more-work/
     projector.ts                         # scene binding, toggle and emitter response

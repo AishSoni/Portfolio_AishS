@@ -1,7 +1,7 @@
 import {
   bakedLampRanges, bakedLightmapResolution, bloomRanges, celPreviewModes, celRanges, inkRanges, ortonRanges, type TuningRange,
 } from "../render-preset-constants";
-import type { CourtyardState } from "../courtyard-store";
+import type { PortfolioState } from "../portfolio-store";
 import type { BakedLightingTuning, BloomTuning, CelTuning, OrtonTuning, RenderSettings } from "../render-presets";
 import SettingRow from "./SettingRow";
 
@@ -30,7 +30,7 @@ function ShaderRanges<T>({
 export default function ShaderControls({ settings, saved, lighting, update }: {
   settings: RenderSettings;
   saved: RenderSettings;
-  lighting: CourtyardState["bakedLighting"];
+  lighting: PortfolioState["bakedLighting"];
   update: (change: Partial<RenderSettings>) => void;
 }) {
   const { celTuning, bloomTuning, ortonTuning, bakedLightingTuning } = settings;

@@ -44,7 +44,7 @@ export default function CameraControls({
   }
 
   return (
-    <details className="perf-panel perf-camera" data-courtyard-camera-controls>
+    <details className="perf-panel perf-camera" data-portfolio-camera-controls>
       <summary>Camera controls</summary>
       {presetControl}
       <SettingRow label="Speed cap (m/s)" resetDisabled={speed === saved.speed} onReset={() => update({ speed: saved.speed })}>

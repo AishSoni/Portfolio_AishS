@@ -27,7 +27,7 @@ export async function GET(request: Request) {
     if (length && !pdf.headers.has("content-encoding")) headers.set("Content-Length", length);
     return new Response(pdf.body, { status: pdf.status, headers });
   } catch (error) {
-    console.error("[Courtyard] Could not serve the résumé.", error);
+    console.error("[Portfolio] Could not serve the résumé.", error);
     return new Response("The résumé is temporarily unavailable.", { status: 503 });
   }
 }

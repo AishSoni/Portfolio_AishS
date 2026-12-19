@@ -1,10 +1,10 @@
 # Spec 01 — Base
 
-Build the browser baseline for the Courtyard: load every main-world model up front, move a camera along the exported rail with capped scroll input, and expose dev-only controls and metrics for comparing desktop and mobile. This is the baseline that Spec 02 will change to staged loading.
+Build the browser baseline for the portfolio: load every main-world model up front, move a camera along the exported rail with capped scroll input, and expose dev-only controls and metrics for comparing desktop and mobile. This is the baseline that Spec 02 will change to staged loading.
 
 ## 1. Architecture and scene
 
-Use one Next.js App Router app at the repo root. The `/` server entry chooses between the published-content response and the Courtyard client. The client shell coordinates loading status and the React Three Fiber canvas. The canvas uses Three.js with WebGL. `/gallery` will be a separate route in the same app, with its own runtime.
+Use one Next.js App Router app at the repo root. The `/` server entry chooses between the published-content response and the portfolio client. The client shell coordinates loading status and the React Three Fiber canvas. The canvas uses Three.js with WebGL. `/gallery` will be a separate route in the same app, with its own runtime.
 
 | Owner | Responsibility |
 | --- | --- |
@@ -26,11 +26,11 @@ src/
     published-content.ts            # published content source; Spec 03 connects MDX
     PublishedContent.tsx            # content markup for the raw HTML response
   features/
-    courtyard/
-      CourtyardClient.tsx           # client shell and readiness coordination
-      CourtyardCanvas.tsx           # canvas and runtime integration
+    portfolio/
+      PortfolioClient.tsx           # client shell and readiness coordination
+      PortfolioCanvas.tsx           # canvas and runtime integration
       BaseLoadingStatus.tsx         # temporary in-site status
-      courtyard-store.ts           # shared application state
+      portfolio-store.ts           # shared application state
       render-presets.ts             # Desktop and Mobile constants
       scene/                        # model/environment loading and scene bindings
       rail/                         # rail parsing, sampling, and camera controller
@@ -65,7 +65,7 @@ Keep the route entry thin. Scene, rail, and rendering modules must not import th
 - Load all four models in the [scene manifest](../public/assets/stairwell/manifest.json): `courtyard.glb`, `courtyard-sakura.glb`, `backdrop.glb`, and `steppe-towers.glb`. Load the camera data and environment inputs needed to render them, using one sky representation. Use the installed assets in their shared world coordinates without recentering individual models.
 - In Base, request every required scene asset at startup regardless of the first stop. Enable travel once the scene, rail, and initial rendered view are ready. If WebGL cannot initialize or a required load fails, leave readiness false and report the startup failure to the client shell. Base may show a simple in-site status; [Spec 03](03-basic-site-ui.md#3-standalone-loading-screens) supplies the standalone loaders and the visitor-facing failsafe.
 - Preserve the IDs in [the binding map](../public/assets/stairwell/camera/bindings.json) for later interactions. Use the kiosk's standby display for Base; the portraits and full swipe are part of the later hero readiness contract in the [SLO](../performance-slo.md).
-- Load the physical gallery portal with the Courtyard. Do not load or prefetch `/gallery` or any of its interior assets from `/`. There is no alternate 2D portfolio for human visitors.
+- Load the physical gallery portal with the main portfolio. Do not load or prefetch `/gallery` or any of its interior assets from `/`. There is no alternate 2D portfolio for human visitors.
 
 ### Crawler and AI-agent requests
 
@@ -105,7 +105,7 @@ Do not act on these keys while focus is in an editable field or dashboard input.
 
 ## 3. Renderer and settings
 
-First get the entire scene and rail working on a simple render path. Then integrate the Courtyard cel pipeline using the [mobile benchmark](../experiments/mobile-bench/README.md) as a rendering reference and the [bundle notes](../public/assets/stairwell/README.md#runtime-notes) as the export contract. Runtime code must not depend on the ignored experiments directory or private benchmark files.
+First get the entire scene and rail working on a simple render path. Then integrate the portfolio cel pipeline using the [mobile benchmark](../experiments/mobile-bench/README.md) as a rendering reference and the [bundle notes](../public/assets/stairwell/README.md#runtime-notes) as the export contract. Runtime code must not depend on the ignored experiments directory or private benchmark files.
 
 In the cel path, keep the distant backdrop out of the ink pass, use the baked AO on ambient fill only with the recorded UV channel, and render the smoke-tinted visor with its transparency. For separable post passes included in Base, allow independent bypass (for example, emissive bloom). Leave the kiosk and individual section displays to their own specs.
 
@@ -119,7 +119,7 @@ Keep **Desktop** and **Mobile** settings in separate [graphics](../config/graphi
 | **Camera speed cap** | Set the maximum travel speed in scene meters per second for normal scroll and pull-in. Choose the preset values during Base testing. |
 | **Path slider** | Place the camera by distance along the full path. Show progress as 0–100%, with the kiosk pose at the start and the test-only closing view at the end. The live slider position is transient, not a saved preset value. |
 | **Soft-snap bounds** | Set the distances before and after each named stop where the camera can pull in. Save the windows with the camera preset. |
-| **Shader checkbox** | On uses the Courtyard cel renderer; off bypasses it and uses the simple render path on the same scene, camera, and DPR for comparison. This is the world shader toggle, not a kiosk effect toggle. |
+| **Shader checkbox** | On uses the portfolio cel renderer; off bypasses it and uses the simple render path on the same scene, camera, and DPR for comparison. This is the world shader toggle, not a kiosk effect toggle. |
 | **Post-effect checkboxes** | One checkbox per independently bypassable post effect actually implemented in Base. Turning a pass off skips its work; it does not merely hide its output. No separate tuning controls. |
 | **FPS lock** | Offer **24, 30, 60, 72, 90, 120, 144** and **Auto**. Cap rendered cadence without changing camera travel speed or effect timing. A display or device that runs slower may render fewer frames; show the actual cadence alongside the selected cap. |
 | **DPR** | Set the render pixel ratio through the active preset or a dev override. Show the effective DPR and drawing-buffer dimensions so comparisons can be reproduced. |
@@ -130,7 +130,7 @@ Auto is saveable per preset. Using the observed browser animation cadence, it ch
 
 ### Frame loop
 
-- Use one scheduler for the Courtyard. Wire the canvas so the pipeline's render replaces the default scene draw. Individual passes, effects, and the benchmark use the existing loop; they do not schedule their own frames.
+- Use one scheduler for the portfolio. Wire the canvas so the pipeline's render replaces the default scene draw. Individual passes, effects, and the benchmark use the existing loop; they do not schedule their own frames.
 - On each tick that passes the FPS cap, give the rail controller the elapsed time since the previous rendered tick, then draw the active passes with the resulting camera pose. Include time from ticks skipped by the cap so changing the cap changes draw cadence without changing rail speed.
 - While the document is hidden, skip frame updates and draws. On return, reset the frame clock and discard pending scroll input from before or during the hidden period so the rail stays at its last pose until new input.
 

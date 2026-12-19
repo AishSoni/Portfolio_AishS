@@ -12,17 +12,17 @@ export type BakedSurface = {
 
 export function prepareSurface(material: Material, aoStrength: { value: number }, baked?: BakedSurface) {
   const standard = material instanceof MeshStandardMaterial;
-  material.customProgramCacheKey = () => `courtyard-surface:${baked?.uv ?? "live"}`;
+  material.customProgramCacheKey = () => `cel-surface:${baked?.uv ?? "live"}`;
   material.onBeforeCompile = (shader) => {
     if (standard) {
       // GLTFLoader supplies the exact UV channel and transform as vAoMapUv.
       // Apply occlusion only to ambient diffuse, never to direct light or specular.
-      shader.uniforms.uCourtyardAoStrength = aoStrength;
-      shader.fragmentShader = `uniform float uCourtyardAoStrength;\n${shader.fragmentShader}`.replace(
+      shader.uniforms.uBakedAoStrength = aoStrength;
+      shader.fragmentShader = `uniform float uBakedAoStrength;\n${shader.fragmentShader}`.replace(
         "#include <aomap_fragment>", `
           #ifdef USE_AOMAP
             float ao = texture2D(aoMap, vAoMapUv).r;
-            reflectedLight.indirectDiffuse *= max(0.0, mix(1.0, ao, aoMapIntensity * uCourtyardAoStrength));
+            reflectedLight.indirectDiffuse *= max(0.0, mix(1.0, ao, aoMapIntensity * uBakedAoStrength));
           #endif
         `,
       );

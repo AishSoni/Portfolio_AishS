@@ -2,7 +2,7 @@
 
 **Status:** Art direction established; environment modelled and exported; runtime implementation pending  
 **Document scope:** Experience design, environment, rendering, typography, iconography, UI/UX, motion, colour, lighting, audio and technical constraints  
-**Working concept:** The Courtyard
+**Working concept:** A journey through a working conservatory
 
 ---
 

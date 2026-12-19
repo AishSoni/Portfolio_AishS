@@ -4,7 +4,7 @@ import type { StopId } from "../rail/rail";
 type ViewMode = "normal" | "photos";
 type Step = { id: string; depth: number };
 type View = Step & { start: number; onReturn: () => void };
-const key = "courtyardJourney";
+const key = "portfolioJourney";
 let nextId = 0;
 
 /** History state describes steps only. View and pose data never survive a document reload. */

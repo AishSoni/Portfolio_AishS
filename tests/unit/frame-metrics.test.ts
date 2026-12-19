@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { summarizeFrameIntervals } from "../../src/features/courtyard/dev/frame-metrics";
+import { summarizeFrameIntervals } from "../../src/features/portfolio/dev/frame-metrics";
 
 test("summarizes the duration of the rendered intervals", () => {
   const metrics = summarizeFrameIntervals([10, 20, 30])!;

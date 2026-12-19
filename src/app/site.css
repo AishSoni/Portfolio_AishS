@@ -21,11 +21,11 @@
 
 :root {
   color-scheme: light;
-  --courtyard-paper: #f4ead4;
-  --courtyard-ink: #25382f;
-  --courtyard-focus: #14656d;
-  --courtyard-ease: cubic-bezier(.65, 0, .28, 1);
-  --courtyard-numerals: "Atkinson Hyperlegible", sans-serif;
+  --site-paper: #f4ead4;
+  --site-ink: #25382f;
+  --site-focus: #14656d;
+  --site-ease: cubic-bezier(.65, 0, .28, 1);
+  --site-numerals: "Atkinson Hyperlegible", sans-serif;
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   background: #161a17;
   color: #f3eee4;
@@ -35,22 +35,22 @@ body { margin: 0; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
-:focus-visible { outline: 2px solid var(--courtyard-focus); outline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--site-focus); outline-offset: 4px; }
 
-.courtyard {
+.portfolio {
   position: fixed;
   inset: 0;
   overflow: hidden;
 }
 
-.courtyard-world {
+.portfolio-world {
   position: absolute;
   inset: 0;
   touch-action: none;
   overscroll-behavior: none;
 }
 
-.courtyard-travel-status {
+.portfolio-travel-status {
   position: absolute;
   bottom: 1rem;
   left: 50%;

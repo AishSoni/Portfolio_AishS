@@ -12,9 +12,9 @@ export function createTargets() {
     count: 2,
     depthTexture: new DepthTexture(1, 1, UnsignedIntType),
   });
-  world.textures[0].name = "Courtyard color";
+  world.textures[0].name = "World color";
   const surface = world.textures[1];
-  surface.name = "Courtyard normals, emission and coverage";
+  surface.name = "Surface normals, emission and coverage";
   surface.minFilter = surface.magFilter = NearestFilter;
   const blurA = new WebGLRenderTarget(1, 1, { depthBuffer: false });
   const blurB = blurA.clone();

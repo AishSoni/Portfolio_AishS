@@ -1,14 +1,14 @@
 import type { WebGLRenderer } from "three";
 import { portraitNames } from "../media/media-groups";
 import type { EntryStop } from "../navigation/section-entry";
-import { loadCourtyard, loadLightingExport } from "../scene/load-scene";
+import { loadPortfolio, loadLightingExport } from "../scene/load-scene";
 import type { bindBakedLighting } from "../scene/baked-lighting";
 import { planMainGroups, type MainGroup } from "./asset-groups";
 import { LoadCoordinator } from "./load-coordinator";
 import { loadPortraits } from "./portraits";
 import { defaultLoadingStrategy, type LoadingStrategy } from "./loading-presets";
 
-export class CourtyardLoading extends LoadCoordinator {
+export class PortfolioLoading extends LoadCoordinator {
   readonly groups;
   portraits?: Awaited<ReturnType<typeof loadPortraits>>;
   lighting?: ReturnType<typeof bindBakedLighting>;
@@ -26,7 +26,7 @@ export class CourtyardLoading extends LoadCoordinator {
   }
 
   private world() {
-    return this.run("world", () => loadCourtyard(this));
+    return this.run("world", () => loadPortfolio(this));
   }
 
   requestLighting() {

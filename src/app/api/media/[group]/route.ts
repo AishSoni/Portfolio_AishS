@@ -1,4 +1,4 @@
-import { isMediaGroup } from "../../../../features/courtyard/media/media-groups";
+import { isMediaGroup } from "../../../../features/portfolio/media/media-groups";
 import { readPublishedMedia } from "../../../../server/sanity/media";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ group: string }> }) {

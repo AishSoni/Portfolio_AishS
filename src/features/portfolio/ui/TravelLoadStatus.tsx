@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from "react";
-import type { CourtyardLoading } from "../loading/courtyard-loading";
+import type { PortfolioLoading } from "../loading/portfolio-loading";
 
-export default function TravelLoadStatus({ loading }: { loading: CourtyardLoading }) {
+export default function TravelLoadStatus({ loading }: { loading: PortfolioLoading }) {
   useSyncExternalStore(loading.subscribe, loading.getVersion, loading.getVersion);
   if (!loading.groups.background.some((group) => loading.status(group) === "failed")) return null;
   return (
-    <div className="courtyard-travel-status" role="alert">
-      A Courtyard stretch could not load. <button type="button" onClick={() => loading.retryBackground()}>Retry</button>
+    <div className="portfolio-travel-status" role="alert">
+      Part of the scene could not load. <button type="button" onClick={() => loading.retryBackground()}>Retry</button>
     </div>
   );
 }

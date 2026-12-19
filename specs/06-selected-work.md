@@ -1,6 +1,6 @@
 # Spec 06 — Selected Work
 
-Present **Sabha AI** and **Fabriik** at the Courtyard workbench. Visitors select a project with the physical console, see the selection on its monitor, and confirm to open a full-screen write-up. Each project also has a separate direct live link. Follow [design.md §9.4](../design.md#94-selected-work) for the composition.
+Present **Sabha AI** and **Fabriik** at the portfolio workbench. Visitors select a project with the physical console, see the selection on its monitor, and confirm to open a full-screen write-up. Each project also has a separate direct live link. Follow [design.md §9.4](../design.md#94-selected-work) for the composition.
 
 ## 1. Stop and scene bindings
 
@@ -19,7 +19,7 @@ Resolve controls from the [binding map](../public/assets/stairwell/camera/bindin
 - Project keys change the selection only. Show a clear selected state and an editable **confirm-to-enter prompt** in the selected monitor's in-world screen UI. Switching keys moves that state and prompt to the other monitor. Confirm without a selection does not open a view.
 - Animate all 16 console keys and the separate `04_CONSOLE_FUNCTION_KEY`. The 13 non-selector keyboard keys and the auxiliary function key provide press motion and brief visual feedback only. They do not change selection, open content, or move the camera. Drive the press from the bound transform and visible cap, checking the local press axis and travel against the exported model.
 - Use the shared in-world hit testing and [selection cursor](03-basic-site-ui.md#6-object-dialogue-and-cursors). Support click, tap, and keyboard activation through the same select and confirm actions. The numbers printed on the console are physical controls; leave the Base dev shortcuts intact. Treat the monitors as display surfaces rather than duplicate console controls.
-- Give both monitors a dedicated retro treatment. Use restrained CRT scanlines for the editorial previews and keep retro-print treatment available for a layered composition, following [design.md §8.5](../design.md#85-screen-and-surface-filters). Keep the selected state and prompt legible. Apply the treatment to the displays and their matching transition preview, not to the whole Courtyard or the final reading view. Keep it separate from the kiosk portrait effect.
+- Give both monitors a dedicated retro treatment. Use restrained CRT scanlines for the editorial previews and keep retro-print treatment available for a layered composition, following [design.md §8.5](../design.md#85-screen-and-surface-filters). Keep the selected state and prompt legible. Apply the treatment to the displays and their matching transition preview, not to the whole portfolio or the final reading view. Keep it separate from the kiosk portrait effect.
 
 ## 3. Workbench props — in-site UI
 
@@ -35,15 +35,15 @@ Trial [rebus typography](../design.md#54-rebus-typography) in both full-screen i
 
 1. **Confirm.** Capture the current stop, exact camera pose, selected project and source monitor. Request only that project's published body through the app server. While waiting, keep the source in view and prevent duplicate opens. If the request fails, keep the origin and selection and allow Confirm to retry. Discard a late result if the visitor has left or changed selection.
 2. **Approach.** Once the opening content is ready, ask the rail controller for a short local push toward the selected monitor. Suspend normal camera input during the handoff and clear pending scroll. Move only far enough to establish the monitor as the source; do not fly through the screen. With reduced motion, skip the camera sweep and keep the surface handoff.
-3. **Hand off.** Carry the preview's opening hierarchy into the full-screen in-site view. Let that layer take over while the display treatment fades, leaving clean editorial content. Once the view owns input, suspend Courtyard rendering through [the shared full-screen shell](03-basic-site-ui.md#full-screen-view-handoff). Use one same-URL history step, with no project route or hash. Keep the page steady while reading.
-4. **Return.** Browser Back closes the write-up in one step, with no exit confirmation. Any in-page return control uses the same close path. Restore the exact originating pose and selected project, prepare and reveal the resumed Courtyard, and restore focus to Confirm where applicable. The section hash stays unchanged. Refresh at that hash opens the station only.
+3. **Hand off.** Carry the preview's opening hierarchy into the full-screen in-site view. Let that layer take over while the display treatment fades, leaving clean editorial content. Once the view owns input, suspend portfolio rendering through [the shared full-screen shell](03-basic-site-ui.md#full-screen-view-handoff). Use one same-URL history step, with no project route or hash. Keep the page steady while reading.
+4. **Return.** Browser Back closes the write-up in one step, with no exit confirmation. Any in-page return control uses the same close path. Restore the exact originating pose and selected project, prepare and reveal the resumed portfolio, and restore focus to Confirm where applicable. The section hash stays unchanged. Refresh at that hash opens the station only.
 
 ## 5. Loading and file boundaries
 
 The Selected Work group prepares visible scenery, the console and prop bindings, monitor previews, and short station copy before making the stop interactive. It does not gate an unrelated kiosk entry. Keep full write-up bodies and detail-only media out of that group: request them when opening a project and use [Spec 02's readiness rules](02-lazy-loading.md#1-loading-and-readiness) for direct section entry and travel.
 
 ```text
-src/features/courtyard/
+src/features/portfolio/
   sections/SelectedWorkSection.tsx          # station in-site UI, dialogue and live link
   sections/selected-work/
     ProjectWriteUp.tsx                      # editorial in-site content in FullScreenView
@@ -62,7 +62,7 @@ Use shared state for project selection and the full-screen return snapshot. Keep
 1. Enter by forward and reverse scroll, direct hash, and dev `2`. Check **1 → left B** and **2 → right A** on desktop and portrait. Switch both ways and verify the selected prompt follows. Check Confirm with no selection, and press the visual-only keys to verify they do not change the station's state.
 2. Click or tap each prop across its visible parts. Check same-prop dismissal, outside dismissal, switching props, and console activation with dialogue open. Verify no history entry is added and keyboard interaction does not depend on cursor hover.
 3. Open each write-up and verify the matching monitor supplies the approach and visual handoff. Check a slow or failed body request, repeat Confirm, or leave while the request is pending. Only the current selection may open, and the direct live link must remain independent. Check both monitors for legibility and the finished pages for clean, readable content without the display filter.
-4. While reading, verify Courtyard rendering is suspended. Use the browser Back button to restore the exact pose and selection without an exit prompt or hash change. Refresh and verify only the station opens. Check the reduced-motion approach and, once Spec 10 lands, that the Contact bypass leaves the station inactive.
+4. While reading, verify portfolio rendering is suspended. Use the browser Back button to restore the exact pose and selection without an exit prompt or hash change. Refresh and verify only the station opens. Check the reduced-motion approach and, once Spec 10 lands, that the Contact bypass leaves the station inactive.
 5. Compare each rebus trial with its plain-text version. Check portrait wrapping and screen-reader reading order before deciding which examples to keep.
 
 **Open design decisions:** which project occupies each slot, final copy and live URLs, project imagery and opening compositions, and the exact monitor treatment and approach framing.

@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import { PerspectiveCamera, Quaternion, Vector3 } from "three";
-import { RailController } from "../../src/features/courtyard/rail/controller";
-import { defaultRailSnapMargins } from "../../src/features/courtyard/rail/rail-constants";
-import { buildRail, sampleRail, travelToward, type RailPose } from "../../src/features/courtyard/rail/rail";
+import { RailController } from "../../src/features/portfolio/rail/controller";
+import { defaultRailSnapMargins } from "../../src/features/portfolio/rail/rail-constants";
+import { buildRail, sampleRail, travelToward, type RailPose } from "../../src/features/portfolio/rail/rail";
 
 const pose = (frame: number, u: number, x: number, fov: number): RailPose => ({
   frame, u, fov, position: new Vector3(x, 0, 0), rotation: new Quaternion(),

@@ -24,7 +24,7 @@ export function bloomMaterial(surface: Texture) {
 
 export function compositeMaterial(color: Texture, surface: Texture, depth: Texture, bloom: Texture) {
   return new ShaderMaterial({
-    name: "Courtyard cel composite",
+    name: "Cel composite",
     vertexShader,
     fragmentShader: compositeShader,
     depthWrite: false,

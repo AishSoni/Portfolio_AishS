@@ -10,13 +10,13 @@ export default function ConfirmationDialog({ title, prompt, onAnswer }: {
   const titleId = useId();
   const promptId = useId();
   return (
-    <dialog ref={dialog} className="courtyard-confirmation" aria-labelledby={titleId} aria-describedby={promptId}
+    <dialog ref={dialog} className="portfolio-confirmation" aria-labelledby={titleId} aria-describedby={promptId}
       onCancel={(event) => { event.preventDefault(); onAnswer(false); }}>
       <h2 id={titleId}>{title}</h2>
       <p id={promptId}>{prompt}</p>
-      <div className="courtyard-actions">
+      <div className="portfolio-actions">
         <button type="button" data-initial-focus onClick={() => onAnswer(false)}>Cancel</button>
-        <button type="button" className="courtyard-primary" onClick={() => onAnswer(true)}>Confirm</button>
+        <button type="button" className="portfolio-primary" onClick={() => onAnswer(true)}>Confirm</button>
       </div>
     </dialog>
   );

@@ -1,9 +1,11 @@
 import { defineField, defineType } from "sanity";
-import { mediaGroups } from "../src/features/courtyard/media/media-groups";
+import { mediaGroups } from "../src/features/portfolio/media/media-groups";
 
-export const courtyardResume = defineType({
+// The persisted document type names `courtyardResume` and `courtyardMedia` are
+// legacy Sanity contracts. Rename them only alongside a dataset migration.
+export const resumeDocument = defineType({
   name: "courtyardResume",
-  title: "Courtyard résumé",
+  title: "Résumé",
   description: "Publish a single document. Replace its PDF when updating the résumé.",
   type: "document",
   fields: [
@@ -15,12 +17,12 @@ export const courtyardResume = defineType({
       validation: (rule) => rule.custom((value) => !!value?.asset || "Select the résumé PDF."),
     }),
   ],
-  preview: { prepare: () => ({ title: "Courtyard résumé" }) },
+  preview: { prepare: () => ({ title: "Résumé" }) },
 });
 
-export const courtyardMedia = defineType({
+export const mediaGroup = defineType({
   name: "courtyardMedia",
-  title: "Courtyard media group",
+  title: "Media group",
   type: "document",
   fields: [
     defineField({

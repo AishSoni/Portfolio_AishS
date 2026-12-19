@@ -1,8 +1,8 @@
-import { cameraLimits, type CameraPreset, type FovKey } from "../features/courtyard/camera-presets";
-import { cameraPresetFile } from "../features/courtyard/courtyard-constants";
+import { cameraLimits, type CameraPreset, type FovKey } from "../features/portfolio/camera-presets";
+import { cameraPresetFile } from "../features/portfolio/portfolio-constants";
 import {
   defaultRailSnapMargins, railSnapMarginLimits, stopIds, type RailSnapMargins,
-} from "../features/courtyard/rail/rail-constants";
+} from "../features/portfolio/rail/rail-constants";
 import { cameraPresetPath } from "./preset-constants";
 import { bounded, createPresetStore, object } from "./preset-store";
 

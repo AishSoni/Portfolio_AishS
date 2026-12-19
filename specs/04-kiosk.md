@@ -37,7 +37,7 @@ Bind the controls below to independent nodes in `courtyard.glb`. Use the export'
 | --- | --- | --- |
 | **Push buttons** | `Kiosk / rubberised key top.003 - Animatable` through `.005 - Animatable` | Animate each key along its press axis and return it to rest. Each activation produces one small response on the kiosk or in the in-site UI. The response mapping is open; the buttons do not navigate. |
 | **Selector knob** | `Kiosk / selector witness mark.001 - Animatable`, with its knob face and rim children | Turn about the existing pivot and map the bounded rotation to one bounded screen-effect parameter. Clamp input, visible rotation, and the parameter together at both ends. The parameter, default, and limits are open for tuning. |
-| **Indicator lights** | `Kiosk / indicator lens.003`, `.004`, `.005` | Animate a randomized sequence of local glows on the existing lenses. Scope emissive changes to those lenses so shared materials do not animate other parts of the Courtyard. Drive the sequence from the existing frame clock without spawning scene lights or a second loop. |
+| **Indicator lights** | `Kiosk / indicator lens.003`, `.004`, `.005` | Animate a randomized sequence of local glows on the existing lenses. Scope emissive changes to those lenses so shared materials do not animate other parts of the portfolio. Drive the sequence from the existing frame clock without spawning scene lights or a second loop. |
 
 Use the shared selection-hover cursor from [Spec 03](03-basic-site-ui.md#6-object-dialogue-and-cursors) for the active in-world targets. Provide tap activation for buttons and touch adjustment for the knob; offer named keyboard-operable equivalents through the in-site section UI. The same interaction handlers drive the controls and their responses regardless of input. A knob drag cannot stamp a wake or scroll the rail. Clear held or hovered targets when leaving the kiosk or handing input to the loader, navbar, or an overlay.
 
@@ -56,7 +56,7 @@ Report **full kiosk swipe ready** to Spec 02 after both portraits have been deco
 An entry that does not need the kiosk does not wait for its readiness or initialize the effect during startup. Prepare it when the load coordinator schedules the relevant stretch. Keep failure and Retry in the existing load coordinator and startup failsafe; a failed or missing portrait must not count as ready. Report the real milestones to Spec 02's load dashboard rather than adding another dashboard.
 
 ```text
-src/features/courtyard/
+src/features/portfolio/
   sections/KioskSection.tsx            # intro, text handoff, scroll lock, and keyboard access
   scene/kiosk-bindings.ts               # screen, buttons, knob, and lenses
   sections/kiosk/kiosk-interaction.ts   # hit routing, gestures, and control animation

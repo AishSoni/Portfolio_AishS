@@ -6,20 +6,20 @@ import { Scene, Texture } from "three";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import savedCameraPresets from "../../config/camera-preset.json";
 import savedPresets from "../../config/graphics-preset.json";
-import CourtyardClient from "../../src/features/courtyard/CourtyardClient";
-import { createCourtyardStore } from "../../src/features/courtyard/courtyard-store";
-import { CourtyardLoading } from "../../src/features/courtyard/loading/courtyard-loading";
-import { loadPortraits } from "../../src/features/courtyard/loading/portraits";
-import { JourneyHistory } from "../../src/features/courtyard/navigation/journey-history";
-import { loadCourtyard } from "../../src/features/courtyard/scene/load-scene";
-import { CourtyardSession } from "../../src/features/courtyard/session";
+import PortfolioClient from "../../src/features/portfolio/PortfolioClient";
+import { createPortfolioStore } from "../../src/features/portfolio/portfolio-store";
+import { PortfolioLoading } from "../../src/features/portfolio/loading/portfolio-loading";
+import { loadPortraits } from "../../src/features/portfolio/loading/portraits";
+import { JourneyHistory } from "../../src/features/portfolio/navigation/journey-history";
+import { loadPortfolio } from "../../src/features/portfolio/scene/load-scene";
+import { PortfolioSession } from "../../src/features/portfolio/session";
 import { parseCameraPreset } from "../../src/server/camera-presets";
-import { parseRenderPreset } from "../../src/server/courtyard-presets";
+import { parseRenderPreset } from "../../src/server/portfolio-presets";
 
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
-vi.mock("../../src/features/courtyard/scene/load-scene", () => ({ loadCourtyard: vi.fn() }));
-vi.mock("../../src/features/courtyard/rendering/pipeline", () => ({ createPipeline: vi.fn() }));
-vi.mock("../../src/features/courtyard/loading/portraits", () => ({ loadPortraits: vi.fn() }));
+vi.mock("../../src/features/portfolio/scene/load-scene", () => ({ loadPortfolio: vi.fn() }));
+vi.mock("../../src/features/portfolio/rendering/pipeline", () => ({ createPipeline: vi.fn() }));
+vi.mock("../../src/features/portfolio/loading/portraits", () => ({ loadPortraits: vi.fn() }));
 
 const presets = {
   Desktop: parseRenderPreset({
@@ -36,7 +36,7 @@ const cameraPresets = {
   Mobile: parseCameraPreset(savedCameraPresets.Mobile),
 };
 const copy = { email: "test@example.com", contactTitle: "Go to Contact?", contactPrompt: "Skip the remaining stops?" };
-const failsafe = ".courtyard-failsafe";
+const failsafe = ".portfolio-failsafe";
 
 let container: HTMLDivElement;
 let root: Root;
@@ -49,7 +49,7 @@ beforeEach(() => {
     disconnect() {}
   });
   vi.mocked(loadPortraits).mockResolvedValue({ natural: new Texture(), solarpunk: new Texture() });
-  vi.mocked(loadCourtyard).mockReset().mockResolvedValue({
+  vi.mocked(loadPortfolio).mockReset().mockResolvedValue({
     scene: new Scene(),
     bindings: new Map(),
     aoStrength: { value: 1 },
@@ -72,12 +72,12 @@ afterEach(async () => {
 
 it("does not report WebGL failure when React mounts the canvas fallback before renderer startup", async () => {
   const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
-  await act(() => root.render(createElement(CourtyardClient, { presets, cameraPresets, copy })));
+  await act(() => root.render(createElement(PortfolioClient, { presets, cameraPresets, copy })));
 
   // Real R3F mounts the fallback inside <canvas> even while waiting for layout.
   // A failure callback in that fallback's mount effect used to show Retry here.
   expect(container.querySelector(failsafe)).toBeNull();
-  expect(container.querySelector('[role="status"]')?.textContent).toBe("Loading the Courtyard…");
+  expect(container.querySelector('[role="status"]')?.textContent).toBe("Loading the portfolio…");
   expect(container.querySelector("canvas")?.textContent).toContain("This browser does not support HTML canvas.");
   expect(getContext).not.toHaveBeenCalled();
 });
@@ -86,7 +86,7 @@ it("retries a rejected WebGL2 startup three times, 500 ms apart, before showing 
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   vi.spyOn(console, "error").mockImplementation(() => {});
-  await act(() => root.render(createElement(CourtyardClient, { presets, cameraPresets, copy })));
+  await act(() => root.render(createElement(PortfolioClient, { presets, cameraPresets, copy })));
 
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect")
     .mockReturnValue(new DOMRect(0, 0, 640, 480));
@@ -103,7 +103,7 @@ it("retries a rejected WebGL2 startup three times, 500 ms apart, before showing 
   await rejectStartup();
   for (let retry = 0; retry < 3; retry++) {
     expect(container.querySelector(failsafe)).toBeNull();
-    expect(container.querySelector('[role="status"]')?.textContent).toBe("Loading the Courtyard…");
+    expect(container.querySelector('[role="status"]')?.textContent).toBe("Loading the portfolio…");
     await act(() => vi.advanceTimersByTimeAsync(499));
     expect(container.querySelector("canvas")).toBeNull();
     await act(() => vi.advanceTimersByTimeAsync(1));
@@ -122,20 +122,20 @@ it("retries a rejected WebGL2 startup three times, 500 ms apart, before showing 
   await act(() => { retry?.click(); });
   await rejectStartup();
   expect(container.querySelector(failsafe)).toBeNull();
-  expect(container.querySelector('[role="status"]')?.textContent).toBe("Loading the Courtyard…");
+  expect(container.querySelector('[role="status"]')?.textContent).toBe("Loading the portfolio…");
   await act(() => vi.advanceTimersByTimeAsync(500));
   await rejectStartup();
   expect(container.querySelector(failsafe)).toBeNull();
   expect(canvases.size).toBe(6);
-  expect(loadCourtyard).toHaveBeenCalledTimes(1);
+  expect(loadPortfolio).toHaveBeenCalledTimes(1);
 });
 
 async function readySession() {
-  const loading = new CourtyardLoading("kiosk", false);
+  const loading = new PortfolioLoading("kiosk", false);
   const assets = await loading.loadEntry();
-  const store = createCourtyardStore();
+  const store = createPortfolioStore();
   store.setState({ status: "ready", loaderCleared: true, selection: "origin-object" });
-  const session = new CourtyardSession(assets, store, presets, cameraPresets, "Desktop", loading);
+  const session = new PortfolioSession(assets, store, presets, cameraPresets, "Desktop", loading);
   session.rail.restore(0.42);
   return session;
 }

@@ -1,15 +1,15 @@
 import { defaultLoadingStrategy, loadingStrategies, type LoadingStrategy } from "../loading/loading-presets";
-import type { CourtyardLoading } from "../loading/courtyard-loading";
+import type { PortfolioLoading } from "../loading/portfolio-loading";
 import type { LoadEvent } from "../loading/load-coordinator";
 import { entryStops, type EntryStop } from "../navigation/section-entry";
 import type { CameraPreset } from "../camera-presets";
 import type { PresetName, RenderSettings } from "../render-presets";
-import type { CourtyardSession } from "../session";
+import type { PortfolioSession } from "../session";
 import { collectLoadTiming, sanitizeResource, summarizeLoad, type TimedLoadEvent } from "./load-metrics";
 import { benchmarkMaxSpeed } from "./performance-constants";
 
-const strategyKey = "courtyard-loading-strategy";
-const nextRunKey = "courtyard-next-load-run";
+const strategyKey = "portfolio-loading-strategy";
+const nextRunKey = "portfolio-next-load-run";
 
 export type LoadRunMode = "entry" | "journey";
 export type LoadConditions = {
@@ -60,7 +60,7 @@ export function takeLoadBenchmark(destination: EntryStop): ArmedRun | undefined 
   } catch { /* No armed run. */ }
 }
 
-export function createLoadCapture(loading: CourtyardLoading, store: CourtyardSession["store"], config: {
+export function createLoadCapture(loading: PortfolioLoading, store: PortfolioSession["store"], config: {
   start: number;
   preset: PresetName;
   settings: RenderSettings;
@@ -80,7 +80,7 @@ export function createLoadCapture(loading: CourtyardLoading, store: CourtyardSes
     loading.destination === "kiosk" ? ["crossroads"] : ["kiosk", "crossroads"];
   const visits: { stop: EntryStop; position: number; at: number }[] = [];
   let travelSpeed: number | null = null;
-  let session: CourtyardSession | undefined;
+  let session: PortfolioSession | undefined;
   let lastPosition: number | undefined;
   let leg = 0;
   let travelStarted = false;
@@ -208,7 +208,7 @@ export function createLoadCapture(loading: CourtyardLoading, store: CourtyardSes
       listeners.add(listener);
       return () => { listeners.delete(listener); };
     },
-    attach(value: CourtyardSession) {
+    attach(value: PortfolioSession) {
       session = value;
       value.loadCapture = { frame, interrupt, fail };
     },

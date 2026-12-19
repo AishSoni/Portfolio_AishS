@@ -18,8 +18,8 @@ export default function WriteUpView({ id, title, close }: { id: string; title: s
   return (
     <FullScreenView title={entry?.title ?? title} close={close}>
       {entry
-        ? <article className="courtyard-editorial" dangerouslySetInnerHTML={{ __html: entry.html }} />
-        : <p className="courtyard-editorial" role="status">{failed ? "This write-up is unavailable." : "Loading the write-up…"}</p>}
+        ? <article className="portfolio-editorial" dangerouslySetInnerHTML={{ __html: entry.html }} />
+        : <p className="portfolio-editorial" role="status">{failed ? "This write-up is unavailable." : "Loading the write-up…"}</p>}
     </FullScreenView>
   );
 }

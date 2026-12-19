@@ -1,8 +1,8 @@
 import { isIP } from "node:net";
-import { cameraPresetFile, graphicsPresetFile } from "../../../../features/courtyard/courtyard-constants";
-import { presetNames } from "../../../../features/courtyard/render-preset-constants";
+import { cameraPresetFile, graphicsPresetFile } from "../../../../features/portfolio/portfolio-constants";
+import { presetNames } from "../../../../features/portfolio/render-preset-constants";
 import { parseCameraPreset, saveCameraPreset } from "../../../../server/camera-presets";
-import { parseRenderPreset, saveCourtyardPreset } from "../../../../server/courtyard-presets";
+import { parseRenderPreset, savePortfolioPreset } from "../../../../server/portfolio-presets";
 import { localIpv4Pattern, maxPresetBodyLength } from "../../../../server/preset-constants";
 
 function isLocalOrigin(request: Request) {
@@ -20,7 +20,7 @@ function isLocalOrigin(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (process.env.NODE_ENV !== "development" || process.env.NEXT_PUBLIC_COURTYARD_DEV !== "1") {
+  if (process.env.NODE_ENV !== "development" || process.env.NEXT_PUBLIC_PORTFOLIO_DEV !== "1") {
     return new Response(null, { status: 404 });
   }
   if (!isLocalOrigin(request)) {
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
       save = () => saveCameraPreset(name, preset);
     } else if (data.kind === "graphics" || data.kind === undefined) {
       const preset = parseRenderPreset(data.preset);
-      save = () => saveCourtyardPreset(name, preset);
+      save = () => savePortfolioPreset(name, preset);
     } else {
       throw new Error("Choose a camera or graphics preset.");
     }

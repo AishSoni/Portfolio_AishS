@@ -1,7 +1,8 @@
 import "server-only";
-import type { MediaGroup, PortraitReferences } from "../../features/courtyard/media/media-groups";
+import type { MediaGroup, PortraitReferences } from "../../features/portfolio/media/media-groups";
 import { queryPublished } from "./published";
 
+// Legacy persisted Sanity document type; keep in sync with studio/schema.ts.
 const query = `*[_type == "courtyardMedia" && group == $group][0...2]{
   natural{"url": asset->url, "mimeType": asset->mimeType},
   solarpunk{"url": asset->url, "mimeType": asset->mimeType},

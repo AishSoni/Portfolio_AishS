@@ -52,7 +52,7 @@ export function validateEditorial() {
       throw new Error("Use Figure to reference published Sanity photos and videos.");
     }
     if (node.url !== undefined) {
-      const url = new URL(node.url, "https://courtyard.invalid");
+      const url = new URL(node.url, "https://portfolio.invalid");
       if (!["http:", "https:", "mailto:"].includes(url.protocol)) throw new Error("Unsupported editorial link URL.");
     }
     node.children?.forEach(visit);

@@ -19,7 +19,7 @@ Use the rail controller to hold the camera in the Life Beyond framing at the scr
 
 1. Capture the exact 3D origin pose and relevant state, including the light setting. Wait for the essay's opening content to be ready while the visitor is still at the stop. Do not replay buffered travel to force entry after a load delay.
 2. Use an **eye-shaped black drape** in the in-site UI: close it over the 3D view, swap surfaces while covered, then open it onto the horizontal photographs. Clear consumed rail input so the entry gesture cannot skip the opening composition. The wipe still plays under reduced motion; that preference changes only rail camera movement and the separate camera-prop flash.
-3. Once the photo view takes over, suspend Courtyard rendering and rail input using [the shared full-screen shell](03-basic-site-ui.md#full-screen-view-handoff). Keep the return snapshot and scene resources. On exit, use the wipe to cover the handoff back to a ready 3D view before returning input to normal travel.
+3. Once the photo view takes over, suspend portfolio rendering and rail input using [the shared full-screen shell](03-basic-site-ui.md#full-screen-view-handoff). Keep the return snapshot and scene resources. On exit, use the wipe to cover the handoff back to a ready 3D view before returning input to normal travel.
 
 **Scroll flow to review:** Treat the essay as a reversible stretch between the Life Beyond stop and the crossroads. Forward scroll enters at the first photograph and, after the far edge, returns to 3D for the remaining rail toward the crossroads. In reverse, enter at the far end and leave at the first photograph to continue back from the Life Beyond stop. Keep both handoffs tied to the Life Beyond framing so Browser Back can always restore the 3D origin. Do not let a single oversize gesture enter and then immediately exit, or let the exit trigger an immediate re-entry. The exact lock and edge thresholds are open for tuning.
 
@@ -51,7 +51,7 @@ Verify this with the browser Back button or system gesture after **scroll-only e
 Use [Spec 02](02-lazy-loading.md#1-loading-and-readiness) to prepare the photo wall, prop bindings and copy with the Life Beyond stop. Prioritize the essay's entry layout and opening photos as the visitor approaches the boundary, from either direction; load later essay images as needed and keep their layout stable while they arrive. Reuse loaded images where the variants match. Do not hold up the kiosk for this group or add a second full-screen loader at the boundary. If the opening is not ready, let the visitor stay at the alcove or reverse through ready scenery.
 
 ```text
-src/features/courtyard/
+src/features/portfolio/
   sections/LifeBeyondSection.tsx             # in-site prop dialogue and camera flash
   sections/life-beyond/
     LifeBeyondPhotoView.tsx                  # horizontal in-site photo essay in FullScreenView
@@ -66,7 +66,7 @@ The rail controller owns 3D movement. The essay owns its horizontal position. Us
 ## 6. Verify before completing Spec 09
 
 1. Enter by normal travel, direct hash, and dev `5`. Check all eight print mappings, ticket text, and the light toggle without changing the sconces. Trigger the camera repeatedly and verify a single flash per accepted activation, no flash under reduced motion, and no change in rail pose.
-2. Use wheel, trackpad, keyboard scroll, and touch in both directions. Check boundary behavior, a slow opening load, the eye-shaped wipe, portrait readability, palette reversal, and Courtyard render suspension. Check that oversized input neither skips photographs on entry nor reopens the view on exit.
+2. Use wheel, trackpad, keyboard scroll, and touch in both directions. Check boundary behavior, a slow opening load, the eye-shaped wipe, portrait readability, palette reversal, and portfolio render suspension. Check that oversized input neither skips photographs on entry nor reopens the view on exit.
 3. With no click or tap before entry, use the real browser Back control twice. Verify the first press preserves the photo position and the second restores the exact 3D pose and lights without a prompt. Repeat after prior Back/Forward traversal and after scroll exit with one Back already used. Refresh the section hash and verify the essay stays closed.
 4. Once Spec 10 lands, verify the Contact bypass does not trigger the lock, flash, or eye wipe, and check that forward scroll from the essay stops at the crossroads under the ordinary journey rules.
 

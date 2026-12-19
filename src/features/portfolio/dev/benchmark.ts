@@ -1,5 +1,5 @@
 import type { CameraPreset } from "../camera-presets";
-import type { CourtyardSession, ObservedFrame } from "../session";
+import type { PortfolioSession, ObservedFrame } from "../session";
 import type { PresetName, RenderSettings } from "../render-presets";
 import { summarizeFrameIntervals } from "./frame-metrics";
 import { benchmarkMaxSpeed, benchmarkWarmupMs } from "./performance-constants";
@@ -29,7 +29,7 @@ export type BenchmarkState =
   | { status: "invalid"; reason: string }
   | { status: "complete"; result: BenchmarkResult };
 
-export function createBenchmark(session: CourtyardSession, publish: (value: BenchmarkState) => void) {
+export function createBenchmark(session: PortfolioSession, publish: (value: BenchmarkState) => void) {
   let run: { capture: CaptureSettings; warmStart?: number; intervals?: number[] } | undefined;
   const contact = session.rail.stopProgress("contact");
   return {

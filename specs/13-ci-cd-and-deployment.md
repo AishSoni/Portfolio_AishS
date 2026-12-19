@@ -6,8 +6,8 @@ Replace the portfolio currently live from `main` with the version on `new-portfo
 
 | Area | Deployment contract |
 | --- | --- |
-| **Portfolio** | Deploy the root Next.js app to the existing Vercel project. Serve `/`, `/gallery`, and the server endpoints for published content and media references from that project. Keep the HTML loaders and installed Courtyard bundle in `public/` at their existing paths. The new app replaces the old public site in full. |
-| **Content and Studio** | Build the published Velite/MDX content with the portfolio. Deploy `studio/` separately to Sanity hosting. The production app reads published Sanity media from its configured dataset. Studio is an editor surface, not a portfolio route. |
+| **Portfolio** | Deploy the root Next.js app to the existing Vercel project. Serve `/`, `/gallery`, and the server endpoints for published content and media references from that project. Keep the HTML loaders and installed portfolio bundle in `public/` at their existing paths. The new app replaces the old public site in full. |
+| **Content and Studio** | Build the published Velite/MDX content with the main portfolio. Deploy `studio/` separately to Sanity hosting. The production app reads published Sanity media from its configured dataset. Studio is an editor surface, not a portfolio route. |
 | **Environments** | Keep local, preview, and production configuration explicit. Use published test media in preview, with no production write access. Keep any Sanity read token server-side and scoped to the data the app needs. Document required variables and their scope without committing secret values. Keep the dev flag off or unset on public previews and production. |
 
 The production branch remains `main`. Before cutover, verify that the existing Vercel project's build settings point to the new root app and that production has the correct Sanity project and dataset settings. The build must work from a clean checkout with the committed lockfile and a pinned Node version shared by CI and Vercel. It must not depend on ignored experiments, local Blender files, or private profiling artifacts.

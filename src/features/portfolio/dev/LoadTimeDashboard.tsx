@@ -19,14 +19,14 @@ export default function LoadTimeDashboard({ capture }: { capture: LoadCapture })
     const url = URL.createObjectURL(new Blob([JSON.stringify(capture.report(), null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `courtyard-load-${report.id ?? "observation"}.json`;
+    link.download = `portfolio-load-${report.id ?? "observation"}.json`;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
   }
 
   return (
-    <details className="perf-panel perf-load perf-dashboard" data-courtyard-dashboard>
-      <summary>Courtyard load times</summary>
+    <details className="perf-panel perf-load perf-dashboard" data-portfolio-dashboard>
+      <summary>Portfolio load times</summary>
       <p>{loadingStrategyLabels[report.strategy]} · {report.destination} · {report.preset} · {report.mode} · {report.status}</p>
       {report.reason && <p role="status">{report.reason}</p>}
       <p>Cache: {report.conditions.cache} · Network: {report.conditions.network} · Portraits: {report.portraits}</p>

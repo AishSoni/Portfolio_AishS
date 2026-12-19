@@ -6,10 +6,10 @@ export default function ResumePanel({ mobile, close, view }: { mobile: boolean; 
   const dialog = useModal();
   const titleId = useId();
   return (
-    <dialog ref={dialog} className="courtyard-resume" data-mobile={mobile} aria-labelledby={titleId}
+    <dialog ref={dialog} className="portfolio-resume" data-mobile={mobile} aria-labelledby={titleId}
       onCancel={(event) => { event.preventDefault(); close(); }}>
-      <h2 id={titleId} className="courtyard-visually-hidden">Résumé</h2>
-      <button className="courtyard-resume-close" type="button" aria-label="Close résumé"
+      <h2 id={titleId} className="portfolio-visually-hidden">Résumé</h2>
+      <button className="portfolio-resume-close" type="button" aria-label="Close résumé"
         data-initial-focus onClick={close}>×</button>
       <ResumePrinter view={view} />
     </dialog>

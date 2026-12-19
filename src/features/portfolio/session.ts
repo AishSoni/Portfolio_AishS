@@ -1,7 +1,7 @@
 import type { WebGLRenderer } from "three";
 import type { CameraPreset, CameraPresets } from "./camera-presets";
-import type { CourtyardStore, CourtyardView } from "./courtyard-store";
-import type { CourtyardLoading } from "./loading/courtyard-loading";
+import type { PortfolioStore, PortfolioView } from "./portfolio-store";
+import type { PortfolioLoading } from "./loading/portfolio-loading";
 import type { JourneyHistory } from "./navigation/journey-history";
 import type { CursorTarget } from "./ui/WorldCursor";
 import { RailController } from "./rail/controller";
@@ -9,7 +9,7 @@ import { defaultRailSnapMargins } from "./rail/rail-constants";
 import { loadRenderSettings, type PresetName, type RenderPresets, type RenderSettings } from "./render-presets";
 import type { FramePacing } from "./rendering/auto-frame-pacing";
 import type { MeasurePass, RenderCounters } from "./rendering/pipeline";
-import type { CourtyardAssets } from "./scene/load-scene";
+import type { PortfolioAssets } from "./scene/load-scene";
 
 const kioskCoverageEnd = defaultRailSnapMargins.kiosk.after;
 
@@ -31,7 +31,7 @@ export interface FrameObserver {
   connect: (gl: WebGLRenderer) => () => void;
 }
 
-export class CourtyardSession {
+export class PortfolioSession {
   readonly rail: RailController;
   settings: RenderSettings;
   camera: CameraPreset;
@@ -55,9 +55,9 @@ export class CourtyardSession {
   private returningFromResume = false;
 
   constructor(
-    readonly assets: CourtyardAssets, readonly store: CourtyardStore,
+    readonly assets: PortfolioAssets, readonly store: PortfolioStore,
     readonly presets: RenderPresets, readonly cameraPresets: CameraPresets, readonly defaultPreset: PresetName,
-    readonly loading: CourtyardLoading, preset: PresetName = defaultPreset,
+    readonly loading: PortfolioLoading, preset: PresetName = defaultPreset,
     settings = loadRenderSettings(presets[preset]), camera = cameraPresets[preset],
   ) {
     this.rail = new RailController(assets.rail, loading.destination, (from, to) => {
@@ -121,7 +121,7 @@ export class CourtyardSession {
   }
 
   /** Call at the section transition's input handoff, or immediately for a flat origin. */
-  openView(view: CourtyardView) {
+  openView(view: PortfolioView) {
     const { status, loaderCleared, confirmation, view: active, selection, returning } = this.store.getState();
     if (status !== "ready" || !loaderCleared || confirmation || active || returning || this.benchmarking ||
       (view.kind === "write-up" && !view.contentId)) return false;
@@ -169,7 +169,7 @@ export class CourtyardSession {
     this.store.setState({ bakedLighting: this.loading.status("baked-lighting") === "ready" ? "on" : "loading" });
     void this.loading.requestLighting().catch((error: unknown) => {
       if (!this.settings.bakedLighting) return;
-      console.error("[Courtyard] Could not load baked lighting.", error);
+      console.error("[Portfolio] Could not load baked lighting.", error);
       this.store.setState({ bakedLighting: "failed" });
     });
   }

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { renderPublishedContent } from "./server/PublishedContent";
 import { getPublishedContent } from "./server/published-content";
 import { requestAudience } from "./server/request-audience";
-import { courtyardCacheControl } from "./server/server-constants";
+import { portfolioCacheControl } from "./server/server-constants";
 
 export function proxy(request: NextRequest) {
   if ((request.method === "GET" || request.method === "HEAD") &&
@@ -11,14 +11,14 @@ export function proxy(request: NextRequest) {
     return new Response(html, {
       headers: {
         "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": courtyardCacheControl,
+        "Cache-Control": portfolioCacheControl,
         Vary: "User-Agent",
       },
     });
   }
 
   const response = NextResponse.next();
-  response.headers.set("Cache-Control", courtyardCacheControl);
+  response.headers.set("Cache-Control", portfolioCacheControl);
   response.headers.append("Vary", "User-Agent");
   return response;
 }

@@ -1,6 +1,6 @@
 # Spec 03 — Basic Site UI
 
-Build the shared in-site UI for the Courtyard: both loading screens, the navbar, the résumé printer panel, and reusable interfaces for section interactions. Implement route entry and Back behavior and set up Velite and MDX for editable text. Start from [Base](01-base.md) and [Lazy Loading](02-lazy-loading.md); use [design.md](../design.md) for the visual language. The section specs supply their own content, scene interactions, and transition treatments.
+Build the shared in-site UI for the portfolio: both loading screens, the navbar, the résumé printer panel, and reusable interfaces for section interactions. Implement route entry and Back behavior and set up Velite and MDX for editable text. Start from [Base](01-base.md) and [Lazy Loading](02-lazy-loading.md); use [design.md](../design.md) for the visual language. The section specs supply their own content, scene interactions, and transition treatments.
 
 ## 1. UI boundaries
 
@@ -12,21 +12,21 @@ Use the Base client shell to coordinate visibility and input. Put **each section
 content/                             # editable copy and write-ups in MDX
 velite.config.ts
 public/loaders/
-  courtyard.html                     # standalone initials loader
+  portfolio.html                     # standalone initials loader
   gallery.html                       # standalone art-account logo loader
 src/
   server/
     published-content.ts             # published Velite content
     PublishedContent.tsx             # markup for the crawler and AI-agent HTML response
-  features/courtyard/
-    CourtyardClient.tsx              # existing route coordinator
-    courtyard-store.ts               # shared in-site UI and journey state
+  features/portfolio/
+    PortfolioClient.tsx              # existing route coordinator
+    portfolio-store.ts               # shared in-site UI and journey state
     navigation/
       section-entry.ts               # section hash to stop mapping
       journey-history.ts             # same-URL views, Back, and return handling
     ui/
       LoadingScreenHost.tsx          # connects HTML loaders to app readiness
-      StartupFailure.tsx            # Courtyard failsafe outside the canvas
+      StartupFailure.tsx            # portfolio failsafe outside the canvas
       Navbar.tsx
       ConfirmationDialog.tsx
       ResumePanel.tsx
@@ -49,13 +49,13 @@ There are two visitor routes: `/` and `/gallery`. Use `#section` hashes on `/` f
 - **Open a full-screen in-site view on `/`:** Record the origin section, exact rail pose, and relevant selection. The normal view consumes one same-URL history step. Browser Back closes it and restores its origin without an exit prompt. If the view has a close action, use the same return path so the next Back does not close an already closed view.
 - **A Life Beyond photos are the exception:** The first Browser Back leaves the photo view and its scroll position unchanged. The second exits to the originating 3D stop, with no exit prompt. Provide the history mechanism here; Spec 09 connects it to the photo view and owns its scroll entry and exit. That view has no on-screen close action.
 - **Browser Back elsewhere on `/`:** Ask for confirmation before exit. Cancel keeps the current section, camera pose, and selection. Keep this guard separate from the same-document steps used to close views. Use browser confirmation for document exit where available; browsers control whether the prompt appears and what it says. Do not rely on canceling an already completed history traversal or guarantee a custom prompt for a browser-controlled exit.
-- **Browser Back from `/gallery`:** Return to plain `/` at the hero kiosk by default, not to the crossroads. Spec 10 wires the route handoff so a browser-restored Courtyard session does not override that return destination. Do not create or prefetch the gallery experience here.
+- **Browser Back from `/gallery`:** Return to plain `/` at the hero kiosk by default, not to the crossroads. Spec 10 wires the route handoff so a browser-restored portfolio session does not override that return destination. Do not create or prefetch the gallery experience here.
 
 **Browser history compatibility:** [Chromium can skip entries on browser Back](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/history_manipulation_intervention.md) when a document adds history steps without qualifying user activation. Do not assume wheel or touch scrolling alone grants activation. Test both Back steps using the browser button or system gesture after scroll-only entry, including after an earlier Back/Forward traversal. If Chromium skips either photo step, the Spec 09 integration fails acceptance; passing with programmatic `history.back()` does not count.
 
 ### Full-screen view handoff
 
-`FullScreenView.tsx` provides the shared in-site layer and focus handling. When a section's transition finishes and the flat view takes over from an in-world screen or another scene surface, suspend Courtyard rendering and stop camera input. Keep the return snapshot and the required scene resources. On exit, restore the origin and selection, resume rendering, and reveal the world when the restored view is ready. Restore focus to the opening control where applicable. Section specs own how the camera and transition look; the shared shell owns input, render suspension, and return.
+`FullScreenView.tsx` provides the shared in-site layer and focus handling. When a section's transition finishes and the flat view takes over from an in-world screen or another scene surface, suspend portfolio rendering and stop camera input. Keep the return snapshot and the required scene resources. On exit, restore the origin and selection, resume rendering, and reveal the world when the restored view is ready. Restore focus to the opening control where applicable. Section specs own how the camera and transition look; the shared shell owns input, render suspension, and return.
 
 ## 3. Standalone loading screens
 
@@ -63,7 +63,7 @@ Implement **two independent HTML files** for the in-site loaders. Each owns its 
 
 | File | What it presents | When it clears |
 | --- | --- | --- |
-| `courtyard.html` | Enlarged centered initials that fill as the opening becomes ready, then zoom into the Courtyard. Hide the navbar while the loader is visible. | On normal `/` entry, run the exit after the opening scene, camera controls, and full first-gesture kiosk swipe are ready. For a direct section hash, wait for that stop's ready view and reveal it without an ascent. |
+| `portfolio.html` | Enlarged centered initials that fill as the opening becomes ready, then zoom into the portfolio. Hide the navbar while the loader is visible. | On normal `/` entry, run the exit after the opening scene, camera controls, and full first-gesture kiosk swipe are ready. For a direct section hash, wait for that stop's ready view and reveal it without an ascent. |
 | `gallery.html` | The separate art-account logo animation. Use the art-account logo reference for its own treatment. | The gallery host clears it when its destination is ready. Prepare the HTML now; mount it only on explicit gallery entry once that route is wired. Never load it or its media from the main journey. |
 
 Use the [load coordinator's readiness](02-lazy-loading.md#1-loading-and-readiness) rather than a timer to decide when to reveal. Animate progress toward work the coordinator has reported; completion of the animation alone cannot release the loader. Use the same loader for ordinary entry and benchmark capture. If required gallery startup work fails, keep its destination covered and offer Retry when that route is wired.
@@ -104,7 +104,7 @@ Open an in-site panel that slides in from the **right**, **25% of the viewport w
 
 ### Custom cursor
 
-Use `experiments/solarpunk-cursor-demo-final.html` as the visual and interaction reference for the optional custom cursor in `WorldCursor.tsx`. Trial its solarpunk set over the Courtyard: a fern for ordinary movement, a mechanical hand over actionable targets, and a lit accent on press. Trial the monochrome pixel arrow and hand over interactive device displays. The prototype's mode switch is for comparison only. Both variants are in-site pointer feedback; hovering over the kiosk glass can change the cursor's look without drawing a second pointer into the in-world screen UI.
+Use `experiments/solarpunk-cursor-demo-final.html` as the visual and interaction reference for the optional custom cursor in `WorldCursor.tsx`. Trial its solarpunk set over the portfolio: a fern for ordinary movement, a mechanical hand over actionable targets, and a lit accent on press. Trial the monochrome pixel arrow and hand over interactive device displays. The prototype's mode switch is for comparison only. Both variants are in-site pointer feedback; hovering over the kiosk glass can change the cursor's look without drawing a second pointer into the in-world screen UI.
 
 - Use the study's CSS cursor images as the starting point. Align the hotspot with the fern tip, arrow tip, or index finger, and keep it stable between hover and press. Keep native fallbacks for ordinary movement and actionable targets, and leave text selection and other native editing cursors intact.
 - Every actionable in-world target still gets a dedicated selection-hover cursor, even if the optional custom cursor for ordinary movement is dropped. Read the interaction system's current target rather than maintaining a separate hit map. Reset hover and press feedback on pointer exit or cancellation, or when the section or input owner changes.
@@ -115,7 +115,7 @@ Use `experiments/solarpunk-cursor-demo-final.html` as the visual and interaction
 Set up a minimal validated content collection for editable text and one for write-ups. Use stable IDs to look up section copy, labels, dialogue, prompts, captions, and previews. Use MDX bodies for long-form content and structured fields where the same short text is needed in in-world screen UI and in-site UI. Add content fixtures as needed to prove the setup; section specs supply real copy. Do not treat fallback copy from scene bindings as the published content source.
 
 - Make the Velite output available during development and before the app build consumes it. Keep drafts out of both the visitor experience and the published response.
-- Keep the full content collection server-side. Pass the client UI only the text and view content it needs. Request the selected published write-up from the app server by its stable ID when opened; leave full write-up bodies out of the Courtyard startup. Use a shared MDX component mapping for supported editorial elements.
+- Keep the full content collection server-side. Pass the client UI only the text and view content it needs. Request the selected published write-up from the app server by its stable ID when opened; leave full write-up bodies out of the portfolio startup. Use a shared MDX component mapping for supported editorial elements.
 - Connect Base's raw HTML response at `/` for recognized crawlers and AI agents to **all available published MDX**, including complete write-ups. Preserve the script-free response and its separation from the visitor experience. The exact HTML format will be defined separately.
 - Keep photos and videos in Sanity per [Spec 02](02-lazy-loading.md#2-sanity-media-setup). MDX can reference media and contain its editable captions. Keep presentation separate from content: Fraunces for expressive and editorial headings, Atkinson Hyperlegible for in-world screen text and numerals throughout, and Plus Jakarta Sans for in-site UI and editorial body copy where applicable.
 
@@ -125,6 +125,6 @@ Set up a minimal validated content collection for editable text and one for writ
 2. Use a test view to exercise one-Back close, the two-Back photo mode, restoration of pose and selection, and suspension of the render loop while a flat view is active. Verify the hash does not change and no exit prompt appears when closing a view. Check the exit confirmation and cancellation in supported browsers. Recheck the gallery return with Spec 10.
 3. Verify navbar contents and stop opacities during forward and reverse travel, and hover/focus behavior even at full opacity. Check Contact cancel leaves the journey untouched and Confirm emits only one request.
 4. Verify the printer sequence, View and Download, and the desktop/mobile panel widths. Check mobile Back returns to the originating view. Verify the selection cursor clears when an overlay or panel takes input and display-only dialogues add no actions or history steps.
-5. Edit a content fixture and verify the intended UI reads the change. Check that opening a write-up loads only its published body and that no body ships with the initial Courtyard. Verify that recognized crawler and AI-agent requests to `/` receive all published write-ups as raw HTML, with no drafts, scripts, or 3D startup. With dev mode off, confirm `Q` is inactive.
+5. Edit a content fixture and verify the intended UI reads the change. Check that opening a write-up loads only its published body and that no body ships with the initial portfolio. Verify that recognized crawler and AI-agent requests to `/` receive all published write-ups as raw HTML, with no drafts, scripts, or 3D startup. With dev mode off, confirm `Q` is inactive.
 6. Open `/` with WebGL unavailable and confirm the failsafe appears and both links work. Then fail a required startup asset on a direct section entry, restore it, and check that Retry opens the requested stop without changing the history. Confirm the failsafe stays hidden during a successful load.
 7. Check cursor hotspot alignment and hover/press feedback over scenery, actionable objects, and interactive glass. Verify the pointer stays visible if an image fails to load, text remains selectable with the native text cursor, and disabling the optional set leaves in-world selection feedback intact. Check touch and keyboard interactions independently.

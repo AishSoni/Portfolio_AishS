@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createFramePacer } from "../../src/features/courtyard/rendering/frame-pacer";
+import { createFramePacer } from "../../src/features/portfolio/rendering/frame-pacer";
 
 describe("frame pacing", () => {
   it("does not skip early or slightly slow 60 Hz repaints at the 60 fps lock", () => {

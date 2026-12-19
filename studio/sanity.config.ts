@@ -1,12 +1,12 @@
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
-import { courtyardMedia, courtyardResume } from "./schema";
+import { mediaGroup, resumeDocument } from "./schema";
 
 export default defineConfig({
-  name: "courtyard-media",
-  title: "Courtyard Media",
+  name: "portfolio-studio",
+  title: "Portfolio Studio",
   projectId: process.env.SANITY_STUDIO_PROJECT_ID ?? "",
   dataset: process.env.SANITY_STUDIO_DATASET ?? "",
   plugins: [structureTool()],
-  schema: { types: [courtyardMedia, courtyardResume] },
+  schema: { types: [mediaGroup, resumeDocument] },
 });

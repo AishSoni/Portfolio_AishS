@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { CourtyardLoading } from "../loading/courtyard-loading";
+import type { PortfolioLoading } from "../loading/portfolio-loading";
 
 const idle = () => 0;
 const noSubscription = () => () => {};
 const progressByStatus = { pending: 0, loading: 0.15, prepared: 0.7, ready: 1, failed: 0 };
-const loaderMarkup = { courtyard: "/loaders/courtyard.html", gallery: "/loaders/gallery.html" };
+const loaderMarkup = { portfolio: "/loaders/portfolio.html", gallery: "/loaders/gallery.html" };
 
 export default function LoadingScreenHost({ screen, progress, ready, direct = false, onCleared }: {
   screen: keyof typeof loaderMarkup;
@@ -33,8 +33,8 @@ export default function LoadingScreenHost({ screen, progress, ready, direct = fa
   }, [onCleared, ready, send]);
 
   return (
-    <div className="courtyard-loader">
-      <span className="courtyard-visually-hidden" role="status">Loading {screen === "courtyard" ? "the Courtyard" : "the gallery"}…</span>
+    <div className="portfolio-loader">
+      <span className="portfolio-visually-hidden" role="status">Loading {screen === "portfolio" ? "the portfolio" : "the gallery"}…</span>
       <iframe ref={frame} src={loaderMarkup[screen]} title={`${screen} loading screen`}
         sandbox="allow-scripts" tabIndex={-1} aria-hidden="true" data-loaded={loaded || undefined}
         onLoad={() => { setLoaded(true); send(); }} />
@@ -42,8 +42,8 @@ export default function LoadingScreenHost({ screen, progress, ready, direct = fa
   );
 }
 
-export function CourtyardLoadingScreen({ loading, rendered, swipeReady, replay, onCleared }: {
-  loading?: CourtyardLoading;
+export function PortfolioLoadingScreen({ loading, rendered, swipeReady, replay, onCleared }: {
+  loading?: PortfolioLoading;
   rendered: boolean;
   swipeReady: boolean;
   replay: boolean;
@@ -54,6 +54,6 @@ export function CourtyardLoadingScreen({ loading, rendered, swipeReady, replay, 
   const progress = groups.reduce((sum, group) => sum + progressByStatus[loading!.status(group)], 0) / (groups.length || 1);
   const waitForSwipe = loading?.requiresSwipeReady && !loading.directEntry;
   const ready = rendered && (replay || !waitForSwipe || swipeReady);
-  return <LoadingScreenHost screen="courtyard" progress={ready ? 1 : Math.min(progress, 0.93)}
+  return <LoadingScreenHost screen="portfolio" progress={ready ? 1 : Math.min(progress, 0.93)}
     ready={ready} direct={loading?.directEntry && !replay} onCleared={onCleared} />;
 }

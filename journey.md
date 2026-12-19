@@ -2,7 +2,7 @@ Portfolio Journey:
 
 See [UI terminology](design.md#71-overall-approach) for where the different interfaces appear.
 
-Scroll moves the visitor along the Courtyard path. Each stop has its own framing, and visitors move between stops at their own pace within the scroll speed cap.
+Scroll moves the visitor along the portfolio path. Each stop has its own framing, and visitors move between stops at their own pace within the scroll speed cap.
 
 1. Loading screen: The in-site loader shows my initials enlarged in the center. They fill as loading progresses, then zoom in to reveal the hero.
 

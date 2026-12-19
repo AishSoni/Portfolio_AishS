@@ -1,6 +1,6 @@
 # Spec 12 — Performance Check & Polish
 
-Check the integrated portfolio against Specs 01–11 and measure the finished Courtyard against the [Performance SLO](../performance-slo.md). Fix reproducible defects, tune measured bottlenecks, and report what remains. The SLO targets are soft objectives. A missed objective calls for evidence and a follow-up, not an automatic release failure.
+Check the integrated portfolio against Specs 01–11 and measure the finished portfolio against the [Performance SLO](../performance-slo.md). Fix reproducible defects, tune measured bottlenecks, and report what remains. The SLO targets are soft objectives. A missed objective calls for evidence and a follow-up, not an automatic release failure.
 
 ## 1. Measure the visitor build
 
@@ -19,10 +19,10 @@ Use the browser's network and performance captures for the public-view checks. I
 Use the verification sections of Specs 01–11 as the checklist. Record each contract as verified, a reproducible issue, or pending with a reason. Run this sweep in desktop and portrait, with the input and browser controls the interaction actually uses.
 
 - **Base, loading, and shared UI (01–03):** Check scroll caps, pull-ins and reversals; direct section entry and failed-load recovery; the correct public or crawler response; loader readiness, shared UI, and the résumé panel. Check the visitor build for debug controls, shortcuts, or tooling requests. Verify hidden-tab and context-loss recovery without a camera jump or stale input.
-- **Kiosk through Experience (04–08):** Check the first swipe, mobile text handoff and lock, Philosophy arrival, both project selections and write-ups, the projected menu, and both Experience dossiers. Check in-world screen UI readability and alignment separately from in-site UI layout. Verify that flat views suspend Courtyard rendering and that one real Browser Back restores the right pose and selection.
+- **Kiosk through Experience (04–08):** Check the first swipe, mobile text handoff and lock, Philosophy arrival, both project selections and write-ups, the projected menu, and both Experience dossiers. Check in-world screen UI readability and alignment separately from in-site UI layout. Verify that flat views suspend portfolio rendering and that one real Browser Back restores the right pose and selection.
 - **A Life Beyond (09):** Exercise both scroll directions and the eye wipe. Verify the two-step photo Back contract with real browser controls after scroll-only entry. Check reduced motion on the camera movement and photo flash without disabling the other effects.
 - **Contact and Crossroads (10):** Check the stop at the crossroads, both choices, and the continuous confirmed Contact bypass without intermediate UI or effects. Verify cancel, return via upward scroll, and the footer at the booth. Confirm there are no gallery requests before committed entry.
-- **Art Gallery (11):** Verify the separate loader, opening and return once the exhibition spec is expanded and implemented. Until then, record exhibition checks as pending and report only the handoff behavior that can actually be tested. Do not count the scaffold as a completed gallery or add those measurements to the Courtyard SLO.
+- **Art Gallery (11):** Verify the separate loader, opening and return once the exhibition spec is expanded and implemented. Until then, record exhibition checks as pending and report only the handoff behavior that can actually be tested. Do not count the scaffold as a completed gallery or add those measurements to the portfolio SLO.
 
 Inspect the known east-branch/lookout deck overlap from the actual visitor path on both tiers. If visible, capture its location and framing for a separate fix.
 

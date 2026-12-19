@@ -10,7 +10,7 @@ class PrinterBoundary extends Component<{ children: ReactNode }, { failed: boole
   }
 
   render() {
-    return this.state.failed ? <div className="courtyard-printer-fallback" /> : this.props.children;
+    return this.state.failed ? <div className="portfolio-printer-fallback" /> : this.props.children;
   }
 }
 
@@ -35,18 +35,18 @@ export default function ResumePrinter({ view }: { view: () => void }) {
 
   return (
     <>
-      <div className="courtyard-printer-area">
-        <div className="courtyard-printer">
-          <div className="courtyard-printer-model" aria-hidden="true">
+      <div className="portfolio-printer-area">
+        <div className="portfolio-printer">
+          <div className="portfolio-printer-model" aria-hidden="true">
             <PrinterBoundary><ResumePrinterModel started={started} reducedMotion={reducedMotion} /></PrinterBoundary>
           </div>
-          <button type="button" className="courtyard-printer-trigger" aria-label="Print the résumé"
+          <button type="button" className="portfolio-printer-trigger" aria-label="Print the résumé"
             aria-disabled={started !== null} onClick={print} />
         </div>
       </div>
-      <footer className="courtyard-resume-footer">
+      <footer className="portfolio-resume-footer">
         <p role="status">{printed ? "Your résumé is ready." : started !== null ? "Printing…" : "Activate the printer to get a copy."}</p>
-        {printed && <div className="courtyard-resume-actions">
+        {printed && <div className="portfolio-resume-actions">
           <button type="button" onClick={(event) => {
             event.currentTarget.focus({ preventScroll: true });
             view();

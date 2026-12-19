@@ -5,13 +5,13 @@ import { PerfHeadless } from "r3f-perf";
 import { useLayoutEffect, useRef } from "react";
 import { Scene } from "three";
 import { useStore } from "zustand";
-import type { CourtyardStore } from "../courtyard-store";
+import type { PortfolioStore } from "../portfolio-store";
 import { perfLogsPerSecond } from "./performance-constants";
 
 const hookNames = ["onBeforeRender", "onAfterRender"] as const;
 const sceneDefaults = hookNames.map((name) => Object.getOwnPropertyDescriptor(Scene.prototype, name));
 
-function ContextInspection({ store, version }: { store: CourtyardStore; version: number }) {
+function ContextInspection({ store, version }: { store: PortfolioStore; version: number }) {
   const scene = useThree((state) => state.scene);
   const hooks = useRef<Array<Scene[typeof hookNames[number]]>>(null);
   useLayoutEffect(() => {
@@ -40,7 +40,7 @@ function ContextInspection({ store, version }: { store: CourtyardStore; version:
   return <PerfHeadless logsPerSecond={perfLogsPerSecond} overClock={false} />;
 }
 
-export default function PerformanceInspection({ store }: { store: CourtyardStore }) {
+export default function PerformanceInspection({ store }: { store: PortfolioStore }) {
   const status = useStore(store, (state) => state.status);
   const version = useStore(store, (state) => state.contextVersion);
   return status === "ready" ? <ContextInspection key={version} store={store} version={version} /> : null;

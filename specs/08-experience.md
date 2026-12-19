@@ -32,15 +32,15 @@ Use Fraunces for expressive headings, Plus Jakarta Sans for editorial body text,
 
 1. **Capture the origin.** Record the stop, exact camera pose, opening target, and role selection. For a dossier entry, request only that role's published body from the app server. The screen can open the overview from its summary data; request the selected body when a role is opened. Keep the current view usable on failure and offer a retry. Ignore late results for a closed view or superseded selection.
 2. **Start from the object used.** For screen entry, make a short approach through the existing camera controller and let the timeline display give way to the overview. Bring the display's CRT character into that handoff. For dossier entry, establish the chosen physical file as the source and carry its paper/retro-print character into the corresponding dossier opening. Do not reroute a file entry through the monitor. Use the [surface transition and filter guidance](../design.md#84-surface-transitions) for both. Exact file movement and framing remain open.
-3. **Hand off once.** During the approach and handoff, hold normal travel input and discard queued scroll. Reduced motion skips the camera sweep while keeping the surface handoff. As the full-screen in-site view takes input, fade the surface treatment out of the readable page and suspend Courtyard rendering through [the shared full-screen shell](03-basic-site-ui.md#full-screen-view-handoff). Use one same-URL history step for either entry, with no separate dossier or timeline route.
+3. **Hand off once.** During the approach and handoff, hold normal travel input and discard queued scroll. Reduced motion skips the camera sweep while keeping the surface handoff. As the full-screen in-site view takes input, fade the surface treatment out of the readable page and suspend portfolio rendering through [the shared full-screen shell](03-basic-site-ui.md#full-screen-view-handoff). Use one same-URL history step for either entry, with no separate dossier or timeline route.
 4. **Return to the archive.** One Browser Back from the overview or either dossier restores the exact originating pose and world selection without an exit prompt, even after switching roles. Resume the scene before revealing it and restore focus to the screen or file that opened the view where applicable. An in-page return action uses the same path. The section hash stays unchanged, and refreshing it opens the 3D archive only.
 
 ## 5. Loading and file boundaries
 
-Prepare the visible archive scenery, screen preview, role summaries, prop copy, and bindings with the Experience group under [Spec 02](02-lazy-loading.md#1-loading-and-readiness). Keep dossier bodies and detail-only media out of Courtyard startup. Use the [shared Velite/MDX setup](03-basic-site-ui.md#7-velite-and-mdx) for copy and write-ups, and Sanity for any photos or videos supplied for them.
+Prepare the visible archive scenery, screen preview, role summaries, prop copy, and bindings with the Experience group under [Spec 02](02-lazy-loading.md#1-loading-and-readiness). Keep dossier bodies and detail-only media out of portfolio startup. Use the [shared Velite/MDX setup](03-basic-site-ui.md#7-velite-and-mdx) for copy and write-ups, and Sanity for any photos or videos supplied for them.
 
 ```text
-src/features/courtyard/
+src/features/portfolio/
   sections/ExperienceSection.tsx           # in-site prop dialogue
   sections/experience/
     ExperienceTimelineView.tsx             # full-screen in-site timeline in FullScreenView

@@ -1,6 +1,6 @@
 # Spec 05 — Philosophy
 
-At the first stop beyond the kiosk, frame the central sakura as pink, softly glowing leaves fall from its canopy. A personal statement enters from the sides in the **in-site UI** over the live Courtyard. Follow the composition and typography in [design.md §9.3](../design.md#93-philosophy).
+At the first stop beyond the kiosk, frame the central sakura as pink, softly glowing leaves fall from its canopy. A personal statement enters from the sides in the **in-site UI** over the live portfolio. Follow the composition and typography in [design.md §9.3](../design.md#93-philosophy).
 
 ## 1. Stop and journey behavior
 
@@ -26,7 +26,7 @@ At the first stop beyond the kiosk, frame the central sakura as pink, softly glo
 Schedule the statement and leaf preparation with the Philosophy group in [Spec 02](02-lazy-loading.md#1-loading-and-readiness), and include the sakura wherever it is visible along the rail. On direct entry, prepare the two layers with the destination rather than waiting for a kiosk visit. The effect must not make an unrelated kiosk entry wait or fetch a Sanity photo or video.
 
 ```text
-src/features/courtyard/
+src/features/portfolio/
   sections/PhilosophySection.tsx             # cinematic in-site statement
   sections/philosophy/sakura-leaves.ts       # canopy emission and leaf lifecycle
   rendering/shaders/                        # leaf material bindings, if needed

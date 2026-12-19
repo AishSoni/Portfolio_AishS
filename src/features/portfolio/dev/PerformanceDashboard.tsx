@@ -9,7 +9,7 @@ import { autoFpsRange, fpsLocks, presetLimits, presetNames } from "../render-pre
 import {
   activePostEffects, loadRenderSettings, toRenderPreset, type PresetName, type RenderSettings,
 } from "../render-presets";
-import type { CourtyardSession, FrameObserver, ObservedFrame } from "../session";
+import type { PortfolioSession, FrameObserver, ObservedFrame } from "../session";
 import { loadingStrategies, loadingStrategyLabels, type LoadingStrategy } from "../loading/loading-presets";
 import { entryStops, type EntryStop } from "../navigation/section-entry";
 import { createGpuTiming } from "../rendering/webgl/timing";
@@ -43,7 +43,7 @@ const place = ({ u, stop }: Location) => `${path(u)} · ${stop}`;
 const noCapture = () => 0;
 const noSubscription = () => () => {};
 
-export default function PerformanceDashboard({ session, loadCapture }: { session: CourtyardSession; loadCapture?: LoadCapture }) {
+export default function PerformanceDashboard({ session, loadCapture }: { session: PortfolioSession; loadCapture?: LoadCapture }) {
   useSyncExternalStore(loadCapture?.subscribe ?? noSubscription, loadCapture?.getVersion ?? noCapture, noCapture);
   const [preset, selectPreset] = useState(session.preset);
   const [savedPresets, setSavedPresets] = useState(session.presets);
@@ -203,8 +203,8 @@ export default function PerformanceDashboard({ session, loadCapture }: { session
     </SettingRow>
   );
   const dashboard = (
-    <details className="perf-panel perf-dashboard" data-courtyard-dashboard open>
-      <summary>Courtyard performance</summary>
+    <details className="perf-panel perf-dashboard" data-portfolio-dashboard open>
+      <summary>Portfolio performance</summary>
       <div className="perf-controls">
         {presetControl}
         <label className="perf-setting">
@@ -337,7 +337,7 @@ export default function PerformanceDashboard({ session, loadCapture }: { session
           )}
           save={<PresetSave kind="camera" name={cameraPreset} value={() => session.camera} onSaved={setSavedCameraPresets} />} />
       </aside>
-      <aside className="perf-right" aria-label="Courtyard performance tools">
+      <aside className="perf-right" aria-label="Portfolio performance tools">
         <FrameTimeGraph samples={samples} fps={targetFps} running={status === "ready"} />
         {dashboard}
       </aside>

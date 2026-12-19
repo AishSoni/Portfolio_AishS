@@ -9,13 +9,13 @@ export default function StartupFailure({ message, email, retry }: {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); }, []);
   return (
-    <section className="courtyard-failsafe" aria-labelledby="courtyard-failsafe-title">
+    <section className="portfolio-failsafe" aria-labelledby="portfolio-failsafe-title">
       <div>
-        <span className="courtyard-nav-mark" aria-hidden="true">As</span>
-        <h1 id="courtyard-failsafe-title" tabIndex={-1} ref={heading}>The Courtyard could not open.</h1>
+        <span className="portfolio-nav-mark" aria-hidden="true">As</span>
+        <h1 id="portfolio-failsafe-title" tabIndex={-1} ref={heading}>The portfolio could not open.</h1>
         <p>{message}</p>
-        <div className="courtyard-actions">
-          <button type="button" className="courtyard-primary" onClick={retry}>Retry</button>
+        <div className="portfolio-actions">
+          <button type="button" className="portfolio-primary" onClick={retry}>Retry</button>
           <a href={resumePdf}>Résumé PDF</a>
           <a href={`mailto:${email}`}>Email</a>
         </div>

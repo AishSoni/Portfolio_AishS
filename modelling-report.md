@@ -14,11 +14,11 @@
 
 ## 1. Environment and modelling decisions
 
-The Courtyard is a working conservatory built around a central sakura and an ascending ribbon stair. The structure gives the route its shape: concrete spans, piers, terraces, and openings frame the tree and separate the activity bays. The original spiral-stair brief resolves here as broad, curved flights and landings rather than a tight stair core. The changing view across the central void is part of the journey, not just the route between stops.
+The setting is a working conservatory built around a central sakura and an ascending ribbon stair. The structure gives the route its shape: concrete spans, piers, terraces, and openings frame the tree and separate the activity bays. The original spiral-stair brief resolves here as broad, curved flights and landings rather than a tight stair core. The changing view across the central void is part of the journey, not just the route between stops.
 
 The three strands of the art direction have distinct jobs. **Eco-brutalism** defines the massing, circulation, and daylight. **Overgrowth** softens the structure and gives the courtyard its dominant silhouette. **Solarpunk** shows up in how the place is used: planting beds, runoff and cistern details, practical lighting, tools, furniture, and objects left behind by occupants. Detail is concentrated at work surfaces and rest areas; primary structure stays comparatively simple so the route and light remain legible. The hero terminal is the most detailed individual prop. Other assets were tuned for their distance from the walkthrough camera rather than given equal mesh density.
 
-The official scene uses Eevee. `ViewLayer` contains one render-enabled Sun and 15 area lights disabled for render; these are **not** a runtime lighting specification. The target is warm, stylised daylight and distinct pools of practical light. The Blender cel compositor is a look reference, not part of the glTF; the [Sunroom study](experiments/cel_shading/README.md) remains a separate WebGL reference tested on its own map, not a Courtyard port.
+The official scene uses Eevee. `ViewLayer` contains one render-enabled Sun and 15 area lights disabled for render; these are **not** a runtime lighting specification. The target is warm, stylised daylight and distinct pools of practical light. The Blender cel compositor is a look reference, not part of the glTF; the [Sunroom study](experiments/cel_shading/README.md) remains a separate WebGL reference tested on its own map, not a portfolio port.
 
 ### Installed solarpunk backdrop
 
@@ -163,7 +163,7 @@ The ivy-and-planter validation GLB contains **7,271 triangles, 9 glTF primitives
 
 The [Three.js A/B counts](profiling/courtyard-approved-ivy-browser.csv) cover **310 sampled camera frames** for each of four variants at desktop 1280 × 768 DPR 1 and portrait 390 × 844 DPR 1/2. `original` is pre-ivy geometry with the pre-ivy camera; `approved` combines the approved meshes and camera. `rooted_before_trough` and `approved_original_camera` isolate the planter change from the reframing: at frame 20 the mesh change adds **2 draws** in each aspect; the wider and higher shot exposes **35 more on desktop** and **7 in portrait**. The approved desktop peak is at frame **1169**, and the portrait draw-call peak is at **1157**. The project console and accessories alone account for **165 draws** at both peaks, making them a better first optimisation target than the foliage.
 
-These are renderer counts from a desktop Chrome/Three.js proxy with simplified base materials and no real-time shadows, not a production browser scene or a phone FPS result. The validation GLB is the ivy and planter only, not the Courtyard's download size. This table predates the materials and Detail Pass work; remeasure the official scene after assembling the first full export.
+These are renderer counts from a desktop Chrome/Three.js proxy with simplified base materials and no real-time shadows, not a production browser scene or a phone FPS result. The validation GLB is the ivy and planter only, not the portfolio's download size. This table predates the materials and Detail Pass work; remeasure the official scene after assembling the first full export.
 
 ## 5. Asset provenance and distribution scope
 
@@ -179,7 +179,7 @@ The [asset bundle](public/assets/stairwell/README.md) is exported from `Main` �
 
 | Asset | Runtime use |
 |---|---|
-| `models/courtyard.glb` + `models/courtyard-sakura.glb` | Foreground and sakura, as siblings in the same world space. The models carry packed textures and AO; the courtyard also holds the decal atlas and interaction bindings. |
+| `models/courtyard.glb` + `models/courtyard-sakura.glb` | Foreground and sakura, as siblings in the same world space. The models carry packed textures and AO; the foreground model also holds the decal atlas and interaction bindings. |
 | `models/backdrop.glb` + `models/steppe-towers.glb` | Landscape, procedural skyline and separate Steppe ring. The GLBs have unlit fallback materials. Use `environment/backdrop.json` for masks, palettes and layer settings; disable depth writes for blended rings and render them farthest to nearest. |
 | `environment/lighting.json` + `environment/fleet-motion.json` | Original sky panorama or six cubemap faces, sunset light metadata, and the sampled fleet motion. Load one sky representation, not both. |
 | [`lighting/lightmaps.json`](public/assets/stairwell/lighting/lightmaps.json) + `lighting/*.exr` | Direct sun with shadows, separate sun visibility, and direct illumination from all 15 non-Sun lights. Six UV zones, including the stair and wind rotor reverse faces; one 512×512 map per zone and pass. |

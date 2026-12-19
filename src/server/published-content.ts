@@ -1,6 +1,6 @@
 import "server-only";
 import { copy, writeUps } from "../../.velite";
-import type { CourtyardCopy } from "../features/courtyard/courtyard-copy";
+import type { PortfolioCopy } from "../features/portfolio/portfolio-copy";
 
 export interface PublishedEntry {
   id: string;
@@ -22,7 +22,7 @@ export function getPublishedWriteUp(id: string): PublishedEntry | undefined {
   return entry && { id: entry.id, title: entry.title, html: entry.body };
 }
 
-export function getCourtyardCopy(): CourtyardCopy {
+export function getPortfolioCopy(): PortfolioCopy {
   const contact = copy.find((entry) => entry.id === "contact");
   if (!contact) throw new Error("Published contact copy is missing.");
   return { email: contact.fields.email, contactTitle: contact.title, contactPrompt: contact.fields.prompt };

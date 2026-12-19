@@ -4,12 +4,12 @@ import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import cameraPresets from "../../config/camera-preset.json";
 import presets from "../../config/graphics-preset.json";
-import { POST } from "../../src/app/api/dev/courtyard-presets/route";
-import { defaultRailSnapMargins } from "../../src/features/courtyard/rail/rail-constants";
-import { defaultOrtonTuning } from "../../src/features/courtyard/render-preset-constants";
-import { activePostEffects, loadRenderSettings, toRenderPreset } from "../../src/features/courtyard/render-presets";
+import { POST } from "../../src/app/api/dev/portfolio-presets/route";
+import { defaultRailSnapMargins } from "../../src/features/portfolio/rail/rail-constants";
+import { defaultOrtonTuning } from "../../src/features/portfolio/render-preset-constants";
+import { activePostEffects, loadRenderSettings, toRenderPreset } from "../../src/features/portfolio/render-presets";
 import { parseCameraPreset, readCameraPresets } from "../../src/server/camera-presets";
-import { parseRenderPreset, readCourtyardPresets, saveCourtyardPreset } from "../../src/server/courtyard-presets";
+import { parseRenderPreset, readPortfolioPresets, savePortfolioPreset } from "../../src/server/portfolio-presets";
 
 const fixture = vi.hoisted(() => ({ graphicsPath: "", cameraPath: "" }));
 
@@ -24,19 +24,19 @@ test("saves and reloads Auto independently for both presets", async () => {
   fixture.graphicsPath = join(directory, "graphics-preset.json");
   try {
     await writeFile(fixture.graphicsPath, JSON.stringify(presets));
-    const original = await readCourtyardPresets();
+    const original = await readPortfolioPresets();
     for (const name of ["Desktop", "Mobile"] as const) {
       const settings = loadRenderSettings(original[name]);
       expect(settings.fps).toBe(presets[name].rendering.fps);
       const next = toRenderPreset({ ...settings, fps: "auto" });
-      await saveCourtyardPreset(name, parseRenderPreset(next));
-      const reloaded = await readCourtyardPresets();
+      await savePortfolioPreset(name, parseRenderPreset(next));
+      const reloaded = await readPortfolioPresets();
       expect(loadRenderSettings(reloaded[name]).fps).toBe("auto");
       expect(reloaded[name].rendering.dpr).toBe(settings.dpr);
       if (name === "Desktop") expect(reloaded.Mobile).toEqual(original.Mobile);
       expect(() => parseRenderPreset({ ...next, rendering: { ...next.rendering, fps: "72" } })).toThrow("rendering.fps");
     }
-    expect((await readCourtyardPresets()).Desktop.rendering.fps).toBe("auto");
+    expect((await readPortfolioPresets()).Desktop.rendering.fps).toBe("auto");
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
@@ -77,8 +77,8 @@ test("the dev save route keeps camera and graphics presets independent", async (
   fixture.cameraPath = join(directory, "camera-preset.json");
   fixture.graphicsPath = join(directory, "graphics-preset.json");
   vi.stubEnv("NODE_ENV", "development");
-  vi.stubEnv("NEXT_PUBLIC_COURTYARD_DEV", "1");
-  const url = "http://localhost:3000/api/dev/courtyard-presets";
+  vi.stubEnv("NEXT_PUBLIC_PORTFOLIO_DEV", "1");
+  const url = "http://localhost:3000/api/dev/portfolio-presets";
   function save(kind: string, name: string, preset: unknown) {
     return POST(new Request(url, {
       method: "POST",
@@ -103,7 +103,7 @@ test("the dev save route keeps camera and graphics presets independent", async (
 
     const graphicsResponse = await save("graphics", "Desktop", { ...presets.Desktop, rendering: { fps: 72, dpr: 1 } });
     expect(graphicsResponse.status).toBe(200);
-    expect((await readCourtyardPresets()).Desktop.rendering).toEqual({ fps: 72, dpr: 1 });
+    expect((await readPortfolioPresets()).Desktop.rendering).toEqual({ fps: 72, dpr: 1 });
     expect(await readCameraPresets()).toEqual(savedCamera);
   } finally {
     vi.unstubAllEnvs();

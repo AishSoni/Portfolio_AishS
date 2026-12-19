@@ -1,9 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { collectLoadTiming, summarizeLoad, type TimedLoadEvent } from "../../src/features/courtyard/dev/load-metrics";
-import { planMainGroups } from "../../src/features/courtyard/loading/asset-groups";
-import { LoadCoordinator } from "../../src/features/courtyard/loading/load-coordinator";
-import { loadPortraits } from "../../src/features/courtyard/loading/portraits";
-import { entryStops, resolveSectionEntry } from "../../src/features/courtyard/navigation/section-entry";
+import { collectLoadTiming, summarizeLoad, type TimedLoadEvent } from "../../src/features/portfolio/dev/load-metrics";
+import { planMainGroups } from "../../src/features/portfolio/loading/asset-groups";
+import { LoadCoordinator } from "../../src/features/portfolio/loading/load-coordinator";
+import { loadPortraits } from "../../src/features/portfolio/loading/portraits";
+import { entryStops, resolveSectionEntry } from "../../src/features/portfolio/navigation/section-entry";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -103,7 +103,7 @@ it("requires the actual swipe and loader signals and uses wall-clock marks for o
 });
 
 it("attributes a shared transfer once and preserves unavailable cross-origin fields", () => {
-  const base = "https://courtyard.example/";
+  const base = "https://portfolio.example/";
   const events: TimedLoadEvent[] = [
     { type: "request", group: "world", url: "/shared", at: 1 },
     { type: "request", group: "baked-lighting", url: "/shared", at: 2 },

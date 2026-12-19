@@ -21,7 +21,7 @@ export function indexNodes(models: GLTF[]) {
 export function resolveBindings(index: ReturnType<typeof indexNodes>, bindings: BindingExport) {
   return new Map(Object.entries(bindings.nodes).map(([id, metadata]) => {
     const object = index.ids.get(id) ?? index.names.get(metadata.node);
-    if (!object) throw new Error(`Missing Courtyard binding: ${id}`);
+    if (!object) throw new Error(`Missing scene binding: ${id}`);
     return [id, { ...metadata, object }] as const;
   }));
 }

@@ -7,13 +7,13 @@ export interface ReturnSnapshot {
   selection: string | null;
 }
 
-export interface CourtyardView {
+export interface PortfolioView {
   kind: "resume" | "write-up" | "photos";
   title: string;
   contentId?: string;
 }
 
-export interface CourtyardState {
+export interface PortfolioState {
   status: "loading" | "ready" | "recovering" | "failed";
   message: string;
   section: StopId;
@@ -22,17 +22,17 @@ export interface CourtyardState {
   loaderCleared: boolean;
   swipeReady: boolean;
   selection: string | null;
-  view: CourtyardView | null;
+  view: PortfolioView | null;
   returnSnapshot: ReturnSnapshot | null;
   returning: boolean;
   resume: "desktop" | "mobile" | null;
   confirmation: "contact" | null;
 }
 
-export function createCourtyardStore() {
-  return createStore<CourtyardState>(() => ({
+export function createPortfolioStore() {
+  return createStore<PortfolioState>(() => ({
     status: "loading",
-    message: "Loading the Courtyard…",
+    message: "Loading the portfolio…",
     section: "kiosk",
     contextVersion: 0,
     bakedLighting: "off",
@@ -47,4 +47,4 @@ export function createCourtyardStore() {
   }));
 }
 
-export type CourtyardStore = ReturnType<typeof createCourtyardStore>;
+export type PortfolioStore = ReturnType<typeof createPortfolioStore>;

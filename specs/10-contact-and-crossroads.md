@@ -41,15 +41,15 @@ Place the footer in the same in-site UI, including **“My contributions, to a b
 ## 5. Gallery route handoff and Back
 
 - From `/`, load only the installed entrance and the main-route assets for its interaction. Do not prefetch `/gallery`, its loader, or its media on approach, at the crossroads, or on the Contact bypass. Enter `/gallery` only once the selected door approach has handed off. Mount [the standalone art-logo loader](03-basic-site-ui.md#3-standalone-loading-screens) on the destination route; keep the gallery covered until it reports readiness. Spec 11 defines gallery readiness and supplies the interior. The scaffold must not report a ready exhibition or load the Render Room experiment as a stand-in.
-- For entry from the Courtyard, make the previous history entry plain `/` before navigating to `/gallery`. Update the existing entry, without adding another home step, only once the door handoff commits. Treat this deliberate internal handoff separately from the browser exit confirmation in [Spec 03](03-basic-site-ui.md#2-routes-section-entry-and-back).
-- On real Browser Back from that gallery visit, return to the **hero kiosk**, not the crossroads. Apply the normal kiosk readiness contract on return, even if the browser restores a cached Courtyard document. Reset the branch, transient input, and any frozen transition before showing the kiosk; reuse ready assets where possible. Do not apply this reset to ordinary section hashes or full-screen view returns. A direct `/gallery` visit with no preceding Courtyard entry does not create synthetic Back history.
+- For entry from the portfolio, make the previous history entry plain `/` before navigating to `/gallery`. Update the existing entry, without adding another home step, only once the door handoff commits. Treat this deliberate internal handoff separately from the browser exit confirmation in [Spec 03](03-basic-site-ui.md#2-routes-section-entry-and-back).
+- On real Browser Back from that gallery visit, return to the **hero kiosk**, not the crossroads. Apply the normal kiosk readiness contract on return, even if the browser restores a cached portfolio document. Reset the branch, transient input, and any frozen transition before showing the kiosk; reuse ready assets where possible. Do not apply this reset to ordinary section hashes or full-screen view returns. A direct `/gallery` visit with no preceding portfolio entry does not create synthetic Back history.
 
 ## 6. File boundaries
 
 ```text
 src/
   app/gallery/page.tsx                         # separate route scaffold for Spec 11
-  features/courtyard/
+  features/portfolio/
     sections/CrossroadsSection.tsx             # in-site branch choices
     sections/ContactSection.tsx                # in-site contact actions
     sections/contact/ContactFooter.tsx         # footer within the Contact view
@@ -67,4 +67,4 @@ The rail controller remains the sole camera writer. Share only the travel mode, 
 1. Reach the crossroads by normal scroll, direct hash, and dev `6`. Try repeated downward inputs: the camera stays at the choice point and neither branch runs. Choose Contact once, verify that arrival shows the booth, controls, and footer, then scroll up and verify the crossroads choices and backward travel are restored. Check direct Contact entry and dev `7`; neither goes to the closing view.
 2. Test the navbar shortcut from the kiosk and a later stop, including during pull-in. Cancel without changing pose or selection. Confirm and verify a single remaining-path traversal at the bypass speed, with no intermediate activation, hash changes, photo wipe, or crossroads UI. Check that repeated input cannot interrupt or restart the move and that upward scroll from Contact works as usual.
 3. Delay a required scenery group and check that travel holds within ready scenery, then resumes without triggering an intermediate section. Check both branches and the bypass under reduced motion, and verify the Contact controls and footer in portrait.
-4. Choose Gallery and verify the door, covered handoff, and separate loader. Confirm in the network panel that nothing for `/gallery` was requested before entry. Use real Browser Back, including when the browser restores the Courtyard document, and verify plain `/` opens at a ready kiosk without a stale choice, transition, or exit prompt.
+4. Choose Gallery and verify the door, covered handoff, and separate loader. Confirm in the network panel that nothing for `/gallery` was requested before entry. Use real Browser Back, including when the browser restores the portfolio document, and verify plain `/` opens at a ready kiosk without a stale choice, transition, or exit prompt.
