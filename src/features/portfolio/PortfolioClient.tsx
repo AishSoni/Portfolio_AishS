@@ -121,7 +121,7 @@ export default function PortfolioClient({ presets, cameraPresets, copy }: {
     if (!session || state.loaderCleared || state.status !== "ready") return;
     store.setState({ loaderCleared: true });
     setReplay(false);
-    session.journey?.setExitGuard(true);
+    if (!dev) session.journey?.setExitGuard(true);
     if (firstReveal.current) return;
     firstReveal.current = true;
     session.loading.record({ type: "loader-cleared" });
