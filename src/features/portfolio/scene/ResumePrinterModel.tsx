@@ -2,6 +2,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { CanvasTexture, SRGBColorSpace, type Mesh } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import inSitePalette from "../../../palettes/in-site.json";
 
 export const printDurationMs = 3600;
 const stageWidth = 5;
@@ -18,22 +19,22 @@ function makePaperTexture() {
   if (!ink) return null;
 
   // An illustrative sheet; the actual document is opened from the panel actions.
-  ink.fillStyle = "#fffefb";
+  ink.fillStyle = inSitePalette["printer-sheet"];
   ink.fillRect(0, 0, sheet.width, sheet.height);
-  ink.fillStyle = "#252724";
+  ink.fillStyle = inSitePalette["printer-sheet-ink"];
   ink.font = "600 34px system-ui";
   ink.fillText("Aish Soni", 44, 81);
   ink.font = "600 13px system-ui";
   ink.fillText("RÉSUMÉ", 46, 111);
-  ink.fillStyle = "#a3201a";
+  ink.fillStyle = inSitePalette["resume-accent"];
   ink.fillRect(45, 137, 56, 3);
-  ink.fillStyle = "#dededa";
+  ink.fillStyle = inSitePalette["printer-sheet-rule"];
   ink.fillRect(45, 157, 390, 2);
 
   for (const top of [196, 315, 434, 553]) {
-    ink.fillStyle = "#888984";
+    ink.fillStyle = inSitePalette["printer-sheet-heading"];
     ink.fillRect(45, top, 83, 6);
-    ink.fillStyle = "#d0d1cb";
+    ink.fillStyle = inSitePalette["printer-sheet-detail"];
     ink.fillRect(45, top + 23, 164, 4);
     ink.fillRect(45, top + 39, 136, 4);
     ink.fillRect(250, top + 23, 185, 4);
@@ -74,28 +75,28 @@ function PrinterProp({ started, reducedMotion }: { started: number | null; reduc
     <group scale={scale}>
       <group position={[0, 3.22, 0]} rotation={[-0.08, 0, 0.008]}>
         <mesh geometry={body}>
-          <meshStandardMaterial color="#afb2b2" roughness={0.27} metalness={0.22} />
+          <meshStandardMaterial color={inSitePalette["printer-metal"]} roughness={0.27} metalness={0.22} />
         </mesh>
         <mesh position={[0, 0.02, 0.375]}>
           <boxGeometry args={[4.22, 0.32, 0.015]} />
-          <meshStandardMaterial color="#d9dbda" roughness={0.24} metalness={0.16} />
+          <meshStandardMaterial color={inSitePalette["printer-face"]} roughness={0.24} metalness={0.16} />
         </mesh>
         <mesh position={[0, -0.252, 0.358]}>
           <boxGeometry args={[3.91, 0.088, 0.095]} />
-          <meshStandardMaterial color="#353633" />
+          <meshStandardMaterial color={inSitePalette["printer-slot"]} />
         </mesh>
         <mesh position={[0, -0.286, 0.407]}>
           <boxGeometry args={[3.7, 0.015, 0.008]} />
-          <meshBasicMaterial color="#8a2220" />
+          <meshBasicMaterial color={inSitePalette["printer-seam"]} />
         </mesh>
         <mesh position={[1.91, 0.07, 0.392]}>
           <sphereGeometry args={[0.041, 12, 8]} />
-          <meshBasicMaterial color={started === null ? "#db2f24" : "#f1432e"} />
+          <meshBasicMaterial color={inSitePalette[started === null ? "printer-light-idle" : "printer-light-active"]} />
         </mesh>
       </group>
       <mesh ref={paper} visible={false}>
         <planeGeometry args={[paperWidth, paperHeight]} />
-        <meshBasicMaterial color="#fffefb" map={texture} toneMapped={false} />
+        <meshBasicMaterial color={inSitePalette["printer-sheet"]} map={texture} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -104,9 +105,9 @@ function PrinterProp({ started, reducedMotion }: { started: number | null; reduc
 export default function ResumePrinterModel(props: { started: number | null; reducedMotion: boolean }) {
   return (
     <Canvas aria-hidden="true" frameloop="demand" dpr={[1, 1.5]} orthographic camera={{ position: [0, 0, 450] }}>
-      <ambientLight intensity={1.2} />
-      <directionalLight position={[-3, 5, 4]} intensity={2.15} />
-      <directionalLight position={[3, -2, 4]} intensity={0.55} />
+      <ambientLight color={inSitePalette.white} intensity={1.2} />
+      <directionalLight color={inSitePalette.white} position={[-3, 5, 4]} intensity={2.15} />
+      <directionalLight color={inSitePalette.white} position={[3, -2, 4]} intensity={0.55} />
       <PrinterProp {...props} />
     </Canvas>
   );

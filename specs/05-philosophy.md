@@ -2,6 +2,8 @@
 
 At the first stop beyond the kiosk, frame the central sakura as pink, softly glowing leaves fall from its canopy. A personal statement enters from the sides in the **in-site UI** over the live portfolio. Follow the composition and typography in [design.md §9.3](../design.md#93-philosophy).
 
+Give the statement its colours from the [in-site UI palette](../design.md#46-ui-palettes). The leaves and their glow are part of the scene.
+
 ## 1. Stop and journey behavior
 
 - Use the designated pose for `03 Philosophy` from [the camera path export](../public/assets/stairwell/camera/rail.json). Resolve it through the stable stop ID from [Base](01-base.md#2-rail-and-scroll).

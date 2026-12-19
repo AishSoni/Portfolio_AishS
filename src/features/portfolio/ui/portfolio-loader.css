@@ -1,9 +1,5 @@
 /* Monogram loader shown over the portfolio while it boots. */
 .portfolio-loader-screen {
-  --loader-paper: #f4ead4;
-  --loader-fill: #1f3027;
-  --loader-echo-near: rgb(53 72 60 / .42);
-  --loader-echo-far: rgb(53 72 60 / .2);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -17,7 +13,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: var(--loader-paper);
+  background: var(--in-site-surface-paper);
   opacity: 1;
 }
 
@@ -45,7 +41,7 @@
 }
 
 .portfolio-loader-ghost {
-  color: rgb(53 72 60 / .17);
+  color: color-mix(in srgb, var(--in-site-loader-echo) 17%, transparent);
   z-index: 1;
 }
 
@@ -53,12 +49,12 @@
   opacity: 0;
   will-change: transform, opacity;
 }
-.portfolio-loader-echo-far { color: var(--loader-echo-far); z-index: 2; }
-.portfolio-loader-echo-near { color: var(--loader-echo-near); z-index: 3; }
+.portfolio-loader-echo-far { color: color-mix(in srgb, var(--in-site-loader-echo) 20%, transparent); z-index: 2; }
+.portfolio-loader-echo-near { color: color-mix(in srgb, var(--in-site-loader-echo) 42%, transparent); z-index: 3; }
 
 .portfolio-loader-fill {
   z-index: 4;
-  color: var(--loader-fill);
+  color: var(--in-site-loader-mark);
   will-change: mask-image;
   -webkit-mask-image: linear-gradient(to top, transparent, transparent);
   mask-image: linear-gradient(to top, transparent, transparent);
@@ -69,7 +65,13 @@
   opacity: 0;
   color: transparent;
   background-image: linear-gradient(112deg,
-    #16241c 0%, #1f3328 26%, #34503f 43%, #4f6f5b 50%, #2c4536 60%, #1a2b22 82%, #142019 100%);
+    var(--in-site-loader-sheen-start) 0%,
+    var(--in-site-loader-sheen-rise) 26%,
+    var(--in-site-loader-sheen-crest) 43%,
+    var(--in-site-loader-sheen-peak) 50%,
+    var(--in-site-loader-sheen-fall) 60%,
+    var(--in-site-loader-sheen-tail) 82%,
+    var(--in-site-loader-sheen-end) 100%);
   background-size: 220% 220%;
   background-position: 10% 10%;
   -webkit-background-clip: text;

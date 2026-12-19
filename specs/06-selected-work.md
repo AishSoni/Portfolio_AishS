@@ -2,6 +2,8 @@
 
 Present **Sabha AI** and **Fabriik** at the portfolio workbench. Visitors select a project with the physical console, see the selection on its monitor, and confirm to open a full-screen write-up. Each project also has a separate direct live link. Follow [design.md §9.4](../design.md#94-selected-work) for the composition.
 
+Use the [in-world UI palette](../design.md#46-ui-palettes) for monitor graphics and the in-site palette for the live links, dialogues, and full-screen write-ups. The handoff can retain the preview hierarchy without carrying the monitor's colours into the final view.
+
 ## 1. Stop and scene bindings
 
 Use the designated pose for `04 Selected Work` from the [camera path export](../public/assets/stairwell/camera/rail.json), resolved through the stable stop ID from [Base](01-base.md#2-rail-and-scroll). Enable the station on normal arrival from either direction, direct section entry, and dev shortcut `2`. Use the shared camera controller and navbar. Passing through on the Contact bypass leaves the workbench visible without activating its interactions or in-site UI.

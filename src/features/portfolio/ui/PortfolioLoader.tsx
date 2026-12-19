@@ -168,9 +168,10 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void): 
     }
     const pct = (v: number) => `${(clamp01(v) * 100).toFixed(2)}%`;
     setMask(
-      "linear-gradient(to top, #000 0%, " +
-      `#000 ${pct(solid)}, rgba(0,0,0,.78) ${pct(solid + feather * 0.33)}, ` +
-      `rgba(0,0,0,.36) ${pct(solid + feather * 0.66)}, transparent ${pct(tip)})`,
+      "linear-gradient(to top, var(--in-site-black) 0%, " +
+      `var(--in-site-black) ${pct(solid)}, ` +
+      `color-mix(in srgb, var(--in-site-black) 78%, transparent) ${pct(solid + feather * 0.33)}, ` +
+      `color-mix(in srgb, var(--in-site-black) 36%, transparent) ${pct(solid + feather * 0.66)}, transparent ${pct(tip)})`,
     );
   }
 

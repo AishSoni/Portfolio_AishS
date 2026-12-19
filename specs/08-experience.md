@@ -2,6 +2,8 @@
 
 Tell the story of Aish's work at **Plum** and **RE Sustainability**. In the 3D archive, the timeline screen and two physical dossiers lead into one full-screen Experience timeline in the **in-site UI**. The surrounding props offer shorter, display-only dialogues. Follow [design.md §9.6](../design.md#96-experience--a-story-in-the-making).
 
+Use the [in-world UI palette](../design.md#46-ui-palettes) for the archive display. Use the in-site palette for the full-screen timeline, write-ups, and prop dialogues. Printed markings on the dossier objects are scene artwork.
+
 ## 1. Stop and archive bindings
 
 Resolve `06 Experience` from the [camera path export](../public/assets/stairwell/camera/rail.json) through the stable stop ID from [Base](01-base.md#2-rail-and-scroll). Enable the station on normal arrival from either direction, direct section entry, and dev shortcut `4`. Keep normal capped scroll available until a surface handoff takes over. The Contact bypass passes the scenery without activating the archive or its dialogues.

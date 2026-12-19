@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { siteLanguage, siteTitle } from "../site-constants";
+import "./in-site-palette.css";
 import "./site.css";
 
 export const metadata: Metadata = {

@@ -6,6 +6,8 @@ Build the shared in-site UI for the portfolio: both loading screens, the navbar,
 
 Follow the [design terminology](../design.md#71-overall-approach). **In-site UI** is presented as part of the website: overlays, controls, panels, or full-screen views. **In-world screen UI** is presented on a physical display in the 3D scene. A scene object can open an in-site dialogue; the puck's projected menu is an in-world interface without a screen.
 
+Use the [in-site UI palette](../design.md#46-ui-palettes) for the UI in this spec, including both loader surfaces, the résumé printer preview, and the cursor over device glass. Use the in-world UI palette for graphics rendered on a screen or projection and for interaction highlights drawn on the scene. Keep supplied artwork and scene materials separate from these UI colours.
+
 Use the Base client shell to coordinate visibility and input. Put **each section's in-site UI in its own `.tsx` file** as that section is implemented. Give each distinct shared in-site UI its own `.tsx` file as well, with both the portfolio and gallery loaders as their own components. The page and client shell assemble these components; they do not contain their markup. Keep display composition, raycasting, and physical control animation outside the in-site components. If a transition connects the two interfaces, the section spec names the source and destination and defines when input passes between them.
 
 ```text

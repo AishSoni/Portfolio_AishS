@@ -163,12 +163,14 @@ The exported scene carries baked ambient occlusion, which the cel shader should 
 
 In-world emissive objects, icons and interaction highlights should generally use cool hues complementary to the golden-hour oranges and yellows. This is essential to avoid bathing the entire viewport in warmth.
 
-| Potential emissive role | Exploratory hue |
+For scene lighting and physical emissives, tune the colour with the environment and renderer. For interactive graphics on a display or projection, use the [in-world UI palette](#46-ui-palettes).
+
+| In-world UI role | Palette token |
 |---|---|
-| Primary technology and interaction | Cyan / turquoise — `#75D5D8` |
-| Secondary interaction | Ice blue — `#98C9F4` |
-| Occasional expressive accent | Soft periwinkle — `#B9B0E9` |
-| Ecological or system indicator | Cool mint — `#A2DCC1` |
+| Primary technology and interaction | `in-world.interaction-primary` |
+| Secondary interaction | `in-world.interaction-secondary` |
+| Occasional expressive accent | `in-world.interaction-expressive` |
+| Ecological or system indicator | `in-world.interaction-ecological` |
 
 Emissives should remain localized and controlled. They can identify interactable objects, displays or machinery without becoming a dominant source of environmental light. These specific hue assignments remain provisional.
 
@@ -176,16 +178,16 @@ Emissives should remain localized and controlled. They can identify interactable
 
 Flat pages should use restrained, pastel versions of the environmental palette. This maintains a visual relationship with the 3D world while giving text-heavy compositions more breathing room.
 
-| Environmental family | Flat-page interpretation |
+| Environmental family | In-site palette token |
 |---|---|
-| Sandstone and concrete | Cream and pale beige |
-| Terracotta | Muted peach and dusty rose |
-| Olive and vegetation | Pale sage |
-| Golden highlights | Soft wheat and pastel yellow |
-| Cool technology | Muted cyan and blue |
-| Cool shadows | Pale slate and lavender-grey |
+| Sandstone and concrete | `in-site.editorial-cream` |
+| Terracotta | `in-site.editorial-peach` |
+| Olive and vegetation | `in-site.editorial-sage` |
+| Golden highlights | `in-site.editorial-wheat` |
+| Cool technology | `in-site.editorial-cyan` |
+| Cool shadows | `in-site.editorial-slate` |
 
-Example starting colours include `#F8F3E9`, `#F1E6D6`, `#D9B7A5`, `#BCC8AE`, `#BED7DA` and `#C7CADC`. Body copy and controls must maintain adequate contrast; pastel colour treatment applies primarily to surfaces and supporting graphics.
+These pastels are for surfaces and supporting graphics. Body copy and controls should use the text and interaction tokens with sufficient contrast against their surface.
 
 ### 4.5 Special colour progression: A Life Beyond Academics
 
@@ -200,7 +202,22 @@ As the visitor progresses horizontally through the photography section, the surr
 
 The progression should be tied to horizontal scroll position and should work in reverse when scrolling backwards. Apply the change primarily to backgrounds, graphic accents and supporting typography. Preserve the natural colour of photographs unless a separate photographic treatment is deliberately chosen.
 
-Illustrative progression: `#E7C7A2` → `#E9D8BE` → `#DADDD0` → `#CCD6D9` → `#BEC8D3`.
+Interpolate through `in-site.photo-entry` → `in-site.photo-warm` → `in-site.photo-midpoint` → `in-site.photo-cool` → `in-site.photo-exit`.
+
+### 4.6 UI palettes
+
+Use two independent sources of truth for UI colours. The [presentation boundary in §7.1](#71-overall-approach) determines which applies, even when the two interfaces share copy or layout.
+
+| Interface | Source | Usage |
+|---|---|---|
+| In-site UI | [`src/palettes/in-site.json`](src/palettes/in-site.json) | Website controls, text over the scene, loader surfaces, dialogues, the résumé panel and its printer preview, cursors, full-screen pages and site-side transition effects. Use `in-site.surface-paper` and `in-site.text` on light surfaces, `in-site.surface-dark` and `in-site.text-on-dark` on dark surfaces, and `in-site.focus` for the existing site focus treatment. The editorial colours above are one use of this palette. |
+| In-world UI | [`src/palettes/in-world.json`](src/palettes/in-world.json) | Device screens and projections, including the radial menu. Start with `in-world.display-surface`, `in-world.display-panel`, `in-world.display-text` and `in-world.display-text-muted` for legible display graphics. Use `in-world.display-ink` on light interaction fills. Check contrast through the actual camera, lighting, and display effects as each interface is built. |
+
+CSS uses `var(--in-site-<token>)`. Code that paints to Canvas or sets material colours uses the relevant palette file. Keep any new world graphics and display effects outside the shared site UI, in an `in-world-ui/` or display module. Each interface derives its gradients, tints and opacity effects from its own tokens. In a transition between surfaces, each side can retain the same layout and copy while using its own palette.
+
+Site cursors stay in-site even when hovering on device glass. A contour rendered on a scene object is a world interaction highlight. The UI palettes do not prescribe environmental materials, lighting, signage, physical controls, or the colours inside photographs, video, PDFs, brand artwork and exported standby textures. Native control defaults and system accessibility colours may still come from the browser.
+
+In design documents and specs, reference tokens as `in-site.<token>` or `in-world.<token>` rather than copying colour values. Change or add the token in its palette first, run `npm run palettes:generate` to refresh the checked-in CSS and cursor SVGs, and verify with `npm run palettes:check`. Keep the two palettes independent.
 
 ---
 
@@ -291,6 +308,8 @@ Compose information with the environment, attached to relevant objects where use
 - **In-site UI** is presented by the website itself: loaders, navigation, text over the scene, dialogues, panels and full-screen editorial views. It includes dialogues opened by objects in the world and panels that contain 3D objects, such as the résumé printer.
 - Projected interfaces, such as the puck's radial menu, belong to the world without being screen UI. Physical controls and architectural signage are scene elements in their own right.
 
+Use the [separate UI palettes](#46-ui-palettes) for the in-site and in-world presentation modes below.
+
 The visual system contains the following distinct presentation modes:
 
 | Mode | Context | Purpose |
@@ -340,7 +359,7 @@ Architectural UI is a **minor guidance layer only**. It should not become the do
 
 Use short, contextual labels, leader lines, directional indicators or wayfinding pictograms only where they help the visitor understand an object or navigate the scene.
 
-Interactable objects should use the cel-shaded rendering setup to provide clear animated border or contour highlights on hover and equivalent focus or touch interactions. A brief, popping outline that settles into a stable highlight is a suitable starting point. Cool complementary colours should provide separation from the warm environment.
+Interactable objects should use the cel-shaded rendering setup to provide clear animated border or contour highlights on hover and equivalent focus or touch interactions. A brief, popping outline that settles into a stable highlight is a suitable starting point. Start with `in-world.interaction-primary` for separation from the warm environment.
 
 Avoid constant pulsing, unnecessary floating HUD elements and excessive annotation density.
 
@@ -771,7 +790,7 @@ This order is a suggested dependency-driven approach, not a fixed schedule or a 
 | Layered portal treatment | Retro print. |
 | LCD styling | Excluded from surface-transition treatments. |
 | Flat-page animation | Minimal or absent beyond scroll-linked effects. |
-| Emissive colours | Cool complementary hues. |
+| Emissive colours | Cool complementary hues for scene lighting; [in-world palette](#46-ui-palettes) for interface graphics and highlights. |
 | Editorial and layered palette | Restrained pastel versions of the environmental palette. |
 | Life Beyond Academics palette | Scroll-driven progression from warm to cool/neutral. |
 | Gallery | Separate route with art-logo loading transition. Visitors enter by choice at the crossroads. |

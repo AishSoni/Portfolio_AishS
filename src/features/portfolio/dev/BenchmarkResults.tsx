@@ -30,7 +30,7 @@ export default function BenchmarkResults({ state }: { state: BenchmarkState }) {
         <text x="2" y="16">{top} ms</text>
         <text x="38" y="105">0 s</text>
         <text x="289" y="105" textAnchor="end">{(total / 1000).toFixed(2)} s</text>
-        <polyline points={points} stroke="#ead19d" strokeWidth="1.3" fill="none" />
+        <polyline points={points} stroke="var(--in-site-dev-benchmark)" strokeWidth="1.3" fill="none" />
       </svg>
       <p>
         {capture.preset} graphics · {capture.cameraPreset} camera

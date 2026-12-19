@@ -20,7 +20,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  color: #243529;
+  color: var(--in-site-nav-text);
   pointer-events: none;
 }
 .portfolio-nav-identity, .portfolio-nav-actions {
@@ -64,8 +64,8 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  background: var(--site-paper);
-  color: var(--site-ink);
+  background: var(--in-site-surface-paper);
+  color: var(--in-site-text);
   padding: 2rem;
 }
 .portfolio-failsafe > div { max-inline-size: 34rem; }
@@ -78,17 +78,17 @@
 
 .portfolio dialog {
   border: 0;
-  color: var(--site-ink);
-  background: var(--site-paper);
+  color: var(--in-site-text);
+  background: var(--in-site-surface-paper);
   box-sizing: border-box;
 }
-.portfolio dialog::backdrop { background: rgb(25 38 29 / .4); }
+.portfolio dialog::backdrop { background: color-mix(in srgb, var(--in-site-scrim) 40%, transparent); }
 .portfolio dialog h2 {
   margin: 0;
   font: 550 clamp(1.8rem, 4vw, 2.6rem)/1.08 Fraunces, Georgia, serif;
   letter-spacing: -.035em;
 }
-.portfolio-dialogue { background: var(--site-paper); color: var(--site-ink); padding: .85rem 1rem; }
+.portfolio-dialogue { background: var(--in-site-surface-paper); color: var(--in-site-text); padding: .85rem 1rem; }
 .portfolio-recovery { margin: 0; }
 .portfolio-confirmation {
   inline-size: min(26rem, calc(100% - 2rem));
@@ -111,8 +111,8 @@
 }
 .portfolio :is(dialog, .portfolio-failsafe) .portfolio-primary {
   padding-inline: 1rem;
-  color: #fff9eb;
-  background: #314c3b;
+  color: var(--in-site-action-text);
+  background: var(--in-site-action-fill);
   border-radius: .25rem;
 }
 .portfolio :is(dialog, .portfolio-failsafe) button:not(.portfolio-primary, .portfolio-printer-trigger, .portfolio-resume-close):hover {
@@ -131,8 +131,8 @@
     max(clamp(1rem, 2.4vw, 2rem), env(safe-area-inset-right))
     max(1rem, env(safe-area-inset-bottom))
     max(clamp(1rem, 2.4vw, 2rem), env(safe-area-inset-left));
-  background: #f7f7f4;
-  color: #20211f;
+  background: var(--in-site-resume-surface);
+  color: var(--in-site-resume-text);
   overscroll-behavior: contain;
 }
 .portfolio-resume[open] {
@@ -158,11 +158,11 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #191a19;
-  color: #fff;
+  background: var(--in-site-resume-close);
+  color: var(--in-site-white);
   font: 600 1.4rem/1 system-ui, sans-serif;
 }
-.portfolio-resume-close:hover { background: #383936; }
+.portfolio-resume-close:hover { background: var(--in-site-resume-close-hover); }
 .portfolio-printer-area {
   container-type: size;
   display: grid;
@@ -189,14 +189,17 @@
   inset: 0;
   pointer-events: none;
 }
-.portfolio-printer-model canvas { filter: drop-shadow(.3rem .65rem .3rem rgb(35 32 28 / .18)); }
+.portfolio-printer-model canvas {
+  filter: drop-shadow(.3rem .65rem .3rem color-mix(in srgb, var(--in-site-printer-shadow) 18%, transparent));
+}
 .portfolio-printer-fallback {
   position: absolute;
   inset: 3% 4% auto;
   block-size: 9%;
   border-radius: .45rem;
-  background: #b1b3b2;
-  box-shadow: inset 0 -.35rem #575957, .3rem .65rem .6rem rgb(35 32 28 / .15);
+  background: var(--in-site-printer-fallback-metal);
+  box-shadow: inset 0 -.35rem var(--in-site-printer-fallback-slot),
+    .3rem .65rem .6rem color-mix(in srgb, var(--in-site-printer-shadow) 15%, transparent);
 }
 .portfolio-resume-footer {
   min-block-size: 4.2rem;
@@ -208,7 +211,7 @@
 .portfolio-resume-actions { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
 .portfolio-resume .portfolio-resume-actions :is(button, a) {
   text-decoration: underline;
-  text-decoration-color: #a3201a;
+  text-decoration-color: var(--in-site-resume-accent);
   text-decoration-thickness: 1px;
 }
 .portfolio-fullscreen {
@@ -225,7 +228,7 @@
 .portfolio-fullscreen[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .portfolio-fullscreen > header {
   padding: max(1rem, env(safe-area-inset-top)) clamp(1.25rem, 5vw, 4rem) .8rem;
-  border-bottom: 1px solid rgb(37 56 47 / .18);
+  border-bottom: 1px solid color-mix(in srgb, var(--in-site-text) 18%, transparent);
 }
 .portfolio-fullscreen-content { overflow: auto; overscroll-behavior: contain; }
 .portfolio-editorial {

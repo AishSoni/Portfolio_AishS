@@ -2,6 +2,8 @@
 
 Downward scroll ends at the crossroads. The visitor chooses **Art Gallery** or **Contact** in the **in-site UI**, and the camera handles the rest of the approach. The navbar's confirmed Contact shortcut is the only in-journey bypass. See [the gallery and Contact design](../design.md#98-art-gallery) and [the journey](../journey.md).
 
+Use the [in-site UI palette](../design.md#46-ui-palettes) for the choices, Contact links, footer, and any website-side handoff cover.
+
 ## 1. Stops and scene bindings
 
 Resolve both stops through the [Base rail controller](01-base.md#2-rail-and-scroll) using their stable IDs and designated poses from the [camera path export](../public/assets/stairwell/camera/rail.json). Any extra approach poses or branch paths are defined in the browser against the installed scene. Keep the main path spatial and leave the Blender export unchanged.

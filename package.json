@@ -9,6 +9,9 @@
     "analyze:output": "next analyze --output",
     "start": "next start",
     "typecheck": "velite && tsc --noEmit",
+    "palettes:generate": "node scripts/ui-palettes.mjs",
+    "palettes:check": "node scripts/ui-palettes.mjs --check",
+    "pretest": "npm run palettes:check",
     "test": "vitest run"
   },
   "dependencies": {

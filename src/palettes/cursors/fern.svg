@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 40 40">
+<g stroke="{{cursor-fern-outline}}" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round">
+<path fill="{{cursor-fern-tip}}" d="M3 2Q13 5 18 12Q10 11 3 2Z"/>
+<path fill="{{cursor-fern-leaf-dark}}" d="M12 11Q3 12 2 7Q9 5 12 11Z"/>
+<path fill="{{cursor-fern-leaf-light}}" d="M15 14Q12 5 19 5Q22 11 15 14Z"/>
+<path fill="{{cursor-fern-leaf-dark}}" d="M19 19Q7 20 5 14Q13 11 19 19Z"/>
+<path fill="{{cursor-fern-leaf-light}}" d="M22 22Q17 10 25 9Q29 16 22 22Z"/>
+<path fill="{{cursor-fern-leaf-dark}}" d="M25 26Q12 28 10 21Q19 18 25 26Z"/>
+<path fill="{{cursor-fern-leaf-light}}" d="M28 29Q23 17 31 16Q35 23 28 29Z"/>
+<path fill="{{cursor-fern-leaf-dark}}" d="M31 32Q21 35 17 29Q24 25 31 32Z"/>
+<path fill="none" stroke="{{cursor-fern-outline}}" stroke-width="3" d="M4 3Q20 17 35 37"/>
+<path fill="none" stroke="{{cursor-fern-stem}}" stroke-width="1.25" d="M4 3Q20 17 35 37"/>
+<path d="M5 4 15 13 22 22 31 32" fill="none" stroke="{{cursor-fern-vein}}" stroke-width="1.1"/><path d="M15 14 18 8 M22 22 25 13 M25 26 15 23 M28 29 31 20" fill="none" stroke="{{cursor-fern-leaf-vein}}" stroke-width=".8"/><path d="M30 33 33 30 38 36 35 39Z" fill="{{cursor-fern-base}}"/><path d="M33 34 35 36" stroke="{{cursor-fern-led}}" stroke-width="1.5"/></g></svg>
