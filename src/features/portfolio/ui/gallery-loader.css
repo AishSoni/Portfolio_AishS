@@ -1,0 +1,26 @@
+/* ArtistoZero logo loader shown while the gallery boots. */
+.portfolio-loader-gallery {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #000;
+  color-scheme: dark;
+}
+
+.portfolio-gallery-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(66vw, 38rem);
+  aspect-ratio: 960 / 542;
+}
+
+.portfolio-gallery-image,
+.portfolio-gallery-video {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+
+.portfolio-gallery-video { visibility: hidden; }
+.portfolio-gallery-mark[data-playing] .portfolio-gallery-video { visibility: visible; }
+.portfolio-gallery-mark[data-playing] .portfolio-gallery-image { visibility: hidden; }

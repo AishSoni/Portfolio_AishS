@@ -3,13 +3,6 @@ import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "next/constants
 
 const nextConfig: NextConfig = {
   agentRules: false,
-  async headers() {
-    // The standalone loader runs in an opaque-origin sandbox.
-    return [{
-      source: "/fonts/fraunces.woff2",
-      headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
-    }];
-  },
   turbopack: {
     rules: {
       "*.glsl": { type: "text" },

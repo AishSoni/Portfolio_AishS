@@ -1,47 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import type { PortfolioLoading } from "../loading/portfolio-loading";
+import GalleryLoader from "./GalleryLoader";
 import PortfolioLoader from "./PortfolioLoader";
 
 const idle = () => 0;
 const noSubscription = () => () => {};
 const progressByStatus = { pending: 0, loading: 0.15, prepared: 0.7, ready: 1, failed: 0 };
-const loaderMarkup = { gallery: "/loaders/gallery.html" };
 
-export default function LoadingScreenHost({ screen, progress, ready, direct = false, onCleared }: {
-  screen: keyof typeof loaderMarkup;
-  progress: number;
+export function GalleryLoadingScreen({ ready, onCleared }: {
   ready: boolean;
-  direct?: boolean;
   onCleared: () => void;
 }) {
-  const frame = useRef<HTMLIFrameElement>(null);
-  const [loaded, setLoaded] = useState(false);
-  const send = useCallback(() => {
-    frame.current?.contentWindow?.postMessage({ type: "loader-state", progress, ready, direct }, "*");
-  }, [progress, ready, direct]);
-
-  useEffect(() => {
-    function receive(event: MessageEvent) {
-      if (!frame.current?.contentWindow || event.source !== frame.current.contentWindow) return;
-      if (event.data?.type === "loader-mounted") send();
-      if (event.data?.type === "loader-finished" && ready) onCleared();
-    }
-    window.addEventListener("message", receive);
-    send();
-    return () => window.removeEventListener("message", receive);
-  }, [onCleared, ready, send]);
-
-  return (
-    <div className="portfolio-loader portfolio-loader-frame">
-      <span className="portfolio-visually-hidden" role="status">Loading the gallery…</span>
-      <iframe ref={frame} src={loaderMarkup[screen]} title={`${screen} loading screen`}
-        sandbox="allow-scripts" tabIndex={-1} aria-hidden="true" data-loaded={loaded || undefined}
-        onLoad={() => { setLoaded(true); send(); }} />
-    </div>
-  );
+  return <GalleryLoader ready={ready} onFinished={onCleared} />;
 }
+
+export default GalleryLoadingScreen;
 
 export function PortfolioLoadingScreen({ loading, rendered, swipeReady, replay, onCleared }: {
   loading?: PortfolioLoading;

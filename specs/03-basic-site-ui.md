@@ -6,13 +6,14 @@ Build the shared in-site UI for the portfolio: both loading screens, the navbar,
 
 Follow the [design terminology](../design.md#71-overall-approach). **In-site UI** is presented as part of the website: overlays, controls, panels, or full-screen views. **In-world screen UI** is presented on a physical display in the 3D scene. A scene object can open an in-site dialogue; the puck's projected menu is an in-world interface without a screen.
 
-Use the Base client shell to coordinate visibility and input. Put **each section's in-site UI in its own `.tsx` file** as that section is implemented. Give each distinct shared in-site UI its own `.tsx` file as well, with the portfolio loader as its own component and the gallery loader's markup kept in its standalone HTML file. The page and client shell assemble these components; they do not contain their markup. Keep display composition, raycasting, and physical control animation outside the in-site components. If a transition connects the two interfaces, the section spec names the source and destination and defines when input passes between them.
+Use the Base client shell to coordinate visibility and input. Put **each section's in-site UI in its own `.tsx` file** as that section is implemented. Give each distinct shared in-site UI its own `.tsx` file as well, with both the portfolio and gallery loaders as their own components. The page and client shell assemble these components; they do not contain their markup. Keep display composition, raycasting, and physical control animation outside the in-site components. If a transition connects the two interfaces, the section spec names the source and destination and defines when input passes between them.
 
 ```text
 content/                             # editable copy and write-ups in MDX
 velite.config.ts
 public/loaders/
-  gallery.html                       # standalone art-account logo loader
+  artistozero.mp4                    # gallery loader motion logo
+  artistozero.webp                   # gallery loader logo still
 src/
   server/
     published-content.ts             # published Velite content
@@ -27,6 +28,8 @@ src/
       LoadingScreenHost.tsx          # connects loaders to app readiness
       PortfolioLoader.tsx            # initials loader component and controller
       portfolio-loader.css           # initials loader styling
+      GalleryLoader.tsx              # art-account logo loader component and controller
+      gallery-loader.css             # art-account logo loader styling
       StartupFailure.tsx            # portfolio failsafe outside the canvas
       Navbar.tsx
       ConfirmationDialog.tsx
@@ -60,12 +63,12 @@ There are two visitor routes: `/` and `/gallery`. Use `#section` hashes on `/` f
 
 ## 3. Loading screens
 
-Implement **two independent loading screens**. The portfolio loader is a self-contained React component (`PortfolioLoader.tsx` with `portfolio-loader.css`); the gallery loader is a standalone HTML file. Each owns its markup, styling, and animation. The host only connects progress, readiness, and completion to the app. These are not additional portfolio routes. The host must not contribute its own Browser Back steps.
+Implement **two independent loading screens**. Both loaders are self-contained React components: the portfolio loader (`PortfolioLoader.tsx` with `portfolio-loader.css`) and the gallery loader (`GalleryLoader.tsx` with `gallery-loader.css`). Each owns its markup, styling, and animation. The host only connects progress, readiness, and completion to the app. These are not additional portfolio routes. The host must not contribute its own Browser Back steps.
 
 | Screen | What it presents | When it clears |
 | --- | --- | --- |
 | `PortfolioLoader.tsx` | Enlarged centered initials that fill as the opening becomes ready, then zoom into the portfolio. Hide the navbar while the loader is visible. | On normal `/` entry, run the exit after the opening scene, camera controls, and full first-gesture kiosk swipe are ready. For a direct section hash, wait for that stop's ready view and reveal it without an ascent. |
-| `gallery.html` | The separate art-account logo animation. Use the art-account logo reference for its own treatment. | The gallery host clears it when its destination is ready. Prepare the HTML now; mount it only on explicit gallery entry once that route is wired. Never load it or its media from the main journey. |
+| `GalleryLoader.tsx` | The separate art-account logo animation. Use the art-account logo reference for its own treatment. | The gallery host clears it when its destination is ready. Prepare the component now; mount it only on explicit gallery entry once that route is wired. Never load it or its media from the main journey. |
 
 Use the [load coordinator's readiness](02-lazy-loading.md#1-loading-and-readiness) rather than a timer to decide when to reveal. Animate progress toward work the coordinator has reported; completion of the animation alone cannot release the loader. Use the same loader for ordinary entry and benchmark capture. If required gallery startup work fails, keep its destination covered and offer Retry when that route is wired.
 
@@ -122,7 +125,7 @@ Set up a minimal validated content collection for editable text and one for writ
 
 ## 8. Verify before completing Spec 03
 
-1. Open `/` and a valid section hash cold. Verify readiness drives each entrance, hash entry starts directly at its stop, and refresh does not reopen full-screen content. Check that the main route never requests the gallery loader or its logo media. Test the gallery HTML independently before its route is connected.
+1. Open `/` and a valid section hash cold. Verify readiness drives each entrance, hash entry starts directly at its stop, and refresh does not reopen full-screen content. Check that the main route never requests the gallery loader or its logo media. Test the gallery loader component independently before its route is connected.
 2. Use a test view to exercise one-Back close, the two-Back photo mode, restoration of pose and selection, and suspension of the render loop while a flat view is active. Verify the hash does not change and no exit prompt appears when closing a view. Check the exit confirmation and cancellation in supported browsers. Recheck the gallery return with Spec 10.
 3. Verify navbar contents and stop opacities during forward and reverse travel, and hover/focus behavior even at full opacity. Check Contact cancel leaves the journey untouched and Confirm emits only one request.
 4. Verify the printer sequence, View and Download, and the desktop/mobile panel widths. Check mobile Back returns to the originating view. Verify the selection cursor clears when an overlay or panel takes input and display-only dialogues add no actions or history steps.
