@@ -1,16 +1,18 @@
 /* Generated from src/palettes/in-site.json. Run npm run palettes:generate. */
 :root, ::backdrop {
-  --in-site-ink: #25382f;
-  --in-site-surface-dark: #161a17;
-  --in-site-paper: #f4ead4;
-  --in-site-off-white: #f3eee4;
-  --in-site-black: #000000;
-  --in-site-white: #ffffff;
-  --in-site-teal: #14656d;
-  --in-site-sage: #bcc8ae;
-  --in-site-copper: #b27b50;
-  --in-site-amber: #f5d77a;
-  --in-site-mint: #72e6c3;
+  --in-site-text-primary: #25382f;
+  --in-site-surface-inverse: #161a17;
+  --in-site-surface-default: #f4ead4;
+  --in-site-text-inverse: #f3eee4;
+  --in-site-overlay-cover: #000000;
+  --in-site-surface-highlight: #ffffff;
+  --in-site-focus-ring: #14656d;
+  --in-site-detail-muted: #bcc8ae;
+  --in-site-detail-accent: #b27b50;
+  --in-site-indicator-emphasis: #f5d77a;
+  --in-site-nav-glow-start: #ffd905;
+  --in-site-nav-glow-end: #62e4f4;
+  --in-site-indicator-live: #72e6c3;
   --in-site-photo-entry: #e7c7a2;
   --in-site-photo-exit: #bec8d3;
 }

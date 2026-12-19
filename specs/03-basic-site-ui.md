@@ -80,7 +80,7 @@ Emit the loader-cleared signal after the exit transition is actually out of view
 
 ## 4. Navbar and confirmation
 
-Keep the navbar understated. Place **`As`** in the top left, **Contact** and **Résumé** in the top right, and the subtle section counter in the bottom left. Use only `in-site.off-white` for all navbar elements, including underlines and focus rings.
+Keep the navbar understated. Place **`As`** in the top left, **Contact** and **Résumé** in the top right, and the subtle section counter in the bottom left. Use `in-site.text-inverse` for the resting `As` mark, button labels, the counter, and focus rings. On hover only, fill the `As` mark with a gently glowing gradient between `in-site.nav-glow-start` and `in-site.nav-glow-end`.
 
 | Main-journey state | Contact and Résumé |
 | --- | --- |
@@ -88,7 +88,7 @@ Keep the navbar understated. Place **`As`** in the top left, **Contact** and **R
 | Other active stops, including kiosk, Experience, and crossroads | 40% opacity |
 | Loading and the separate gallery experience | Hidden |
 
-Each button individually goes to 100% on hover or keyboard focus and plays a simple animated underline, even if the stop already gives it full opacity. Use the shared mechanical glove over both buttons on hover-capable pointers, with the lit variant on press and a native pointer fallback. Keep the rest of the navbar quiet. When a full-screen view owns input, the world and its navbar must not receive it.
+Each button individually goes to 100% on hover or keyboard focus and reveals an underline with the same animated glow as the `As` mark, even if the stop already gives it full opacity. Keep the gradient static when reduced motion is requested. Use the shared mechanical glove over both buttons on hover-capable pointers, with the lit variant on press and a native pointer fallback. Keep the rest of the navbar quiet. When a full-screen view owns input, the world and its navbar must not receive it.
 
 **Contact** opens the shared confirmation dialogue. While it is open, hold the current pose through the rail controller and do not queue new travel input. Cancel leaves camera, section, and selection unchanged. Confirm issues a single request for the Contact bypass; Spec 10 implements continuous travel along the remaining rail at its distinct speed, without activating intermediate stops or showing the crossroads choice. Spec 03 provides the UI and command boundary. Do not substitute a jump to Contact before the bypass exists.
 

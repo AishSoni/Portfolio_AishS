@@ -178,10 +178,10 @@ Flat pages should use restrained, pastel versions of the environmental palette. 
 
 | Environmental family | In-site palette treatment |
 |---|---|
-| Sandstone and concrete | `in-site.paper` and `in-site.off-white` |
-| Terracotta and golden highlights | Tint `in-site.copper` or `in-site.amber` with `in-site.paper` |
-| Olive and vegetation | `in-site.sage` |
-| Cool technology and shadows | Tint `in-site.teal` with `in-site.off-white` |
+| Sandstone and concrete | `in-site.surface-default` and `in-site.text-inverse` |
+| Terracotta and golden highlights | Tint `in-site.detail-accent` or `in-site.indicator-emphasis` with `in-site.surface-default` |
+| Olive and vegetation | `in-site.detail-muted` |
+| Cool technology and shadows | Tint `in-site.focus-ring` with `in-site.text-inverse` |
 
 These pastels are for surfaces and supporting graphics. Body copy and controls should use the text and interaction tokens with sufficient contrast against their surface.
 
@@ -198,7 +198,7 @@ As the visitor progresses horizontally through the photography section, the surr
 
 The progression should be tied to horizontal scroll position and should work in reverse when scrolling backwards. Apply the change primarily to backgrounds, graphic accents and supporting typography. Preserve the natural colour of photographs unless a separate photographic treatment is deliberately chosen.
 
-Interpolate from `in-site.photo-entry` to `in-site.photo-exit`. Derive any softer intermediate stops by blending those endpoints with `in-site.paper` or `in-site.off-white`.
+Interpolate from `in-site.photo-entry` to `in-site.photo-exit`. Derive any softer intermediate stops by blending those endpoints with `in-site.surface-default` or `in-site.text-inverse`.
 
 ### 4.6 UI palettes
 
@@ -206,14 +206,14 @@ Use two independent sources of truth for UI colours. The [presentation boundary 
 
 | Interface | Source | Usage |
 |---|---|---|
-| In-site UI | [`src/palettes/in-site.json`](src/palettes/in-site.json) | Website controls, text over the scene, loader surfaces, dialogues, résumé panel controls, cursors, full-screen pages and site-side transition effects. Use `in-site.paper` and `in-site.ink` on light surfaces, `in-site.surface-dark` and `in-site.off-white` on dark surfaces, and `in-site.teal` for general focus rings. The navbar uses only `in-site.off-white` for its mark, counter, buttons, underlines, and focus rings. |
+| In-site UI | [`src/palettes/in-site.json`](src/palettes/in-site.json) | Website controls, text over the scene, loader surfaces, dialogues, résumé panel controls, cursors, full-screen pages and site-side transition effects. Pair `in-site.surface-default` with `in-site.text-primary` and `in-site.surface-inverse` with `in-site.text-inverse`. Use `in-site.focus-ring` for general focus rings. The navbar uses `in-site.text-inverse` for its resting mark, counter, button labels, and focus rings. Its glowing `in-site.nav-glow-start` to `in-site.nav-glow-end` gradient appears on the mark on hover and on button underlines on hover or keyboard focus. |
 | In-world UI | [`src/palettes/in-world.json`](src/palettes/in-world.json) | Graphics on device screens and projections, including the radial menu. Start with `in-world.display-surface` and `in-world.display-text`. Blend them for subdued panels or labels, and reuse `in-world.display-surface` for text on light interaction fills. Check contrast through the actual camera, lighting, and display effects. |
 
 CSS uses `var(--in-site-<token>)`. Canvas or 3D code uses the matching palette when it draws UI graphics. Keep in-world UI graphics and display effects in an `in-world-ui/` or display module. Reuse the base colours; derive gradients, tints, opacity and state changes from those colours rather than adding tokens per component or state. In a transition between surfaces, each side can retain the same layout and copy while using its own palette.
 
 Site cursors stay in-site even when hovering on device glass. A contour rendered on a scene object is a world interaction highlight. Physical objects such as the 3D résumé printer keep their own material, texture and lighting colours, even when displayed inside a site panel. The palettes also exclude environmental materials, physical controls, signage, and the colours inside photographs, video, PDFs, brand artwork and exported standby textures. Native control defaults and system accessibility colours may still come from the browser.
 
-In design documents and specs, reference tokens as `in-site.<token>` or `in-world.<token>` rather than copying colour values. Change or add the token in its palette first, run `npm run palettes:generate` to refresh the checked-in CSS and cursor SVGs, and verify with `npm run palettes:check`. Keep the two palettes independent.
+Name tokens for their role so their values can change without renaming them. In design documents and specs, reference tokens as `in-site.<token>` or `in-world.<token>` rather than copying colour values. Edit the palette first, run `npm run palettes:generate` to refresh the checked-in CSS and cursor SVGs, and verify with `npm run palettes:check`. Keep the two palettes independent.
 
 ---
 

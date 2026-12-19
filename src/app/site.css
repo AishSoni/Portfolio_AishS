@@ -24,15 +24,15 @@
   --site-ease: cubic-bezier(.65, 0, .28, 1);
   --site-numerals: "Atkinson Hyperlegible", sans-serif;
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-  background: var(--in-site-surface-dark);
-  color: var(--in-site-off-white);
+  background: var(--in-site-surface-inverse);
+  color: var(--in-site-text-inverse);
 }
 
 body { margin: 0; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
-:focus-visible { outline: 2px solid var(--in-site-teal); outline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--in-site-focus-ring); outline-offset: 4px; }
 
 .portfolio {
   position: fixed;
@@ -55,6 +55,6 @@ button:disabled { cursor: default; }
   width: max-content;
   max-width: calc(100% - 2rem);
   box-sizing: border-box;
-  background: var(--in-site-surface-dark);
+  background: var(--in-site-surface-inverse);
   padding: .75rem 1rem;
 }

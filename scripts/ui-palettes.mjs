@@ -55,7 +55,7 @@ for (const name of ["fern", "hand", "hand-press", "pixel-arrow", "pixel-hand"]) 
     }
   }
   const svg = art.replace(/\{\{([\w-]+)\}\}/g, (_, token) => {
-    const chosen = pressed && token === "mint" ? "amber" : token;
+    const chosen = pressed && token === "indicator-live" ? "indicator-emphasis" : token;
     if (!Object.hasOwn(palettes["in-site"], chosen)) {
       throw new Error(`${file}: unknown in-site token ${chosen}`);
     }

@@ -20,8 +20,8 @@
 .perf-panel {
   margin: 0;
   padding: 0.65rem 0.8rem;
-  border: 1px solid color-mix(in srgb, var(--in-site-sage) 42%, var(--in-site-surface-dark));
-  background: color-mix(in srgb, var(--in-site-surface-dark) 96%, transparent);
+  border: 1px solid color-mix(in srgb, var(--in-site-detail-muted) 42%, var(--in-site-surface-inverse));
+  background: color-mix(in srgb, var(--in-site-surface-inverse) 96%, transparent);
   font: 0.75rem/1.4 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
@@ -60,7 +60,7 @@
 .perf-shaders details { margin-top: 0.35rem; }
 .perf-shaders > button { margin-top: 0.25rem; }
 .perf-camera input[type="number"] { width: 6em; }
-.perf-camera fieldset { min-width: 0; margin: 0.65rem 0 0; padding: 0.35rem 0 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--in-site-sage) 42%, var(--in-site-surface-dark)); }
+.perf-camera fieldset { min-width: 0; margin: 0.65rem 0 0; padding: 0.35rem 0 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--in-site-detail-muted) 42%, var(--in-site-surface-inverse)); }
 .perf-camera legend { font-weight: 700; }
 .perf-fov .perf-actions + .perf-actions { margin-top: 0.4rem; }
 .perf-dashboard dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.6rem; }
@@ -70,11 +70,11 @@
 .perf-dashboard svg text { fill: currentColor; font-size: 10px; }
 .perf-frame-time figcaption,
 .perf-graph-key { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 0.5rem; }
-.perf-frame-time svg { display: block; width: 100%; margin-block: 0.25rem; background: var(--in-site-surface-dark); }
-.perf-budget-line { stroke: var(--in-site-sage); stroke-dasharray: 3 4; }
-.perf-frame-line { fill: none; stroke: var(--in-site-mint); stroke-width: 1.5; }
-.perf-frame-time circle { fill: var(--in-site-mint); }
-.perf-graph-key { color: var(--in-site-sage); }
+.perf-frame-time svg { display: block; width: 100%; margin-block: 0.25rem; background: var(--in-site-surface-inverse); }
+.perf-budget-line { stroke: var(--in-site-detail-muted); stroke-dasharray: 3 4; }
+.perf-frame-line { fill: none; stroke: var(--in-site-indicator-live); stroke-width: 1.5; }
+.perf-frame-time circle { fill: var(--in-site-indicator-live); }
+.perf-graph-key { color: var(--in-site-detail-muted); }
 .perf-load {
   position: absolute;
   z-index: 2;
@@ -88,8 +88,8 @@
 .perf-load-resources { padding-left: 1.3rem; }
 .perf-load-resources li + li { margin-top: 0.55rem; }
 .perf-load .perf-actions { margin-top: 0.6rem; }
-.perf-waterfall { display: block; position: relative; height: 0.25rem; background: var(--in-site-surface-dark); }
-.perf-waterfall span { position: absolute; height: 100%; min-width: 1px; background: var(--in-site-mint); }
+.perf-waterfall { display: block; position: relative; height: 0.25rem; background: var(--in-site-surface-inverse); }
+.perf-waterfall span { position: absolute; height: 100%; min-width: 1px; background: var(--in-site-indicator-live); }
 
 @media (max-width: 650px) {
   .perf-panel { padding: 0.45rem 0.5rem; }

@@ -3,7 +3,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--in-site-black);
+  background: var(--in-site-overlay-cover);
   color-scheme: dark;
 }
 

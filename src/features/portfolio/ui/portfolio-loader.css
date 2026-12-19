@@ -13,7 +13,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: var(--in-site-paper);
+  background: var(--in-site-surface-default);
   opacity: 1;
 }
 
@@ -41,7 +41,7 @@
 }
 
 .portfolio-loader-ghost {
-  color: color-mix(in srgb, var(--in-site-ink) 17%, transparent);
+  color: color-mix(in srgb, var(--in-site-text-primary) 17%, transparent);
   z-index: 1;
 }
 
@@ -49,12 +49,12 @@
   opacity: 0;
   will-change: transform, opacity;
 }
-.portfolio-loader-echo-far { color: color-mix(in srgb, var(--in-site-ink) 20%, transparent); z-index: 2; }
-.portfolio-loader-echo-near { color: color-mix(in srgb, var(--in-site-ink) 42%, transparent); z-index: 3; }
+.portfolio-loader-echo-far { color: color-mix(in srgb, var(--in-site-text-primary) 20%, transparent); z-index: 2; }
+.portfolio-loader-echo-near { color: color-mix(in srgb, var(--in-site-text-primary) 42%, transparent); z-index: 3; }
 
 .portfolio-loader-fill {
   z-index: 4;
-  color: var(--in-site-ink);
+  color: var(--in-site-text-primary);
   will-change: mask-image;
   -webkit-mask-image: linear-gradient(to top, transparent, transparent);
   mask-image: linear-gradient(to top, transparent, transparent);
@@ -65,13 +65,13 @@
   opacity: 0;
   color: transparent;
   background-image: linear-gradient(112deg,
-    var(--in-site-surface-dark) 0%,
-    color-mix(in srgb, var(--in-site-ink) 72%, var(--in-site-surface-dark)) 26%,
-    color-mix(in srgb, var(--in-site-ink), var(--in-site-sage) 16%) 43%,
-    color-mix(in srgb, var(--in-site-ink), var(--in-site-sage) 34%) 50%,
-    color-mix(in srgb, var(--in-site-ink), var(--in-site-sage) 10%) 60%,
-    color-mix(in srgb, var(--in-site-ink) 52%, var(--in-site-surface-dark)) 82%,
-    var(--in-site-black) 100%);
+    var(--in-site-surface-inverse) 0%,
+    color-mix(in srgb, var(--in-site-text-primary) 72%, var(--in-site-surface-inverse)) 26%,
+    color-mix(in srgb, var(--in-site-text-primary), var(--in-site-detail-muted) 16%) 43%,
+    color-mix(in srgb, var(--in-site-text-primary), var(--in-site-detail-muted) 34%) 50%,
+    color-mix(in srgb, var(--in-site-text-primary), var(--in-site-detail-muted) 10%) 60%,
+    color-mix(in srgb, var(--in-site-text-primary) 52%, var(--in-site-surface-inverse)) 82%,
+    var(--in-site-overlay-cover) 100%);
   background-size: 220% 220%;
   background-position: 10% 10%;
   -webkit-background-clip: text;
