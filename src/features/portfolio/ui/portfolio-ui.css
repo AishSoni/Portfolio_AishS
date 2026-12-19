@@ -14,8 +14,6 @@
 }
 
 .portfolio-nav {
-  --nav-glow-gradient: linear-gradient(90deg, var(--in-site-nav-glow-start), var(--in-site-nav-glow-end),
-    var(--in-site-nav-glow-start), var(--in-site-nav-glow-end), var(--in-site-nav-glow-start));
   position: absolute;
   inset: 0;
   padding: max(1rem, env(safe-area-inset-top)) max(1.1rem, env(safe-area-inset-right))
@@ -32,25 +30,24 @@
   gap: clamp(.8rem, 3vw, 2rem);
 }
 .portfolio-nav-mark {
-  justify-self: start;
-  font: 650 1.75rem/1 Fraunces, Georgia, serif;
-  letter-spacing: -.085em;
-}
-@media (any-hover: hover) and (forced-colors: none) {
-  @supports (background-clip: text) {
-    .portfolio-nav-mark { pointer-events: auto; }
-    .portfolio-nav-mark:hover {
-      background-image: var(--nav-glow-gradient);
-      background-size: 200% 100%;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 0 .25rem color-mix(in srgb, var(--in-site-nav-glow-end) 55%, transparent));
-    }
-  }
-}
-.portfolio-nav-number { grid-row: 3; font: 400 .78rem/1 var(--site-numerals); opacity: .65; }
-.portfolio-nav-actions button {
   position: relative;
+  display: grid;
+  align-items: center;
+  justify-self: start;
+  min-block-size: 44px;
+  font: 700 1.75rem/1 Fraunces, Georgia, serif;
+  letter-spacing: -.085em;
+  color: inherit;
+  text-decoration: none;
+  opacity: .8;
+  pointer-events: auto;
+}
+.portfolio-nav-number { grid-row: 3; font: 700 .78rem/1 var(--site-numerals); opacity: .65; }
+.portfolio-nav-actions button {
+  --nav-underline-inset: .2em;
+  position: relative;
+  display: grid;
+  align-items: center;
   min-block-size: 44px;
   padding: 0 .2em;
   border: 0;
@@ -60,38 +57,55 @@
   pointer-events: auto;
   transition: opacity 220ms var(--site-ease);
   font-size: clamp(.83rem, 2.8vw, .98rem);
-  font-weight: 700;
+  font-weight: 800;
 }
-.portfolio-nav-actions button::after {
-  content: "";
+.portfolio-nav-label {
+  display: block;
+  overflow: hidden;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.portfolio-nav-label > span {
+  position: relative;
+  display: inline-block;
+}
+.portfolio-nav-label > span::after {
+  content: attr(data-letter);
   position: absolute;
-  inset: auto .2em .45rem;
-  block-size: 2px;
-  border-radius: 2px;
-  background-image: var(--nav-glow-gradient);
-  background-size: 200% 100%;
-  box-shadow: 0 0 .3rem color-mix(in srgb, var(--in-site-nav-glow-start) 75%, transparent),
-    0 0 .55rem color-mix(in srgb, var(--in-site-nav-glow-end) 65%, transparent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 240ms var(--site-ease);
-}
-@keyframes portfolio-nav-glow { to { background-position: 100% 0; } }
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .portfolio-nav-mark:hover, .portfolio-nav-actions button:is(:hover, :focus-visible)::after {
-    animation: portfolio-nav-glow 3s linear infinite;
-  }
+  inset: 100% 0 auto;
 }
 .portfolio-nav-actions[data-prominent="true"] button,
-.portfolio-nav-actions button:is(:hover, :focus-visible) { opacity: 1; }
-.portfolio-nav-actions button:is(:hover, :focus-visible)::after { transform: scaleX(1); }
-.portfolio-nav-actions button:focus-visible { outline-color: currentColor; }
+.portfolio-nav-actions button:focus-visible { opacity: 1; transition-duration: 0ms; }
+.portfolio-nav :is(.portfolio-nav-mark, button):focus-visible { outline-color: currentColor; }
+.portfolio-nav :is(.portfolio-nav-mark, .portfolio-nav-actions button)::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--nav-underline-inset, 0) .3rem;
+  block-size: 1px;
+  border-radius: 999px;
+  background: var(--in-site-nav-glow);
+  box-shadow: 0 0 .32rem color-mix(in srgb, var(--in-site-nav-glow) 60%, transparent),
+    0 0 .6rem color-mix(in srgb, var(--in-site-nav-glow) 35%, transparent);
+  transform: scaleX(0);
+  transform-origin: right;
+  pointer-events: none;
+}
 
-@media (forced-colors: active) {
-  .portfolio-nav-actions button::after {
-    background-image: none;
-    border-block-end: 2px solid ButtonText;
-    box-shadow: none;
+@media (any-hover: hover) {
+  .portfolio-nav-mark:hover, .portfolio-nav-actions button:hover { opacity: 1; }
+  .portfolio-nav-actions button:hover { transition-duration: 0ms; }
+  .portfolio-nav :is(.portfolio-nav-mark, .portfolio-nav-actions button):hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+  .portfolio-nav :is(.portfolio-nav-mark, .portfolio-nav-actions button)::after {
+    transition: transform var(--nav-roll-duration, 330ms) var(--site-ease);
+  }
+  .portfolio-nav-label > span { transition: transform 330ms var(--site-ease) var(--nav-letter-delay); }
+  .portfolio-nav-actions button:hover .portfolio-nav-label > span {
+    transform: translateY(-100%);
   }
 }
 
@@ -279,7 +293,7 @@
   .portfolio dialog.portfolio-resume { inline-size: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .portfolio-nav-actions button, .portfolio-nav-actions button::after { transition: none; }
+  .portfolio-nav-actions button { transition: none; }
   .portfolio-resume[open] { animation: none; }
 }
 
@@ -287,11 +301,11 @@
   .portfolio-world[data-cursor-pointer="custom"][data-cursor-target="terrain"] canvas {
     cursor: url("/cursors/fern.svg") 2 1, auto;
   }
-  .portfolio-nav-actions button,
+  .portfolio-nav-mark, .portfolio-nav-actions button,
   .portfolio-world[data-cursor-target="object"] canvas {
     cursor: url("/cursors/hand.svg") 13 1, pointer;
   }
-  .portfolio-nav-actions button:active,
+  .portfolio-nav-mark:active, .portfolio-nav-actions button:active,
   .portfolio-world[data-cursor-target="object"][data-cursor-pressed="true"] canvas {
     cursor: url("/cursors/hand-press.svg") 13 1, pointer;
   }

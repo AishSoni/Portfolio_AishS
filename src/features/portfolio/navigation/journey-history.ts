@@ -15,10 +15,11 @@ export class JourneyHistory {
   private allowExit = false;
   private guarding = false;
 
-  constructor() {
+  constructor(private readonly onHashChange?: (hash: string) => void) {
     // Leave old markers in place for popstate to identify after a reload.
     this.step = window.history.state?.[key];
     window.addEventListener("popstate", this.onPop);
+    this.onHashChange?.(window.location.hash);
   }
 
   setExitGuard(enabled: boolean) {
@@ -45,6 +46,7 @@ export class JourneyHistory {
     const url = new URL(window.location.href);
     url.hash = hash;
     window.history.replaceState(window.history.state, "", url);
+    this.onHashChange?.(url.hash);
   }
 
   open(mode: ViewMode, onReturn: () => void) {
@@ -72,6 +74,7 @@ export class JourneyHistory {
   }
 
   private onPop = (event: PopStateEvent) => {
+    this.onHashChange?.(window.location.hash);
     const previous = this.step;
     this.step = event.state?.[key];
     this.traversing = false;

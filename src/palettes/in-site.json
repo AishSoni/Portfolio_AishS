@@ -9,8 +9,7 @@
   "detail-muted": "#bcc8ae",
   "detail-accent": "#b27b50",
   "indicator-emphasis": "#f5d77a",
-  "nav-glow-start": "#ffd905",
-  "nav-glow-end": "#62e4f4",
+  "nav-glow": "#ffd905",
   "indicator-live": "#72e6c3",
   "photo-entry": "#e7c7a2",
   "photo-exit": "#bec8d3"

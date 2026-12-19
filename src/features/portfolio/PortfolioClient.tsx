@@ -47,6 +47,7 @@ export default function PortfolioClient({ presets, cameraPresets, copy }: {
   const [session, setSession] = useState<PortfolioSession>();
   const [loading, setLoading] = useState<PortfolioLoading>();
   const [capture, setCapture] = useState<LoadCapture>();
+  const [homeHash, setHomeHash] = useState("");
   const [replay, setReplay] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [waitingForCanvasRetry, setWaitingForCanvasRetry] = useState(false);
@@ -100,7 +101,7 @@ export default function PortfolioClient({ presets, cameraPresets, copy }: {
 
   useEffect(() => {
     if (!session) return;
-    const journey = new JourneyHistory();
+    const journey = new JourneyHistory(setHomeHash);
     session.journey = journey;
     if (dev) session.replayLoader = () => {
       if (capture?.armedAndRecording() || !session.acceptsWorldInput) return false;
@@ -182,7 +183,7 @@ export default function PortfolioClient({ presets, cameraPresets, copy }: {
       {status !== "failed" && !loaderCleared && <PortfolioLoadingScreen key={contextVersion} loading={loading}
         rendered={status === "ready"} swipeReady={swipeReady} replay={replay} onCleared={finishLoader} />}
       {visible && session && <>
-        <Navbar section={section}
+        <Navbar section={section} homeHash={homeHash}
           contact={() => {
             if (!session.acceptsWorldInput) return;
             session.holdInput();
