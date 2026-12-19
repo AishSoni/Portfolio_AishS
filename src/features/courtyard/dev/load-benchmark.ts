@@ -148,7 +148,7 @@ export function createLoadCapture(loading: CourtyardLoading, store: CourtyardSes
 
   function updateEntryStatus() {
     if (run?.mode !== "entry" || (status !== "capturing" && status !== "pending")) return;
-    const summary = summarizeLoad(events, loading.destination, loading.groups.required);
+    const summary = summarizeLoad(events, loading.destination, loading.groups.required, loading.directEntry);
     if (summary.hero !== null || summary.direct !== null) finish("complete");
     else if (summary.reveal !== null) finish("pending", "First usable hero needs the real kiosk swipe and initials loader.");
   }
@@ -179,9 +179,6 @@ export function createLoadCapture(loading: CourtyardLoading, store: CourtyardSes
     if (!session || !armedAndRecording() || run?.mode !== "journey") return;
     if (!travelStarted) {
       if (!events.some(({ type }) => type === "revealed")) return;
-      const appearance = summarizeLoad(events, loading.destination, loading.groups.required);
-      if (appearance.hero === null && appearance.direct === null &&
-        (appearance.swipe !== null || appearance.loader !== null)) return;
       travelStarted = true;
       session.benchmarking = true;
       travelSpeed = Math.min(session.camera.speed, benchmarkMaxSpeed);
@@ -242,7 +239,7 @@ export function createLoadCapture(loading: CourtyardLoading, store: CourtyardSes
         camera: config.camera,
         portraits: config.fixtures ? "dev fixtures" : "published Sanity",
         clientRuntime: config.start,
-        milestones: summarizeLoad(events, loading.destination, loading.groups.required),
+        milestones: summarizeLoad(events, loading.destination, loading.groups.required, loading.directEntry),
         fullMainJourney: null,
         fullJourneyPending: ["Contact approach (Spec 10)"],
         travel: run?.mode === "journey" ? { itinerary: [loading.destination, ...itinerary],

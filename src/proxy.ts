@@ -5,7 +5,8 @@ import { requestAudience } from "./server/request-audience";
 import { courtyardCacheControl } from "./server/server-constants";
 
 export function proxy(request: NextRequest) {
-  if (requestAudience(request.headers.get("user-agent")) === "published") {
+  if ((request.method === "GET" || request.method === "HEAD") &&
+    requestAudience(request.headers.get("user-agent")) === "published") {
     const html = request.method === "HEAD" ? null : renderPublishedContent(getPublishedContent());
     return new Response(html, {
       headers: {
@@ -18,6 +19,7 @@ export function proxy(request: NextRequest) {
 
   const response = NextResponse.next();
   response.headers.set("Cache-Control", courtyardCacheControl);
+  response.headers.append("Vary", "User-Agent");
   return response;
 }
 

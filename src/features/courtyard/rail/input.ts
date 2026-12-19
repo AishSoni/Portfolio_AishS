@@ -16,6 +16,7 @@ export function connectRailInput(
 
   function start(event: PointerEvent) {
     if (event.pointerType !== "touch" || !event.isPrimary || !canTravel()) return;
+    reducedDelta = 0;
     touch = { id: event.pointerId, y: event.clientY };
     world.setPointerCapture(event.pointerId);
   }
@@ -30,15 +31,21 @@ export function connectRailInput(
       reducedDelta += delta;
       if (Math.abs(reducedDelta) < reducedTouchThresholdPixels) return;
       rail.scroll(reducedDelta, true, performance.now(), getSpeed());
-      touch = undefined;
+      reset();
     } else {
       rail.scroll(delta, false, performance.now(), getSpeed());
     }
   }
 
-  function end() {
+  function reset() {
+    const pointer = touch?.id;
     touch = undefined;
     reducedDelta = 0;
+    if (pointer !== undefined && world.hasPointerCapture(pointer)) world.releasePointerCapture(pointer);
+  }
+
+  function end(event: PointerEvent) {
+    if (touch?.id === event.pointerId) reset();
   }
 
   world.addEventListener("wheel", wheel, { passive: false });
@@ -48,8 +55,9 @@ export function connectRailInput(
   world.addEventListener("pointercancel", end);
   world.addEventListener("lostpointercapture", end);
   return {
-    reset: end,
+    reset,
     dispose() {
+      reset();
       world.removeEventListener("wheel", wheel);
       world.removeEventListener("pointerdown", start);
       world.removeEventListener("pointermove", move);

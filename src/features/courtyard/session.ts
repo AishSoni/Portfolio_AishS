@@ -1,7 +1,9 @@
 import type { WebGLRenderer } from "three";
 import type { CameraPreset, CameraPresets } from "./camera-presets";
-import type { CourtyardStore } from "./courtyard-store";
+import type { CourtyardStore, CourtyardView } from "./courtyard-store";
 import type { CourtyardLoading } from "./loading/courtyard-loading";
+import type { JourneyHistory } from "./navigation/journey-history";
+import type { CursorTarget } from "./ui/WorldCursor";
 import { RailController } from "./rail/controller";
 import { defaultRailSnapMargins } from "./rail/rail-constants";
 import { loadRenderSettings, type PresetName, type RenderPresets, type RenderSettings } from "./render-presets";
@@ -38,12 +40,19 @@ export class CourtyardSession {
   benchmarking = false;
   worldSuspended = false;
   syncVisibility?: () => void;
+  resetWorldInput?: () => void;
+  journey?: JourneyHistory;
+  onContactBypass?: () => void;
+  replayLoader?: () => boolean;
+  // Section runtimes supply their existing hit target here as they are integrated.
+  readHitTarget?: () => CursorTarget;
   loadCapture?: {
     frame: () => void;
     interrupt: (reason: string) => void;
     fail: (reason: string) => void;
   };
   private holding = false;
+  private returningFromResume = false;
 
   constructor(
     readonly assets: CourtyardAssets, readonly store: CourtyardStore,
@@ -68,6 +77,79 @@ export class CourtyardSession {
 
   get atKiosk() {
     return this.rail.progress < this.rail.stopProgress("kiosk") + kioskCoverageEnd;
+  }
+
+  get acceptsWorldInput() {
+    const state = this.store.getState();
+    return state.status === "ready" && state.loaderCleared && !state.confirmation &&
+      !state.resume && !state.view && !state.returning && !this.worldSuspended && !this.benchmarking;
+  }
+
+  holdInput() {
+    this.rail.clearInput();
+    this.resetWorldInput?.();
+  }
+
+  confirmContact(confirmed: boolean) {
+    if (this.store.getState().confirmation !== "contact") return;
+    this.store.setState({ confirmation: null });
+    if (confirmed) this.onContactBypass?.();
+  }
+
+  openResume(mobile: boolean) {
+    if (!this.acceptsWorldInput) return;
+    if (mobile && !this.journey?.open("normal", () => this.releaseResume())) return;
+    this.holdInput();
+    this.store.setState({ resume: mobile ? "mobile" : "desktop" });
+    if (mobile) this.suspendWorld(true);
+  }
+
+  closeResume() {
+    if (this.store.getState().resume === "mobile") this.journey?.close();
+    else this.releaseResume();
+  }
+
+  private releaseResume() {
+    const mobile = this.store.getState().resume === "mobile";
+    if (!mobile) {
+      this.store.setState({ resume: null });
+      return;
+    }
+    this.returningFromResume = true;
+    this.store.setState({ returning: true });
+    this.suspendWorld(false);
+  }
+
+  /** Call at the section transition's input handoff, or immediately for a flat origin. */
+  openView(view: CourtyardView) {
+    const { status, loaderCleared, confirmation, view: active, selection, returning } = this.store.getState();
+    if (status !== "ready" || !loaderCleared || confirmation || active || returning || this.benchmarking ||
+      (view.kind === "write-up" && !view.contentId)) return false;
+    const snapshot = { section: this.rail.section, progress: this.rail.progress, selection };
+    if (!this.journey?.open(view.kind === "photos" ? "photos" : "normal", () => {
+      this.rail.restore(snapshot.progress);
+      this.store.setState({ returning: true, section: snapshot.section, selection: snapshot.selection });
+      this.suspendWorld(false);
+    })) return false;
+    this.holdInput();
+    this.store.setState({ view, returnSnapshot: snapshot });
+    this.suspendWorld(true);
+    return true;
+  }
+
+  finishReturn() {
+    if (!this.store.getState().returning) return;
+    const closeResume = this.returningFromResume;
+    this.returningFromResume = false;
+    this.store.setState({ view: null, returnSnapshot: null, returning: false, ...(closeResume ? { resume: null } : {}) });
+    if (this.store.getState().resume === "mobile") this.suspendWorld(true);
+  }
+
+  /** Spec 04 calls this once the complete first swipe has been prepared. */
+  markSwipeReady() {
+    if (this.store.getState().swipeReady) return;
+    this.store.setState({ swipeReady: true });
+    this.loading.record({ type: "swipe-ready" });
   }
 
   setSettings(settings: RenderSettings, preset = this.preset) {

@@ -38,13 +38,15 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
     let failed = false;
     let needsValidation = true;
     let hasValidatedFrame = false;
+    let lastTravelProgress = rail.progress;
+    let travelPending = false;
     let timeout: ReturnType<typeof setTimeout> | undefined;
     let connected = session.observer;
     let disconnect = connected?.connect(gl);
 
     const input = connectRailInput(
       world.current, rail,
-      () => !document.hidden && !session.worldSuspended && !session.benchmarking && store.getState().status === "ready",
+      () => !document.hidden && session.acceptsWorldInput,
       () => session.camera.speed,
     );
 
@@ -110,8 +112,8 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
         }
         if (validating && session.atKiosk && loading.status("kiosk-portraits") !== "ready") return;
         if (loading.status("kiosk-portraits") === "ready") session.releaseHold();
-        if (!validating) {
-          observer?.beforeFrame();
+        if (!validating) observer?.beforeFrame();
+        if (!validating && (session.acceptsWorldInput || session.benchmarking)) {
           const { speed, snapMargins } = session.camera;
           rail.step(elapsedMs / 1000, session.benchmarking ? Math.min(speed, benchmarkMaxSpeed) : speed, snapMargins);
         }
@@ -150,6 +152,18 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
         } else if (store.getState().section !== rail.section) {
           store.setState({ section: rail.section });
         }
+        const returning = store.getState().returning;
+        if (returning) session.finishReturn();
+        if (!returning && session.acceptsWorldInput) {
+          travelPending ||= lastTravelProgress !== rail.progress || !rail.settled;
+          if (travelPending && rail.settled) {
+            session.journey?.settle(rail.section);
+            travelPending = false;
+          }
+        } else {
+          travelPending = false;
+        }
+        lastTravelProgress = rail.progress;
         if (observer && counters && !validating) {
           observer.afterFrame({
             ...counters, now, elapsedMs, cpuMs: performance.now() - start,
@@ -219,6 +233,7 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
     }
 
     session.syncVisibility = syncVisibility;
+    session.resetWorldInput = input.reset;
     document.addEventListener("visibilitychange", syncVisibility);
     canvas.addEventListener("webglcontextlost", lost);
     canvas.addEventListener("webglcontextrestored", restored);
@@ -231,6 +246,7 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
       input.dispose();
       pipeline.dispose();
       session.syncVisibility = undefined;
+      session.resetWorldInput = undefined;
       document.removeEventListener("visibilitychange", syncVisibility);
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", restored);

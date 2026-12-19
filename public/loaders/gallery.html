@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArtistoZero loading screen</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; }
+  main { position: fixed; inset: 0; display: grid; place-items: center; background: #000; }
+  .mark { position: relative; display: grid; place-items: center; width: min(66vw, 38rem); aspect-ratio: 960 / 542; }
+  img, video { grid-area: 1 / 1; width: 100%; }
+  video { visibility: hidden; }
+  [data-playing] video { visibility: visible; }
+  [data-playing] img { visibility: hidden; }
+</style>
+<main>
+  <div class="mark">
+    <img src="artistozero.webp" alt="ArtistoZero">
+    <video muted playsinline aria-hidden="true"></video>
+  </div>
+</main>
+<script>
+  const screen = document.querySelector("main");
+  const mark = document.querySelector(".mark");
+  const video = document.querySelector("video");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduced) {
+    video.addEventListener("playing", () => { mark.dataset.playing = ""; }, { once: true });
+    video.src = "artistozero.mp4";
+    video.play().catch(() => {});
+  }
+  let leaving = false;
+  addEventListener("message", async event => {
+    if (event.source !== parent || event.data?.type !== "loader-state" || !event.data.ready || leaving) return;
+    leaving = true;
+    const fade = screen.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: reduced ? 1 : 380, easing: "cubic-bezier(.65,0,.28,1)", fill: "forwards"
+    });
+    await fade.finished;
+    video.pause();
+    parent.postMessage({ type: "loader-finished" }, "*");
+  });
+  parent.postMessage({ type: "loader-mounted" }, "*");
+</script>
+</html>

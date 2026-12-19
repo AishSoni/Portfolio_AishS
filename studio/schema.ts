@@ -1,6 +1,23 @@
 import { defineField, defineType } from "sanity";
 import { mediaGroups } from "../src/features/courtyard/media/media-groups";
 
+export const courtyardResume = defineType({
+  name: "courtyardResume",
+  title: "Courtyard résumé",
+  description: "Publish a single document. Replace its PDF when updating the résumé.",
+  type: "document",
+  fields: [
+    defineField({
+      name: "pdf",
+      title: "Résumé PDF",
+      type: "file",
+      options: { accept: "application/pdf" },
+      validation: (rule) => rule.custom((value) => !!value?.asset || "Select the résumé PDF."),
+    }),
+  ],
+  preview: { prepare: () => ({ title: "Courtyard résumé" }) },
+});
+
 export const courtyardMedia = defineType({
   name: "courtyardMedia",
   title: "Courtyard media group",

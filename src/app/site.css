@@ -1,6 +1,32 @@
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Fraunces;
+  src: url("/fonts/fraunces.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("/fonts/atkinson-hyperlegible.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
-  color-scheme: dark;
-  font-family: system-ui, sans-serif;
+  color-scheme: light;
+  --courtyard-paper: #f4ead4;
+  --courtyard-ink: #25382f;
+  --courtyard-focus: #14656d;
+  --courtyard-ease: cubic-bezier(.65, 0, .28, 1);
+  --courtyard-numerals: "Atkinson Hyperlegible", sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   background: #161a17;
   color: #f3eee4;
 }
@@ -9,6 +35,7 @@ body { margin: 0; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--courtyard-focus); outline-offset: 4px; }
 
 .courtyard {
   position: fixed;
@@ -21,17 +48,6 @@ button:disabled { cursor: default; }
   inset: 0;
   touch-action: none;
   overscroll-behavior: none;
-}
-
-.base-status {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  background: #161a17;
-  text-align: center;
-  padding: 1.5rem;
 }
 
 .courtyard-travel-status {

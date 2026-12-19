@@ -29,6 +29,7 @@ export class RailController {
   private snap: "scroll" | "preview" | null = null;
   private pendingJump: number | undefined;
   private lastReducedEvent = -Infinity;
+  settled = true;
   readonly crossroads: number;
 
   constructor(readonly rail: LoadedRail, entry: StopId = "kiosk",
@@ -54,6 +55,7 @@ export class RailController {
     this.snap = null;
     this.pendingJump = undefined;
     this.lastReducedEvent = -Infinity;
+    this.settled = true;
   }
 
   seek(u: number) {
@@ -61,12 +63,20 @@ export class RailController {
     this.jumpTo(Math.max(0, Math.min(1, u)));
   }
 
+  restore(progress: number) {
+    // The origin was already rendered and its scene resources were retained.
+    this.progress = progress;
+    this.clearInput();
+  }
+
   private jumpTo(u: number) {
     if (this.readyProgress(this.progress, u) === u) {
       this.progress = this.target = u;
       this.pendingJump = undefined;
+      this.settled = true;
     } else {
       this.pendingJump = u;
+      this.settled = false;
     }
   }
 
@@ -98,6 +108,7 @@ export class RailController {
     if (direction !== this.direction) this.target = this.progress;
     this.direction = direction;
     this.snap = "scroll";
+    this.settled = false;
     const { length } = this.rail;
     // Keep only enough input ahead of the camera to bridge nearby events.
     const queue = speed * inputLeadSeconds / length;
@@ -121,7 +132,10 @@ export class RailController {
       this.progress = this.readyProgress(this.progress, next);
       return;
     }
-    if (!this.snap) return;
+    if (!this.snap) {
+      this.settled = true;
+      return;
+    }
 
     const limit = this.snap === "preview" || this.progress > this.crossroads ? 1 : this.crossroads;
     let nearest = this.progress;
@@ -136,16 +150,21 @@ export class RailController {
         distance = gap;
       }
     }
-    if (nearest === this.progress) return;
+    if (nearest === this.progress) {
+      this.settled = true;
+      return;
+    }
     const next = easeToward(
       this.progress, nearest, speed * railSnapSpeedRatio, seconds, length, railSnapBrakeSeconds,
     );
     this.target = this.progress = this.readyProgress(this.progress, next);
+    this.settled = this.progress === nearest;
   }
 
   driveTo(u: number) {
     this.clearInput();
     this.target = u;
+    this.settled = this.progress === u;
   }
 
   apply(camera: PerspectiveCamera, fovKeys: readonly FovKey[], aspect: number) {

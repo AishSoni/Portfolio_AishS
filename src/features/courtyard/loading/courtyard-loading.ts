@@ -14,9 +14,12 @@ export class CourtyardLoading extends LoadCoordinator {
   lighting?: ReturnType<typeof bindBakedLighting>;
   private portraitUploads = 0;
   private lightmapUploads = 0;
+  // Spec 04 changes this when the real kiosk transition replaces the temporary pose.
+  readonly requiresSwipeReady = false;
 
   constructor(readonly destination: EntryStop, readonly initialBaked: boolean,
     readonly strategy: LoadingStrategy = defaultLoadingStrategy, private readonly fixtures = false,
+    readonly directEntry = destination !== "kiosk",
   ) {
     super();
     this.groups = planMainGroups(destination, strategy, initialBaked);

@@ -1,5 +1,6 @@
 import "server-only";
 import type { MediaGroup, PortraitReferences } from "../../features/courtyard/media/media-groups";
+import { queryPublished } from "./published";
 
 const query = `*[_type == "courtyardMedia" && group == $group][0...2]{
   natural{"url": asset->url, "mimeType": asset->mimeType},
@@ -27,20 +28,7 @@ function portraitUrl(asset?: Asset) {
 }
 
 export async function readPublishedMedia(group: MediaGroup) {
-  const project = process.env.SANITY_PROJECT_ID;
-  const dataset = process.env.SANITY_DATASET;
-  const token = process.env.SANITY_READ_TOKEN;
-  if (!project || !/^[a-z0-9]+$/.test(project) || !dataset || !/^[a-z0-9_-]+$/.test(dataset)) {
-    throw new Error("The Sanity media project or dataset is not configured.");
-  }
-  const url = new URL(`https://${project}.api.sanity.io/v2025-02-19/data/query/${dataset}`);
-  url.search = new URLSearchParams({ query, perspective: "published", $group: JSON.stringify(group) }).toString();
-  const response = await fetch(url, {
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-    cache: "no-store",
-  });
-  if (!response.ok) throw new Error(`The media lookup returned HTTP ${response.status}.`);
-  const { result } = await response.json() as { result: MediaDocument[] };
+  const result = await queryPublished<MediaDocument[]>(query, { $group: JSON.stringify(group) });
   if (result.length > 1) throw new Error("More than one published media document exists for this group.");
   const document = result[0];
   if (group === "kiosk") {

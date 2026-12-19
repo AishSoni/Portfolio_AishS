@@ -3,6 +3,7 @@ experiments/
 /.hermes
 /node_modules/
 /.next/
+/.velite/
 /next-env.d.ts
 /*.tsbuildinfo
 /.env*.local

@@ -11,6 +11,8 @@ export function renderPublishedContent(entries: readonly PublishedEntry[]) {
   const articles = entries.map((entry) => `
           <article id="${escapeHtml(entry.id)}">
             <h2>${escapeHtml(entry.title)}</h2>
+            ${Object.entries(entry.fields ?? {}).map(([key, value]) =>
+              `<p data-field="${escapeHtml(key)}">${escapeHtml(value)}</p>`).join("")}
             <div>${entry.html}</div>
           </article>`).join("");
   return `<!doctype html>

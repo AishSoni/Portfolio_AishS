@@ -8,7 +8,8 @@ function allReached(...times: (number | undefined)[]) {
   return times.every((time) => time !== undefined) ? Math.max(...times as number[]) : null;
 }
 
-export function summarizeLoad(events: readonly TimedLoadEvent[], entry: EntryStop, required: readonly MainGroup[]) {
+export function summarizeLoad(events: readonly TimedLoadEvent[], entry: EntryStop, required: readonly MainGroup[],
+  directEntry = entry !== "kiosk") {
   const mark = (type: LoadEvent["type"]) => events.find((event) => event.type === type)?.at;
   const groupMark = (group: MainGroup, type: "prepared" | "ready" | "failed") =>
     events.find((event) => event.type === type && event.group === group)?.at;
@@ -39,9 +40,9 @@ export function summarizeLoad(events: readonly TimedLoadEvent[], entry: EntrySto
     openingAssets: openingAssets ?? null, worldReady: worldReady ?? null, firstView: firstView ?? null,
     controls: controls ?? null, reveal: reveal ?? null, swipe: swipe ?? null, loader: loader ?? null,
     natural: natural ?? null, solarpunk: solarpunk ?? null,
-    hero: entry === "kiosk" ? allReached(worldReady, firstView, controls, natural, solarpunk,
+    hero: !directEntry ? allReached(worldReady, firstView, controls, natural, solarpunk,
       groupResults.find(({ group }) => group === "kiosk-portraits")?.ready ?? undefined, swipe, loader, reveal) : null,
-    direct: entry === "kiosk" ? null : allReached(worldReady, firstView, controls, reveal),
+    direct: directEntry ? allReached(worldReady, firstView, controls, reveal) : null,
     requiredAssetsReady: allReached(...groupResults.map(({ ready }) => ready ?? undefined)),
     pending: groupResults.filter(({ ready }) => ready === null).map(({ group }) => group),
     groups: groupResults,
