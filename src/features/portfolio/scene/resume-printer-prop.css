@@ -1,0 +1,13 @@
+/* Physical stand-in appearance, including the silhouette used without WebGL. */
+.portfolio-printer-model canvas {
+  filter: drop-shadow(.3rem .65rem .3rem rgb(35 32 28 / 18%));
+}
+
+.portfolio-printer-fallback {
+  position: absolute;
+  inset: 3% 4% auto;
+  block-size: 9%;
+  border-radius: .45rem;
+  background: #b1b3b2;
+  box-shadow: inset 0 -.35rem #575957, .3rem .65rem .6rem rgb(35 32 28 / 15%);
+}

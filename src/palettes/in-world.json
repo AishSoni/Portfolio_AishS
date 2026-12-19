@@ -1,11 +1,6 @@
 {
   "display-surface": "#202934",
-  "display-panel": "#424c61",
   "display-text": "#f1f3ee",
-  "display-text-muted": "#bec9d4",
-  "display-ink": "#202934",
   "interaction-primary": "#75d5d8",
-  "interaction-secondary": "#98c9f4",
-  "interaction-expressive": "#b9b0e9",
-  "interaction-ecological": "#a2dcc1"
+  "interaction-secondary": "#98c9f4"
 }

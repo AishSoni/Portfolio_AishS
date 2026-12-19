@@ -11,12 +11,7 @@ export default function Navbar({ section, contact, resume }: {
   const index = entryStops.findIndex((stop) => stop === section);
   return (
     <nav className="portfolio-nav" aria-label="Portfolio">
-      <div className="portfolio-nav-identity">
-        <span className="portfolio-nav-mark">As</span>
-        {index >= 0 && <span className="portfolio-nav-number" aria-label={`Section ${index + 1}`}>
-          {String(index + 1).padStart(2, "0")}
-        </span>}
-      </div>
+      <span className="portfolio-nav-mark">As</span>
       <div className="portfolio-nav-actions" data-prominent={prominent.has(section)}>
         <button type="button" onClick={(event) => {
           event.currentTarget.focus({ preventScroll: true });
@@ -27,6 +22,9 @@ export default function Navbar({ section, contact, resume }: {
           resume();
         }}>Résumé</button>
       </div>
+      {index >= 0 && <span className="portfolio-nav-number" aria-label={`Section ${index + 1}`}>
+        {String(index + 1).padStart(2, "0")}
+      </span>}
     </nav>
   );
 }

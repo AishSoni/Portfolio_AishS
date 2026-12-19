@@ -36,9 +36,7 @@ for (const [name, colors] of Object.entries(palettes)) {
 }
 
 // The backdrop also gets the variables directly, regardless of inheritance.
-const cssVariables = Object.entries(palettes["in-site"])
-  .filter(([token]) => !token.startsWith("cursor-"))
-  .map(([token, value]) => `  --in-site-${token}: ${value};`);
+const cssVariables = Object.entries(palettes["in-site"]).map(([token, value]) => `  --in-site-${token}: ${value};`);
 output(cssFile, [
   "/* Generated from src/palettes/in-site.json. Run npm run palettes:generate. */",
   ":root, ::backdrop {",
@@ -52,12 +50,12 @@ for (const name of ["fern", "hand", "hand-press", "pixel-arrow", "pixel-hand"]) 
   const file = `src/palettes/cursors/${pressed ? "hand" : name}.svg`;
   const art = read(file);
   for (const [, paint] of art.matchAll(/\b(?:fill|stroke)="([^"]+)"/g)) {
-    if (paint !== "none" && !/^\{\{cursor-[a-z-]+\}\}$/.test(paint)) {
+    if (paint !== "none" && !/^\{\{[a-z-]+\}\}$/.test(paint)) {
       errors.push(`${file}: use an in-site cursor token instead of ${paint}`);
     }
   }
   const svg = art.replace(/\{\{([\w-]+)\}\}/g, (_, token) => {
-    const chosen = pressed && /^cursor-hand-(trace|led)$/.test(token) ? "cursor-hand-pressed" : token;
+    const chosen = pressed && token === "mint" ? "amber" : token;
     if (!Object.hasOwn(palettes["in-site"], chosen)) {
       throw new Error(`${file}: unknown in-site token ${chosen}`);
     }
@@ -80,13 +78,12 @@ if (check) {
     const inWorld = /(?:\/in-world-ui\/|(?:-display|\.in-world-ui)\.[^/]+$|\/radial-menu\.ts$)/.test(file);
     const inSite = !inWorld && (
       /^src\/app\/.*\.(?:css|tsx)$/.test(file) ||
-      /\/portfolio\/(?:ui|dev|sections)\//.test(file) ||
-      file.endsWith("/ResumePrinterModel.tsx")
+      /\/portfolio\/(?:ui|dev|sections)\//.test(file)
     );
     const palette = inWorld ? "in-world" : "in-site";
 
     for (const [, token] of text.matchAll(/var\(\s*--in-site-([\w-]+)/g)) {
-      if (!Object.hasOwn(palettes["in-site"], token) || token.startsWith("cursor-")) {
+      if (!Object.hasOwn(palettes["in-site"], token)) {
         errors.push(`${file}: unknown in-site CSS token ${token}`);
       }
     }

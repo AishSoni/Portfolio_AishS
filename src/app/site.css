@@ -25,14 +25,14 @@
   --site-numerals: "Atkinson Hyperlegible", sans-serif;
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   background: var(--in-site-surface-dark);
-  color: var(--in-site-text-on-dark);
+  color: var(--in-site-off-white);
 }
 
 body { margin: 0; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
-:focus-visible { outline: 2px solid var(--in-site-focus); outline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--in-site-teal); outline-offset: 4px; }
 
 .portfolio {
   position: fixed;

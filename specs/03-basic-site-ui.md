@@ -6,7 +6,7 @@ Build the shared in-site UI for the portfolio: both loading screens, the navbar,
 
 Follow the [design terminology](../design.md#71-overall-approach). **In-site UI** is presented as part of the website: overlays, controls, panels, or full-screen views. **In-world screen UI** is presented on a physical display in the 3D scene. A scene object can open an in-site dialogue; the puck's projected menu is an in-world interface without a screen.
 
-Use the [in-site UI palette](../design.md#46-ui-palettes) for the UI in this spec, including both loader surfaces, the résumé printer preview, and the cursor over device glass. Use the in-world UI palette for graphics rendered on a screen or projection and for interaction highlights drawn on the scene. Keep supplied artwork and scene materials separate from these UI colours.
+Use the [in-site UI palette](../design.md#46-ui-palettes) for both loader surfaces, the résumé panel controls, and the cursor over device glass. Use the in-world UI palette for graphics rendered on a screen or projection and for interaction highlights drawn on the scene. The 3D résumé printer is a physical prop; its materials, indicator light, printed sheet and fallback silhouette stay outside both UI palettes.
 
 Use the Base client shell to coordinate visibility and input. Put **each section's in-site UI in its own `.tsx` file** as that section is implemented. Give each distinct shared in-site UI its own `.tsx` file as well, with both the portfolio and gallery loaders as their own components. The page and client shell assemble these components; they do not contain their markup. Keep display composition, raycasting, and physical control animation outside the in-site components. If a transition connects the two interfaces, the section spec names the source and destination and defines when input passes between them.
 
@@ -80,7 +80,7 @@ Emit the loader-cleared signal after the exit transition is actually out of view
 
 ## 4. Navbar and confirmation
 
-Keep the navbar understated. Its left side contains only **`As`** and a subtle section number. Its right side contains only **Contact** and **Résumé**.
+Keep the navbar understated. Place **`As`** in the top left, **Contact** and **Résumé** in the top right, and the subtle section counter in the bottom left. Use only `in-site.off-white` for all navbar elements, including underlines and focus rings.
 
 | Main-journey state | Contact and Résumé |
 | --- | --- |
@@ -88,7 +88,7 @@ Keep the navbar understated. Its left side contains only **`As`** and a subtle s
 | Other active stops, including kiosk, Experience, and crossroads | 40% opacity |
 | Loading and the separate gallery experience | Hidden |
 
-Each button individually goes to 100% on hover or keyboard focus and plays a simple animated underline, even if the stop already gives it full opacity. Keep the rest of the navbar quiet. When a full-screen view owns input, the world and its navbar must not receive it.
+Each button individually goes to 100% on hover or keyboard focus and plays a simple animated underline, even if the stop already gives it full opacity. Use the shared mechanical glove over both buttons on hover-capable pointers, with the lit variant on press and a native pointer fallback. Keep the rest of the navbar quiet. When a full-screen view owns input, the world and its navbar must not receive it.
 
 **Contact** opens the shared confirmation dialogue. While it is open, hold the current pose through the rail controller and do not queue new travel input. Cancel leaves camera, section, and selection unchanged. Confirm issues a single request for the Contact bypass; Spec 10 implements continuous travel along the remaining rail at its distinct speed, without activating intermediate stops or showing the crossroads choice. Spec 03 provides the UI and command boundary. Do not substitute a jump to Contact before the bypass exists.
 
