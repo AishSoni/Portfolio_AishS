@@ -13,7 +13,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: var(--in-site-surface-default);
+  background: var(--in-site-surface-highlight);
   opacity: 1;
 }
 
@@ -21,6 +21,8 @@
 .portfolio-loader-lift { position: relative; opacity: 0; will-change: transform, opacity; }
 
 .portfolio-loader-mark {
+  --portfolio-loader-rest: color-mix(in srgb, var(--in-site-text-strong) 17%, transparent);
+  --portfolio-loader-fill: var(--in-site-text-strong);
   position: relative;
   display: grid;
   place-items: center;
@@ -38,47 +40,49 @@
   display: block;
   white-space: nowrap;
   margin-right: -.045em;
-}
-
-.portfolio-loader-ghost {
-  color: color-mix(in srgb, var(--in-site-text-primary) 17%, transparent);
-  z-index: 1;
-}
-
-.portfolio-loader-echo {
-  opacity: 0;
-  will-change: transform, opacity;
-}
-.portfolio-loader-echo-far { color: color-mix(in srgb, var(--in-site-text-primary) 20%, transparent); z-index: 2; }
-.portfolio-loader-echo-near { color: color-mix(in srgb, var(--in-site-text-primary) 42%, transparent); z-index: 3; }
-
-.portfolio-loader-fill {
-  z-index: 4;
-  color: var(--in-site-text-primary);
-  will-change: mask-image;
-  -webkit-mask-image: linear-gradient(to top, transparent, transparent);
-  mask-image: linear-gradient(to top, transparent, transparent);
-}
-
-.portfolio-loader-sheen {
-  z-index: 5;
-  opacity: 0;
   color: transparent;
-  background-image: linear-gradient(112deg,
-    var(--in-site-surface-inverse) 0%,
-    color-mix(in srgb, var(--in-site-text-primary) 72%, var(--in-site-surface-inverse)) 26%,
-    color-mix(in srgb, var(--in-site-text-primary), var(--in-site-detail-muted) 16%) 43%,
-    color-mix(in srgb, var(--in-site-text-primary), var(--in-site-detail-muted) 34%) 50%,
-    color-mix(in srgb, var(--in-site-text-primary), var(--in-site-detail-muted) 10%) 60%,
-    color-mix(in srgb, var(--in-site-text-primary) 52%, var(--in-site-surface-inverse)) 82%,
-    var(--in-site-overlay-cover) 100%);
-  background-size: 220% 220%;
-  background-position: 10% 10%;
+  background-image: linear-gradient(var(--portfolio-loader-rest), var(--portfolio-loader-rest));
+  background-repeat: no-repeat;
   -webkit-background-clip: text;
   background-clip: text;
-  will-change: opacity, background-position;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Exit mask: the white sheet stays opaque around the glyphs, which reveal the scene. */
+.portfolio-loader-reveal {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* Fixed luminance stencil for the exit mask; these values define transparency, not visible colors. */
+.portfolio-loader-mask { mask-type: luminance; }
+
+.portfolio-loader-mask-base { fill: white; }
+
+.portfolio-loader-reveal-sheet { fill: var(--in-site-surface-highlight); }
+
+.portfolio-loader-reveal-text {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(6rem, 30vmin, 18rem);
+  letter-spacing: -.045em;
+  fill: black;
+}
+
+.portfolio-loader-screen[data-reveal="true"] .portfolio-loader-veil,
+.portfolio-loader-screen[data-reveal="true"] .portfolio-loader-lift {
+  visibility: hidden;
+}
+
+.portfolio-loader-screen[data-reveal="true"] .portfolio-loader-reveal {
+  visibility: visible;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .portfolio-loader-lift, .portfolio-loader-echo, .portfolio-loader-sheen { will-change: auto; }
+  .portfolio-loader-lift { will-change: auto; }
 }

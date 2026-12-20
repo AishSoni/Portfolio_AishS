@@ -21,7 +21,8 @@ const FILL = {
   settle: 0.997,
 } as const;
 
-const HIDDEN_MASK = "linear-gradient(to top, transparent, transparent)";
+const REST_GRADIENT = "linear-gradient(var(--portfolio-loader-rest), var(--portfolio-loader-rest))";
+const FILL_GRADIENT = "linear-gradient(var(--portfolio-loader-fill), var(--portfolio-loader-fill))";
 const TIMELINE_GRACE_MS = 800;
 
 type Phase = "boot" | "intro" | "fill" | "hold" | "exit";
@@ -53,22 +54,22 @@ function smooth(value: number) {
 }
 
 function createLoaderController(root: HTMLElement, notifyFinished: () => void): LoaderController {
-  const find = <T extends HTMLElement>(selector: string) => {
+  const find = <T extends Element>(selector: string) => {
     const element = root.querySelector<T>(selector);
     if (!element) throw new Error(`Portfolio loader markup is missing ${selector}`);
     return element;
   };
 
-  const lift = find(".portfolio-loader-lift");
-  const mark = find(".portfolio-loader-mark");
-  const fillLayer = find(".portfolio-loader-fill");
-  const sheen = find(".portfolio-loader-sheen");
-  const nearEcho = find(".portfolio-loader-echo-near");
-  const farEcho = find(".portfolio-loader-echo-far");
-  const veil = find(".portfolio-loader-veil");
+  const lift = find<HTMLElement>(".portfolio-loader-lift");
+  const mark = find<HTMLElement>(".portfolio-loader-mark");
+  const layer = find<HTMLElement>(".portfolio-loader-layer");
+  const veil = find<HTMLElement>(".portfolio-loader-veil");
+  const reveal = find<SVGSVGElement>(".portfolio-loader-reveal");
+  const revealShape = find<SVGGElement>(".portfolio-loader-reveal-shape");
+  const revealText = find<SVGTextElement>(".portfolio-loader-reveal-text");
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Ink bounds and cap-A centre, as fractions of / pixels within the mark box.
+  // Ink bounds and cap-A centre, relative to the mark box.
   const metrics: Metrics = { bottom: 0.06, top: 0.95, feather: 0.16, originX: 0, originY: 0 };
   const frames = new Set<number>();
   const timeouts = new Set<ReturnType<typeof setTimeout>>();
@@ -84,24 +85,17 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void): 
 
   // Clear inline styles left by a previous effect run (React Strict Mode mounts twice).
   root.dataset.phase = "boot";
+  delete root.dataset.reveal;
   lift.style.opacity = "";
   lift.style.transform = "";
   mark.style.opacity = "";
   mark.style.transform = "";
-  mark.style.transformOrigin = "";
-  nearEcho.style.opacity = "";
-  nearEcho.style.transform = "";
-  farEcho.style.opacity = "";
-  farEcho.style.transform = "";
-  sheen.style.opacity = "";
-  sheen.style.backgroundPosition = "";
+  layer.style.backgroundImage = "";
   veil.style.opacity = "";
-
-  const setMask = (gradient: string) => {
-    fillLayer.style.setProperty("-webkit-mask-image", gradient);
-    fillLayer.style.maskImage = gradient;
-  };
-  setMask(HIDDEN_MASK);
+  reveal.style.opacity = "";
+  revealShape.removeAttribute("transform");
+  revealText.setAttribute("x", "0");
+  revealText.setAttribute("y", "0");
 
   const nextFrame = () => new Promise<number>((resolve) => {
     const id = requestAnimationFrame((now) => {
@@ -141,17 +135,24 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void): 
     const capAscent = cap.actualBoundingBoxAscent ?? fontSize * 0.7;
     metrics.originX = box.width * ((cap.width * 0.5) / Math.max(pair.width, 1));
     metrics.originY = clamp01((baseline - capAscent * 0.5) / box.height) * box.height;
+
+    // Align the SVG cutout mask with the live HTML monogram.
+    revealText.setAttribute("x", box.left.toFixed(2));
+    revealText.setAttribute("y", (box.top + baseline).toFixed(2));
+    applyFill(current);
   }
 
-  // --- Bottom-to-top feathered fill -----------------------------------------
+  // --- Bottom-to-top fill on a single text layer ----------------------------
+  // A gradient clipped to the glyph keeps the rest and filled ink in one box,
+  // so the two tones can never drift apart.
 
   function applyFill(value: number) {
     if (value <= 0.0005) {
-      setMask(HIDDEN_MASK);
+      layer.style.backgroundImage = REST_GRADIENT;
       return;
     }
     if (value >= 0.9995) {
-      setMask("none");
+      layer.style.backgroundImage = FILL_GRADIENT;
       return;
     }
     const { bottom, top, feather } = metrics;
@@ -159,20 +160,22 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void): 
     const solid = start + clamp01(value) * (top - start);
     const tip = solid + feather;
     if (tip <= bottom) {
-      setMask(HIDDEN_MASK);
+      layer.style.backgroundImage = REST_GRADIENT;
       return;
     }
     if (solid >= top) {
-      setMask("none");
+      layer.style.backgroundImage = FILL_GRADIENT;
       return;
     }
     const pct = (v: number) => `${(clamp01(v) * 100).toFixed(2)}%`;
-    setMask(
-      "linear-gradient(to top, var(--in-site-overlay-cover) 0%, " +
-      `var(--in-site-overlay-cover) ${pct(solid)}, ` +
-      `color-mix(in srgb, var(--in-site-overlay-cover) 78%, transparent) ${pct(solid + feather * 0.33)}, ` +
-      `color-mix(in srgb, var(--in-site-overlay-cover) 36%, transparent) ${pct(solid + feather * 0.66)}, transparent ${pct(tip)})`,
-    );
+    layer.style.backgroundImage =
+      "linear-gradient(to top, " +
+      `var(--portfolio-loader-fill) 0%, ` +
+      `var(--portfolio-loader-fill) ${pct(solid)}, ` +
+      `color-mix(in srgb, var(--portfolio-loader-fill) 78%, var(--portfolio-loader-rest)) ${pct(solid + feather * 0.33)}, ` +
+      `color-mix(in srgb, var(--portfolio-loader-fill) 36%, var(--portfolio-loader-rest)) ${pct(solid + feather * 0.66)}, ` +
+      `var(--portfolio-loader-rest) ${pct(tip)}, ` +
+      `var(--portfolio-loader-rest) 100%)`;
   }
 
   // --- Exits ----------------------------------------------------------------
@@ -207,30 +210,29 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void): 
   }
 
   async function exitZoom() {
-    mark.style.transformOrigin = `${metrics.originX}px ${metrics.originY}px`;
+    measure();
     const box = mark.getBoundingClientRect();
+    const originX = box.left + metrics.originX;
+    const originY = box.top + metrics.originY;
     const scaleTo = Math.max(14, Math.max(innerWidth / box.width, innerHeight / box.height) * 3.4);
+
+    // Swap the solid monogram for a white sheet whose glyphs reveal the scene.
+    root.dataset.reveal = "true";
+    reveal.style.opacity = "1";
+    revealShape.setAttribute("transform", "translate(0 0) scale(1)");
+
     await runTimeline(TIMING.zoom, (t) => {
       const scale = 1 + (scaleTo - 1) * Math.pow(t, 2.6);
-      mark.style.transform = `scale(${scale.toFixed(4)})`;
-      if (t < 0.46) mark.style.opacity = "1";
-      else mark.style.opacity = (1 - smooth((t - 0.46) / 0.46)).toFixed(3);
+      const shiftX = originX * (1 - scale);
+      const shiftY = originY * (1 - scale);
+      revealShape.setAttribute(
+        "transform",
+        `translate(${shiftX.toFixed(2)} ${shiftY.toFixed(2)}) scale(${scale.toFixed(4)})`,
+      );
 
-      const trail = 0.28 + 0.72 * Math.pow(t, 1.05);
-      const echoIn = clamp01(t / 0.12);
-      nearEcho.style.opacity = (echoIn * 0.92).toFixed(3);
-      nearEcho.style.transform =
-        `translate(${(0.04 * trail).toFixed(4)}em, ${(-0.034 * trail).toFixed(4)}em)`;
-      farEcho.style.opacity = (echoIn * 0.82).toFixed(3);
-      farEcho.style.transform =
-        `translate(${(0.08 * trail).toFixed(4)}em, ${(-0.068 * trail).toFixed(4)}em)`;
-
-      const sheenIn = smooth((t - 0.03) / 0.4);
-      sheen.style.opacity = (sheenIn * 0.95).toFixed(3);
-      sheen.style.backgroundPosition =
-        `${(10 + 70 * sheenIn).toFixed(2)}% ${(10 + 70 * sheenIn).toFixed(2)}%`;
-
-      veil.style.opacity = (1 - smooth(t / 0.5)).toFixed(3);
+      const fadeStart = 0.64;
+      if (t <= fadeStart) reveal.style.opacity = "1";
+      else reveal.style.opacity = (1 - smooth((t - fadeStart) / (1 - fadeStart))).toFixed(3);
     });
   }
 
@@ -407,13 +409,35 @@ export default function PortfolioLoader({ progress, ready, direct = false, onFin
       <div className="portfolio-loader-veil" aria-hidden="true" />
       <div className="portfolio-loader-lift" aria-hidden="true">
         <div className="portfolio-loader-mark">
-          <span className="portfolio-loader-layer portfolio-loader-ghost">As</span>
-          <span className="portfolio-loader-layer portfolio-loader-echo portfolio-loader-echo-far">As</span>
-          <span className="portfolio-loader-layer portfolio-loader-echo portfolio-loader-echo-near">As</span>
-          <span className="portfolio-loader-layer portfolio-loader-fill">As</span>
-          <span className="portfolio-loader-layer portfolio-loader-sheen">As</span>
+          <span className="portfolio-loader-layer">As</span>
         </div>
       </div>
+      <svg className="portfolio-loader-reveal" aria-hidden="true">
+        <defs>
+          <mask
+            className="portfolio-loader-mask"
+            id="portfolio-loader-cutout"
+            maskUnits="userSpaceOnUse"
+            x="0"
+            y="0"
+            width="100%"
+            height="100%"
+          >
+            <rect className="portfolio-loader-mask-base" x="0" y="0" width="100%" height="100%" />
+            <g className="portfolio-loader-reveal-shape">
+              <text className="portfolio-loader-reveal-text">As</text>
+            </g>
+          </mask>
+        </defs>
+        <rect
+          className="portfolio-loader-reveal-sheet"
+          x="0"
+          y="0"
+          width="100%"
+          height="100%"
+          mask="url(#portfolio-loader-cutout)"
+        />
+      </svg>
     </div>
   );
 }
