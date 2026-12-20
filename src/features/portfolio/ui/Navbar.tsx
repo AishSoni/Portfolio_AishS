@@ -1,26 +1,19 @@
 import type { CSSProperties } from "react";
 import { entryStops } from "../navigation/section-entry";
 import type { StopId } from "../rail/rail";
+import RolloverLabel from "./RolloverLabel";
 
 const prominent = new Set<StopId>(["selected-work", "more-work", "contact"]);
-const letterStaggerMs = 24;
-const letterRollMs = 330;
 
 function NavAction({ label, activate }: { label: string; activate: () => void }) {
-  const letters = Array.from(label);
-  const rollDuration = letterRollMs + (letters.length - 1) * letterStaggerMs;
+  const letterGaps = Array.from(label).length - 1;
   return (
-    <button type="button" aria-label={label} style={{ "--nav-roll-duration": `${rollDuration}ms` } as CSSProperties}
+    <button type="button" aria-label={label} style={{ "--nav-rollover-gaps": letterGaps } as CSSProperties}
       onClick={(event) => {
         event.currentTarget.focus({ preventScroll: true });
         activate();
       }}>
-      <span className="portfolio-nav-label" aria-hidden="true">
-        {letters.map((letter, index) => (
-          <span key={index} data-letter={letter}
-            style={{ "--nav-letter-delay": `${index * letterStaggerMs}ms` } as CSSProperties}>{letter}</span>
-        ))}
-      </span>
+      <RolloverLabel label={label} />
     </button>
   );
 }

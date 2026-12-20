@@ -195,7 +195,7 @@ export default function PortfolioClient({ presets, cameraPresets, copy }: {
       {loaderCleared && status !== "failed" && session && <>
         {confirmation && <ConfirmationDialog title={copy.contactTitle} prompt={copy.contactPrompt}
           onAnswer={(confirmed) => session.confirmContact(confirmed)} />}
-        {resume && <ResumePanel mobile={resume === "mobile"} close={() => session.closeResume()}
+        {resume && <ResumePanel close={() => session.closeResume()}
           view={() => session.openView({ kind: "resume", title: "Résumé" })} />}
         {view?.kind === "resume" && <ResumeDocumentView close={closeView} />}
         {view?.kind === "write-up" && view.contentId && <WriteUpView key={view.contentId}

@@ -1,6 +1,7 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import ResumePrinterModel, { printDurationMs } from "../scene/ResumePrinterModel";
 import { resumeDownload } from "../resume-document";
+import RolloverLabel from "./RolloverLabel";
 
 class PrinterBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -47,11 +48,16 @@ export default function ResumePrinter({ view }: { view: () => void }) {
       <footer className="portfolio-resume-footer">
         <p role="status">{printed ? "Your résumé is ready." : started !== null ? "Printing…" : "Activate the printer to get a copy."}</p>
         {printed && <div className="portfolio-resume-actions">
-          <button type="button" onClick={(event) => {
-            event.currentTarget.focus({ preventScroll: true });
-            view();
-          }}>View PDF</button>
-          <a href={resumeDownload} download>Download PDF</a>
+          <button type="button" className="portfolio-menu-action" data-emphasis="primary" aria-label="View PDF"
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              view();
+            }}>
+            <RolloverLabel label="View PDF" />
+          </button>
+          <a className="portfolio-menu-action" href={resumeDownload} download aria-label="Download PDF">
+            <RolloverLabel label="Download PDF" />
+          </a>
         </div>}
       </footer>
     </>

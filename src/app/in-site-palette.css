@@ -1,6 +1,7 @@
 /* Generated from src/palettes/in-site.json. Run npm run palettes:generate. */
 :root, ::backdrop {
   --in-site-text-primary: #25382f;
+  --in-site-text-strong: #000000;
   --in-site-surface-inverse: #161a17;
   --in-site-surface-default: #f4ead4;
   --in-site-text-inverse: #f3eee4;
