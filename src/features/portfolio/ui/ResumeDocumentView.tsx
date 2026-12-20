@@ -3,7 +3,7 @@ import FullScreenView from "./FullScreenView";
 
 export default function ResumeDocumentView({ close }: { close: () => void }) {
   return (
-    <FullScreenView title="Résumé" close={close}>
+    <FullScreenView title="My Résumé" close={close}>
       <div className="portfolio-pdf">
         <object data={resumePdf} type="application/pdf" title="Résumé PDF" aria-label="Résumé PDF">
           <p>This browser cannot display the PDF here.</p>

@@ -171,7 +171,7 @@
   padding: clamp(1.25rem, 4vw, 2rem);
   border-radius: .4rem;
 }
-.portfolio-menu-description { line-height: 1.6; }
+.portfolio-menu-description { font-size: .9rem; font-style: italic; line-height: 1.6; }
 .portfolio-actions { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-top: 1.15rem; }
 .portfolio-menu-action,
 .portfolio :is(dialog:not(.portfolio-menu), .portfolio-failsafe) :is(button, a) {
@@ -265,6 +265,25 @@
   background: transparent;
 }
 .portfolio-printer-trigger[aria-disabled="true"] { cursor: default; }
+/* Tracks the settled sheet pose in ResumePrinterModel. */
+.portfolio-printer-paper {
+  position: absolute;
+  left: 54%;
+  top: 65.6954%;
+  inline-size: 63.2%;
+  block-size: 57.6159%;
+  padding: 0;
+  border: 0;
+  border-radius: .1rem;
+  background: transparent;
+  outline: 1px solid transparent;
+  outline-offset: .35rem;
+  transform: translate(-50%, -50%) scaleY(.99396) rotate(.1rad);
+  transition: outline-color 180ms var(--site-ease);
+  cursor: pointer;
+}
+.portfolio-printer-paper:hover { outline-color: color-mix(in srgb, var(--menu-accent) 60%, transparent); }
+.portfolio-printer-paper:focus-visible { outline-width: 2px; outline-color: var(--menu-accent); }
 .portfolio-printer-model {
   position: absolute;
   inset: 0;
@@ -277,7 +296,7 @@
   line-height: 1.5;
 }
 .portfolio-resume-footer p { margin: 0; font-weight: 650; }
-.portfolio-resume-actions { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; align-items: center; }
+.portfolio-resume-actions { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; align-items: center; margin-block-start: .85rem; }
 .portfolio-fullscreen {
   position: fixed;
   inset: 0;

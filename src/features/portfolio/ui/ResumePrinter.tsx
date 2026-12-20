@@ -20,6 +20,7 @@ export default function ResumePrinter({ view }: { view: () => void }) {
   const [started, setStarted] = useState<number | null>(null);
   const [printed, setPrinted] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [dots, setDots] = useState(0);
 
   useEffect(() => {
     if (started === null) return;
@@ -27,10 +28,17 @@ export default function ResumePrinter({ view }: { view: () => void }) {
     return () => clearTimeout(timeout);
   }, [reducedMotion, started]);
 
+  useEffect(() => {
+    if (started === null || printed || reducedMotion) return;
+    const interval = setInterval(() => setDots((count) => (count + 1) % 4), 400);
+    return () => clearInterval(interval);
+  }, [printed, reducedMotion, started]);
+
   function print() {
     if (activated.current) return;
     activated.current = true;
     setReducedMotion(matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setDots(0);
     setStarted(performance.now());
   }
 
@@ -43,10 +51,17 @@ export default function ResumePrinter({ view }: { view: () => void }) {
           </div>
           <button type="button" className="portfolio-printer-trigger" aria-label="Print the résumé"
             aria-disabled={started !== null} onClick={print} />
+          {printed && <button type="button" className="portfolio-printer-paper" aria-label="View résumé PDF"
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              view();
+            }} />}
         </div>
       </div>
       <footer className="portfolio-resume-footer">
-        <p role="status">{printed ? "Your résumé is ready." : started !== null ? "Printing…" : "Activate the printer to get a copy."}</p>
+        <p role="status">{printed ? "Here you go!" : started !== null
+          ? <em>Printing<span aria-hidden="true">{".".repeat(reducedMotion ? 3 : dots)}</span></em>
+          : "Click the printer to get a copy of my résumé!"}</p>
         {printed && <div className="portfolio-resume-actions">
           <button type="button" className="portfolio-menu-action" data-emphasis="primary" aria-label="View PDF"
             onClick={(event) => {
