@@ -111,6 +111,8 @@ In the cel path, keep the distant backdrop out of the ink pass, use the baked AO
 
 Use the cel effect as a screen-space pass over rendered scene data. Baked sun shadows are not required for Base; revisit them only if performance measurements show a need. The bundle's baked AO is a separate input.
 
+The cel post-processing pipeline includes optional Bloom, the Orton Effect and **Vignette** passes. Vignette runs last, after the cel composite and the Orton Effect. It uses one fullscreen texture sample to darken the outer frame, configured by **strength**, **clear radius** and **edge softness**. The dev dashboard exposes its enable toggle and tuning sliders; when disabled, or when a preview mode other than the final view is active, its pass and render target are skipped. Vignette settings and enabled state save and load with the other effects under `effects.vignette` in the graphics presets.
+
 Keep **Desktop** and **Mobile** settings in separate [graphics](../config/graphics-preset.json) and [camera](../config/camera-preset.json) preset files. Both the public renderer and the dev dashboard read these files. The dashboard can preview the two presets independently; only the explicit dev save actions write the files.
 
 | Control | Behavior |

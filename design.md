@@ -101,6 +101,7 @@ The portfolio will use stylized cel shading rather than pursuing photorealistic 
 | Vegetation | Stylized and visually abundant; use efficient repetition and instancing where appropriate. |
 | Highlights | Animated contours on interactable objects, integrated with the cel-shaded presentation. |
 | Atmospherics | Optional; only retain effects that justify their performance cost. |
+| Post-processing | Optional bloom, the Orton Effect and a final vignette that frames the image without obscuring the scene; each has its own enable control, dev tuning and saved per-device preset values. |
 
 The goal is to achieve style, complexity and performance together, not to imitate a photorealistic render using insufficient resources.
 
@@ -152,7 +153,7 @@ Cinematic lighting primarily means strong compositions and clearly defined hard 
 - Architectural openings, overhangs and structural elements shape the light into clear, graphic forms.
 - Shadows should retain enough colour and readability to avoid oppressive darkness.
 - Cool ambient or shadow tones counterbalance the warmth of direct sunlight.
-- Atmospheric depth, fog, volumetric rays, bloom and other enhancements are conditional on performance and visual benefit.
+- Atmospheric depth, fog, volumetric rays, bloom, the Orton Effect, vignette and other enhancements are conditional on performance and visual benefit.
 - The environment should already be visually convincing without optional post-processing effects.
 
 A stationary or otherwise spatially consistent sun is a sensible starting point. Variations between scenes can be created through architecture, exposure, composition and material placement rather than requiring a time-of-day simulation.
