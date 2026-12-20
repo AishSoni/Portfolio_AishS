@@ -78,8 +78,10 @@ it("does not report WebGL failure when React mounts the canvas fallback before r
   // A failure callback in that fallback's mount effect used to show Retry here.
   expect(container.querySelector(failsafe)).toBeNull();
   expect(container.querySelector('[role="status"]')?.textContent).toBe("Loading the portfolio…");
-  expect(container.querySelector("canvas")?.textContent).toContain("This browser does not support HTML canvas.");
-  expect(getContext).not.toHaveBeenCalled();
+  const fallback = container.querySelector(".portfolio-world canvas");
+  expect(fallback?.textContent).toContain("This browser does not support HTML canvas.");
+  expect(getContext.mock.contexts).not.toContain(fallback);
+  expect(getContext.mock.calls.some(([type]) => type === "webgl2")).toBe(false);
 });
 
 it("retries a rejected WebGL2 startup three times, 500 ms apart, before showing Retry", async () => {
@@ -92,7 +94,7 @@ it("retries a rejected WebGL2 startup three times, 500 ms apart, before showing 
     .mockReturnValue(new DOMRect(0, 0, 640, 480));
   const canvases = new Set<HTMLCanvasElement>();
   async function rejectStartup() {
-    const canvas = container.querySelector("canvas")!;
+    const canvas = container.querySelector<HTMLCanvasElement>(".portfolio-world canvas")!;
     expect(canvas).toBeInstanceOf(HTMLCanvasElement);
     expect(canvases.has(canvas)).toBe(false);
     canvases.add(canvas);
@@ -105,7 +107,7 @@ it("retries a rejected WebGL2 startup three times, 500 ms apart, before showing 
     expect(container.querySelector(failsafe)).toBeNull();
     expect(container.querySelector('[role="status"]')?.textContent).toBe("Loading the portfolio…");
     await act(() => vi.advanceTimersByTimeAsync(499));
-    expect(container.querySelector("canvas")).toBeNull();
+    expect(container.querySelector(".portfolio-world canvas")).toBeNull();
     await act(() => vi.advanceTimersByTimeAsync(1));
     await rejectStartup();
   }

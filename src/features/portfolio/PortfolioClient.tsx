@@ -56,6 +56,7 @@ export default function PortfolioClient({ presets, cameraPresets, copy }: {
   const boot = useRef<Boot | null>(null);
   const firstReveal = useRef(false);
   const world = useRef<HTMLDivElement>(null);
+  const navMark = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (session) return;
@@ -130,6 +131,7 @@ export default function PortfolioClient({ presets, cameraPresets, copy }: {
     session.loading.loadBackground();
   }, [session, store]);
 
+  const readNavMark = useCallback(() => navMark.current?.getBoundingClientRect() ?? null, []);
   const readCursorTarget = useCallback(() => session?.readHitTarget?.() ?? null, [session]);
   useEffect(() => () => clearTimeout(retryTimer.current), []);
 
@@ -181,17 +183,17 @@ export default function PortfolioClient({ presets, cameraPresets, copy }: {
       {status === "failed" && <StartupFailure message={message} email={copy.email} retry={retry} />}
       {status === "recovering" && loaderCleared && !view && !resume && <RecoveryStatus message={message} />}
       {status !== "failed" && !loaderCleared && <PortfolioLoadingScreen key={contextVersion} loading={loading}
-        rendered={status === "ready"} swipeReady={swipeReady} replay={replay} onCleared={finishLoader} />}
-      {visible && session && <>
-        <Navbar section={section} homeHash={homeHash}
-          contact={() => {
-            if (!session.acceptsWorldInput) return;
-            session.holdInput();
-            store.setState({ confirmation: "contact" });
-          }}
-          resume={() => session.openResume(matchMedia("(max-width: 767px)").matches)} />
-        <TravelLoadStatus loading={session.loading} />
-      </>}
+        rendered={status === "ready"} swipeReady={swipeReady} replay={replay} target={readNavMark}
+        onCleared={finishLoader} />}
+      {status === "ready" && session && <Navbar section={section} homeHash={homeHash} pending={!loaderCleared}
+        markRef={navMark}
+        contact={() => {
+          if (!session.acceptsWorldInput) return;
+          session.holdInput();
+          store.setState({ confirmation: "contact" });
+        }}
+        resume={() => session.openResume(matchMedia("(max-width: 767px)").matches)} />}
+      {visible && session && <TravelLoadStatus loading={session.loading} />}
       {loaderCleared && status !== "failed" && session && <>
         {confirmation && <ConfirmationDialog title={copy.contactTitle} prompt={copy.contactPrompt}
           onAnswer={(confirmed) => session.confirmContact(confirmed)} />}

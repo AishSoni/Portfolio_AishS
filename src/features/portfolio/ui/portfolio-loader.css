@@ -1,88 +1,79 @@
 /* Monogram loader shown over the portfolio while it boots. */
 .portfolio-loader-screen {
+  --portfolio-loader-stage: var(--in-site-surface-inverse);
+  /* Ribbon shades, all derived from existing in-site palette tokens. */
+  --portfolio-ribbon-1: var(--in-site-indicator-emphasis);
+  --portfolio-ribbon-2: color-mix(in srgb, var(--in-site-indicator-emphasis) 55%, var(--in-site-detail-accent));
+  --portfolio-ribbon-3: color-mix(in srgb, var(--in-site-detail-accent) 72%, var(--in-site-indicator-emphasis));
+  --portfolio-ribbon-4: var(--in-site-detail-accent);
+  --portfolio-ribbon-5: color-mix(in srgb, var(--in-site-detail-accent) 52%, var(--in-site-photo-exit));
+  --portfolio-ribbon-6: color-mix(in srgb, var(--in-site-photo-exit) 68%, var(--in-site-focus-ring));
+  --portfolio-ribbon-7: var(--in-site-photo-exit);
   display: grid;
   place-items: center;
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-family: Fraunces, Georgia, serif;
 }
 
-/* Paper layer painted below the monogram while the loader fades into the page. */
-.portfolio-loader-veil {
+/* Flat charcoal canvas that later fades away to the live scene. */
+.portfolio-loader-backdrop {
   position: absolute;
   inset: 0;
+  z-index: 0;
   pointer-events: none;
-  background: var(--in-site-surface-highlight);
+  background: var(--portfolio-loader-stage);
   opacity: 1;
 }
 
-/* Entrance wrapper and the stacked monogram layers. */
-.portfolio-loader-lift { position: relative; opacity: 0; will-change: transform, opacity; }
-
-.portfolio-loader-mark {
-  --portfolio-loader-rest: color-mix(in srgb, var(--in-site-text-strong) 17%, transparent);
-  --portfolio-loader-fill: var(--in-site-text-strong);
-  position: relative;
-  display: grid;
-  place-items: center;
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-  font-weight: 700;
-  font-size: clamp(6rem, 30vmin, 18rem);
-  line-height: .86;
-  letter-spacing: -.045em;
-  transform-origin: 34% 55%;
-  will-change: transform, opacity;
-}
-
-.portfolio-loader-layer {
-  grid-area: 1 / 1;
-  display: block;
-  white-space: nowrap;
-  margin-right: -.045em;
-  color: transparent;
-  background-image: linear-gradient(var(--portfolio-loader-rest), var(--portfolio-loader-rest));
-  background-repeat: no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Exit mask: the white sheet stays opaque around the glyphs, which reveal the scene. */
-.portfolio-loader-reveal {
+.portfolio-loader-ribbons {
   position: absolute;
   inset: 0;
+  z-index: 1;
   display: block;
   inline-size: 100%;
   block-size: 100%;
   pointer-events: none;
-  visibility: hidden;
 }
 
-/* Fixed luminance stencil for the exit mask; these values define transparency, not visible colors. */
-.portfolio-loader-mask { mask-type: luminance; }
+/* Entrance wrapper for the monogram. Ribbons always sit behind this layer. */
+.portfolio-loader-lift {
+  position: relative;
+  z-index: 2;
+  opacity: 0;
+  will-change: transform, opacity;
+}
 
-.portfolio-loader-mask-base { fill: white; }
-
-.portfolio-loader-reveal-sheet { fill: var(--in-site-surface-highlight); }
-
-.portfolio-loader-reveal-text {
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-  font-weight: 700;
+.portfolio-loader-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--in-site-surface-highlight);
   font-size: clamp(6rem, 30vmin, 18rem);
-  letter-spacing: -.045em;
-  fill: black;
 }
 
-.portfolio-loader-screen[data-reveal="true"] .portfolio-loader-veil,
-.portfolio-loader-screen[data-reveal="true"] .portfolio-loader-lift {
-  visibility: hidden;
+/* The halo and white glyph move as one unit from the centre to the navbar. */
+.portfolio-loader-glyph-stack {
+  display: grid;
+  place-items: center;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
 }
 
-.portfolio-loader-screen[data-reveal="true"] .portfolio-loader-reveal {
-  visibility: visible;
+.portfolio-loader-outline,
+.portfolio-loader-glyph { grid-area: 1 / 1; }
+
+/* Charcoal keyline keeps the white monogram crisp wherever ribbons pass behind it. */
+.portfolio-loader-outline {
+  color: var(--portfolio-loader-stage);
+  -webkit-text-stroke: .055em var(--portfolio-loader-stage);
+  pointer-events: none;
 }
+
+.portfolio-loader-glyph { color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
-  .portfolio-loader-lift { will-change: auto; }
+  .portfolio-loader-lift,
+  .portfolio-loader-glyph-stack { will-change: auto; }
 }

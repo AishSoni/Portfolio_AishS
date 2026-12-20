@@ -1,31 +1,38 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import PortfolioMark from "./PortfolioMark";
+import {
+  RIBBON_MIN_LEAD,
+  RIBBON_SHOULDER,
+  RIBBON_TOP_SPREAD,
+  easeRibbon,
+  ribbonFieldEnd,
+  ribbonLayout,
+  ribbonSegmentsAt,
+  ribbonTopSpread,
+  ribbonXAtY,
+  type RibbonBandLayout,
+} from "./portfolio-ribbons";
 import "./portfolio-loader.css";
 
 const TIMING = {
   fontFallback: 900,
   intro: 780,
-  introHold: 380,
-  fillHold: 360,
-  reducedHold: 110,
-  reducedExit: 180,
-  directExit: 300,
-  zoom: 880,
+  introHold: 140,
+  readyGrace: 0.12,
+  soloHold: 240,
+  handoff: 820,
+  directHandoff: 520,
+  reducedHold: 80,
+  reducedExit: 200,
+  fallbackFade: 420,
 } as const;
 
-const FILL = {
-  maxProgress: 0.94,
-  maxRate: 0.85,
-  response: 5.5,
-  settle: 0.997,
-} as const;
-
-const REST_GRADIENT = "linear-gradient(var(--portfolio-loader-rest), var(--portfolio-loader-rest))";
-const FILL_GRADIENT = "linear-gradient(var(--portfolio-loader-fill), var(--portfolio-loader-fill))";
 const TIMELINE_GRACE_MS = 800;
+const MAX_PIXEL_RATIO = 2;
 
-type Phase = "boot" | "intro" | "fill" | "hold" | "exit";
+type Phase = "boot" | "intro" | "idle" | "ribbons" | "closing" | "hold" | "handoff" | "done";
 
 export interface PortfolioLoaderState {
   progress: number;
@@ -33,17 +40,16 @@ export interface PortfolioLoaderState {
   direct: boolean;
 }
 
-interface Metrics {
-  bottom: number;
-  top: number;
-  feather: number;
-  originX: number;
-  originY: number;
-}
-
 interface LoaderController {
   update(state: PortfolioLoaderState): void;
   destroy(): void;
+}
+
+interface TargetRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
 }
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
@@ -53,7 +59,8 @@ function smooth(value: number) {
   return t * t * (3 - 2 * t);
 }
 
-function createLoaderController(root: HTMLElement, notifyFinished: () => void): LoaderController {
+function createLoaderController(root: HTMLElement, notifyFinished: () => void,
+  getTarget: () => TargetRect | null): LoaderController {
   const find = <T extends Element>(selector: string) => {
     const element = root.querySelector<T>(selector);
     if (!element) throw new Error(`Portfolio loader markup is missing ${selector}`);
@@ -61,41 +68,44 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void): 
   };
 
   const lift = find<HTMLElement>(".portfolio-loader-lift");
-  const mark = find<HTMLElement>(".portfolio-loader-mark");
-  const layer = find<HTMLElement>(".portfolio-loader-layer");
-  const veil = find<HTMLElement>(".portfolio-loader-veil");
-  const reveal = find<SVGSVGElement>(".portfolio-loader-reveal");
-  const revealShape = find<SVGGElement>(".portfolio-loader-reveal-shape");
-  const revealText = find<SVGTextElement>(".portfolio-loader-reveal-text");
-
+  const stack = find<HTMLElement>(".portfolio-loader-glyph-stack");
+  const outline = find<HTMLElement>(".portfolio-loader-outline");
+  const glyph = find<HTMLElement>(".portfolio-loader-glyph");
+  const backdrop = find<HTMLElement>(".portfolio-loader-backdrop");
+  const canvas = find<HTMLCanvasElement>(".portfolio-loader-ribbons");
+  const context = canvas.getContext("2d");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Ink bounds and cap-A centre, relative to the mark box.
-  const metrics: Metrics = { bottom: 0.06, top: 0.95, feather: 0.16, originX: 0, originY: 0 };
+
   const frames = new Set<number>();
   const timeouts = new Set<ReturnType<typeof setTimeout>>();
-
   let state: PortfolioLoaderState = { progress: 0, ready: false, direct: false };
   let phase: Phase = "boot";
   let active = true;
-  let exiting = false;
-  let finishing = false;
-  let current = 0;
-  let fillFrame = 0;
+  let handoffStarted = false;
+  let closingAt: number | undefined;
+  let closingDone = false;
+  let closingTimeout: ReturnType<typeof setTimeout> | undefined;
+  let ribbonEpoch = 0;
+  let ribbonFrame = 0;
   let introAnimation: Animation | undefined;
+  let width = 1;
+  let height = 1;
+  let pixelRatio = 1;
+  let layout: RibbonBandLayout[] = [];
+  let ribbonColors: string[] = [];
+  let shoulder = RIBBON_SHOULDER;
+  let topSpread = RIBBON_TOP_SPREAD;
 
   // Clear inline styles left by a previous effect run (React Strict Mode mounts twice).
   root.dataset.phase = "boot";
-  delete root.dataset.reveal;
   lift.style.opacity = "";
   lift.style.transform = "";
-  mark.style.opacity = "";
-  mark.style.transform = "";
-  layer.style.backgroundImage = "";
-  veil.style.opacity = "";
-  reveal.style.opacity = "";
-  revealShape.removeAttribute("transform");
-  revealText.setAttribute("x", "0");
-  revealText.setAttribute("y", "0");
+  stack.style.opacity = "";
+  stack.style.transform = "";
+  stack.style.transformOrigin = "";
+  outline.style.opacity = "";
+  glyph.style.color = "";
+  backdrop.style.opacity = "";
 
   const nextFrame = () => new Promise<number>((resolve) => {
     const id = requestAnimationFrame((now) => {
@@ -113,69 +123,128 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void): 
     timeouts.add(id);
   });
 
-  function measure() {
-    const style = getComputedStyle(mark);
-    const fontSize = parseFloat(style.fontSize);
-    const box = mark.getBoundingClientRect();
-    if (!box.height || !box.width || !fontSize) return;
-    const context = document.createElement("canvas").getContext("2d");
-    if (!context) return;
-    context.font = `700 ${fontSize}px ${style.fontFamily}`;
-    const pair = context.measureText("As");
-    const cap = context.measureText("A");
-    const ascent = pair.fontBoundingBoxAscent ?? fontSize * 0.75;
-    const descent = pair.fontBoundingBoxDescent ?? fontSize * 0.25;
-    const baseline = (box.height - (ascent + descent)) / 2 + ascent;
-    const inkTop = baseline - pair.actualBoundingBoxAscent;
-    const inkBottom = baseline + pair.actualBoundingBoxDescent;
-    metrics.top = clamp01((box.height - inkTop) / box.height);
-    metrics.bottom = clamp01((box.height - inkBottom) / box.height);
-    const inkSpan = Math.max(0.1, metrics.top - metrics.bottom);
-    metrics.feather = inkSpan * 0.27;
-    const capAscent = cap.actualBoundingBoxAscent ?? fontSize * 0.7;
-    metrics.originX = box.width * ((cap.width * 0.5) / Math.max(pair.width, 1));
-    metrics.originY = clamp01((baseline - capAscent * 0.5) / box.height) * box.height;
+  // --- Ribbon canvas ---------------------------------------------------------
 
-    // Align the SVG cutout mask with the live HTML monogram.
-    revealText.setAttribute("x", box.left.toFixed(2));
-    revealText.setAttribute("y", (box.top + baseline).toFixed(2));
-    applyFill(current);
+  function sizeCanvas() {
+    const bounds = root.getBoundingClientRect();
+    width = Math.max(1, Math.round(bounds.width || innerWidth || 1));
+    height = Math.max(1, Math.round(bounds.height || innerHeight || 1));
+    pixelRatio = Math.min(MAX_PIXEL_RATIO, Math.max(1, window.devicePixelRatio || 1));
+    const backingWidth = Math.round(width * pixelRatio);
+    const backingHeight = Math.round(height * pixelRatio);
+    if (canvas.width !== backingWidth || canvas.height !== backingHeight) {
+      canvas.width = backingWidth;
+      canvas.height = backingHeight;
+    }
+    if (context) context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    layout = ribbonLayout(width, height);
+    topSpread = ribbonTopSpread(width, height);
+    const styles = getComputedStyle(root);
+    ribbonColors = layout.map((band) => styles.getPropertyValue(`--portfolio-ribbon-${band.slot}`).trim());
   }
 
-  // --- Bottom-to-top fill on a single text layer ----------------------------
-  // A gradient clipped to the glyph keeps the rest and filled ink in one box,
-  // so the two tones can never drift apart.
+  /** Anchor the start of the ribbon flare to the bottom of the monogram. */
+  function measureShoulder() {
+    const bounds = root.getBoundingClientRect();
+    const mark = glyph.getBoundingClientRect();
+    if (!bounds.height || !mark.height) return RIBBON_SHOULDER;
+    const bottom = (mark.bottom - bounds.top) / bounds.height;
+    return Math.min(0.82, Math.max(0.42, bottom + 0.012));
+  }
 
-  function applyFill(value: number) {
-    if (value <= 0.0005) {
-      layer.style.backgroundImage = REST_GRADIENT;
+  function clearRibbons() {
+    if (context) context.clearRect(0, 0, width, height);
+  }
+
+  function drawRibbons(time: number, closeAt?: number) {
+    if (!context) return;
+    context.clearRect(0, 0, width, height);
+    const segments = ribbonSegmentsAt(Math.max(0, time), closeAt);
+    for (const segment of segments) {
+      const band = layout[segment.band];
+      const color = ribbonColors[segment.band];
+      if (!band || !color) continue;
+      const steps = Math.max(10, Math.min(64, Math.ceil((segment.tail - segment.head) * 58)));
+      context.beginPath();
+      for (let step = 0; step <= steps; step++) {
+        const y = segment.head + (segment.tail - segment.head) * (step / steps);
+        const x = ribbonXAtY(band.left, y, shoulder, topSpread) * width;
+        if (step === 0) context.moveTo(x, y * height);
+        else context.lineTo(x, y * height);
+      }
+      for (let step = steps; step >= 0; step--) {
+        const y = segment.head + (segment.tail - segment.head) * (step / steps);
+        context.lineTo(ribbonXAtY(band.right, y, shoulder, topSpread) * width, y * height);
+      }
+      context.closePath();
+      context.fillStyle = color;
+      context.fill();
+    }
+  }
+
+  const ribbonTime = () => (performance.now() - ribbonEpoch) / 1000;
+
+  function ribbonTick(now: number) {
+    if (!active || closingDone) return;
+    const time = Math.max(0, (now - ribbonEpoch) / 1000);
+    if (closingAt !== undefined && time >= ribbonFieldEnd(closingAt) - 1e-6) {
+      void finishRibbons();
       return;
     }
-    if (value >= 0.9995) {
-      layer.style.backgroundImage = FILL_GRADIENT;
-      return;
+    drawRibbons(time, closingAt);
+    ribbonFrame = requestAnimationFrame(ribbonTick);
+  }
+
+  function clearClosingTimeout() {
+    if (closingTimeout === undefined) return;
+    clearTimeout(closingTimeout);
+    timeouts.delete(closingTimeout);
+    closingTimeout = undefined;
+  }
+
+  function startRibbons() {
+    shoulder = measureShoulder();
+    sizeCanvas();
+    phase = "ribbons";
+    root.dataset.phase = "ribbons";
+    ribbonEpoch = performance.now();
+    drawRibbons(0);
+    ribbonFrame = requestAnimationFrame(ribbonTick);
+  }
+
+  function requestClose() {
+    if (closingAt !== undefined || closingDone || phase !== "ribbons") return;
+    const now = ribbonTime();
+    const closeAt = Math.max(RIBBON_MIN_LEAD, now + TIMING.readyGrace);
+    closingAt = closeAt;
+    phase = "closing";
+    root.dataset.phase = "closing";
+    const remaining = Math.max(0, (ribbonFieldEnd(closeAt) - now) * 1000);
+    // Hidden tabs can stall requestAnimationFrame; never strand the handoff.
+    const id = setTimeout(() => {
+      timeouts.delete(id);
+      closingTimeout = undefined;
+      void finishRibbons();
+    }, remaining + TIMELINE_GRACE_MS);
+    closingTimeout = id;
+    timeouts.add(id);
+  }
+
+  async function finishRibbons() {
+    if (!active || closingDone || closingAt === undefined) return;
+    closingDone = true;
+    clearClosingTimeout();
+    if (ribbonFrame) {
+      cancelAnimationFrame(ribbonFrame);
+      ribbonFrame = 0;
     }
-    const { bottom, top, feather } = metrics;
-    const start = bottom - feather;
-    const solid = start + clamp01(value) * (top - start);
-    const tip = solid + feather;
-    if (tip <= bottom) {
-      layer.style.backgroundImage = REST_GRADIENT;
-      return;
-    }
-    if (solid >= top) {
-      layer.style.backgroundImage = FILL_GRADIENT;
-      return;
-    }
-    const pct = (v: number) => `${(clamp01(v) * 100).toFixed(2)}%`;
-    layer.style.backgroundImage =
-      "linear-gradient(to top, " +
-      `var(--portfolio-loader-fill) 0%, ` +
-      `var(--portfolio-loader-fill) ${pct(solid)}, ` +
-      `color-mix(in srgb, var(--portfolio-loader-fill) 78%, var(--portfolio-loader-rest)) ${pct(solid + feather * 0.33)}, ` +
-      `color-mix(in srgb, var(--portfolio-loader-fill) 36%, var(--portfolio-loader-rest)) ${pct(solid + feather * 0.66)}, ` +
-      `var(--portfolio-loader-rest) ${pct(tip)}, ` +
-      `var(--portfolio-loader-rest) 100%)`;
+    clearRibbons();
+    if (phase !== "closing") return;
+    phase = "hold";
+    root.dataset.phase = "hold";
+    await later(TIMING.soloHold);
+    if (!active) return;
+    await runHandoff(false);
   }
 
   // --- Exits ----------------------------------------------------------------
@@ -203,98 +272,101 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void): 
         else finish();
       };
       void nextFrame().then(step);
-      // Hidden tabs can stall requestAnimationFrame; never strand the host.
       timeoutId = setTimeout(finish, duration + TIMELINE_GRACE_MS);
       timeouts.add(timeoutId);
     });
   }
 
-  async function exitZoom() {
-    measure();
-    const box = mark.getBoundingClientRect();
-    const originX = box.left + metrics.originX;
-    const originY = box.top + metrics.originY;
-    const scaleTo = Math.max(14, Math.max(innerWidth / box.width, innerHeight / box.height) * 3.4);
-
-    // Swap the solid monogram for a white sheet whose glyphs reveal the scene.
-    root.dataset.reveal = "true";
-    reveal.style.opacity = "1";
-    revealShape.setAttribute("transform", "translate(0 0) scale(1)");
-
-    await runTimeline(TIMING.zoom, (t) => {
-      const scale = 1 + (scaleTo - 1) * Math.pow(t, 2.6);
-      const shiftX = originX * (1 - scale);
-      const shiftY = originY * (1 - scale);
-      revealShape.setAttribute(
-        "transform",
-        `translate(${shiftX.toFixed(2)} ${shiftY.toFixed(2)}) scale(${scale.toFixed(4)})`,
-      );
-
-      const fadeStart = 0.64;
-      if (t <= fadeStart) reveal.style.opacity = "1";
-      else reveal.style.opacity = (1 - smooth((t - fadeStart) / (1 - fadeStart))).toFixed(3);
-    });
-  }
-
-  async function exitFade(duration: number, scaleTo: number) {
+  async function fadeAway(duration: number) {
     await runTimeline(duration, (t) => {
       const eased = smooth(t);
-      veil.style.opacity = (1 - eased).toFixed(3);
-      mark.style.opacity = (1 - eased).toFixed(3);
-      if (scaleTo !== 1) mark.style.transform = `scale(${(1 + (scaleTo - 1) * eased).toFixed(4)})`;
+      backdrop.style.opacity = (1 - eased).toFixed(3);
+      stack.style.opacity = (1 - eased).toFixed(3);
     });
+    if (!active) return false;
+    backdrop.style.opacity = "0";
+    stack.style.opacity = "0";
+    return true;
   }
 
-  async function finishFill() {
-    if (finishing || exiting || !active) return;
-    finishing = true;
-    phase = "hold";
-    await later(reduced ? TIMING.reducedHold : TIMING.fillHold);
+  async function finishReduced() {
+    if (!active || handoffStarted) return;
+    handoffStarted = true;
+    phase = "handoff";
+    root.dataset.phase = "handoff";
+    await later(TIMING.reducedHold);
     if (!active) return;
-    exiting = true;
-    phase = "exit";
-    root.dataset.phase = "exit";
-    if (reduced) await exitFade(TIMING.reducedExit, 1);
-    else if (state.direct) await exitFade(TIMING.directExit, 1.03);
-    else await exitZoom();
-    if (!active) return;
+    if (!await fadeAway(TIMING.reducedExit)) return;
+    phase = "done";
+    root.dataset.phase = "done";
     notifyFinished();
   }
 
-  // --- Fill loop and host state ---------------------------------------------
+  async function runHandoff(shortened: boolean) {
+    if (!active || handoffStarted) return;
+    handoffStarted = true;
+    phase = "handoff";
+    root.dataset.phase = "handoff";
 
-  function startFill() {
-    phase = "fill";
-    root.dataset.phase = "fill";
-    let previous = performance.now();
-    const tick = (now: number) => {
-      if (!active || exiting) return;
-      const dt = Math.min(0.064, Math.max(0.001, (now - previous) / 1000));
-      previous = now;
-      const goal = state.ready ? 1 : Math.min(FILL.maxProgress, state.progress);
-      const gap = goal - current;
-      if (gap > 0) {
-        const step = Math.min(gap * (1 - Math.exp(-dt * FILL.response)), dt * FILL.maxRate);
-        current = Math.min(goal, current + step);
-        if (gap - step < 0.0005) current = goal;
-      } else if (gap < 0) {
-        current = goal;
-      }
-      if (state.ready && current >= FILL.settle) {
-        current = 1;
-        applyFill(1);
-        void finishFill();
-        return;
-      }
-      applyFill(current);
-      fillFrame = requestAnimationFrame(tick);
-    };
-    fillFrame = requestAnimationFrame(tick);
+    const target = getTarget();
+    const source = glyph.getBoundingClientRect();
+    const canMove = target && target.width > 0 && target.height > 0 && source.width > 0 && source.height > 0;
+    if (!canMove) {
+      if (!await fadeAway(TIMING.fallbackFade)) return;
+      phase = "done";
+      root.dataset.phase = "done";
+      notifyFinished();
+      return;
+    }
+
+    const dx = target.left - source.left;
+    const dy = target.top - source.top;
+    const scaleX = target.width / source.width;
+    const scaleY = target.height / source.height;
+    stack.style.transformOrigin = "0 0";
+    // Pure white reads clearly over the ribbons; adopt the navbar's off-white as it lands.
+    glyph.style.color = "var(--in-site-text-inverse)";
+    const duration = shortened ? TIMING.directHandoff : TIMING.handoff;
+
+    await runTimeline(duration, (t) => {
+      const eased = easeRibbon(t);
+      stack.style.transform =
+        `translate(${(dx * eased).toFixed(3)}px, ${(dy * eased).toFixed(3)}px) ` +
+        `scale(${(1 + (scaleX - 1) * eased).toFixed(6)}, ${(1 + (scaleY - 1) * eased).toFixed(6)})`;
+      stack.style.opacity = (1 - 0.2 * eased).toFixed(3);
+      // The keyline is only needed over the ribbons; let it dissolve as the glyph departs.
+      outline.style.opacity = (1 - smooth(clamp01(t / 0.3))).toFixed(3);
+      // Let the monogram get moving, then fade the stage so it lands over the scene.
+      const fade = smooth(clamp01((t - 0.12) / 0.76));
+      backdrop.style.opacity = (1 - fade).toFixed(3);
+    });
+    if (!active) return;
+    stack.style.transform = `translate(${dx.toFixed(3)}px, ${dy.toFixed(3)}px) scale(${scaleX.toFixed(6)}, ${scaleY.toFixed(6)})`;
+    stack.style.opacity = "0.8";
+    outline.style.opacity = "0";
+    backdrop.style.opacity = "0";
+    phase = "done";
+    root.dataset.phase = "done";
+    notifyFinished();
+  }
+
+  // --- Boot and host state ---------------------------------------------------
+
+  function handleReady() {
+    if (!active || !state.ready || handoffStarted) return;
+    if (phase === "ribbons") {
+      requestClose();
+      return;
+    }
+    if (phase !== "idle") return;
+    if (reduced) void finishReduced();
+    else if (state.direct) void runHandoff(true);
   }
 
   async function boot() {
+    sizeCanvas();
     await Promise.race([
-      document.fonts?.load('700 32px "Plus Jakarta Sans"', "As").catch(() => undefined),
+      document.fonts?.load('700 32px "Fraunces"', "As").catch(() => undefined),
       later(TIMING.fontFallback),
     ]);
     if (!active) return;
@@ -302,15 +374,13 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void): 
     if (!active) return;
     await nextFrame();
     if (!active) return;
-    measure();
 
     if (reduced) {
       lift.style.opacity = "1";
-      phase = "fill";
-      root.dataset.phase = "fill";
-      current = state.ready ? 1 : Math.min(FILL.maxProgress, state.progress);
-      applyFill(current);
-      if (state.ready) void finishFill();
+      lift.style.transform = "none";
+      phase = "idle";
+      root.dataset.phase = "idle";
+      handleReady();
       return;
     }
 
@@ -336,11 +406,26 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void): 
     }
     await later(TIMING.introHold);
     if (!active) return;
-    startFill();
+
+    if (state.direct) {
+      phase = "idle";
+      root.dataset.phase = "idle";
+      handleReady();
+      return;
+    }
+    startRibbons();
+    handleReady();
   }
 
   const onResize = () => {
-    if (phase === "boot" || phase === "intro" || phase === "fill" || phase === "hold") measure();
+    if (!active) return;
+    if (phase === "ribbons" || phase === "closing") {
+      shoulder = measureShoulder();
+      sizeCanvas();
+      drawRibbons(ribbonTime(), closingAt);
+    } else if (phase !== "handoff" && phase !== "done") {
+      sizeCanvas();
+    }
   };
   addEventListener("resize", onResize);
 
@@ -348,7 +433,9 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void): 
     if (!active) return;
     active = false;
     removeEventListener("resize", onResize);
-    cancelAnimationFrame(fillFrame);
+    if (ribbonFrame) cancelAnimationFrame(ribbonFrame);
+    ribbonFrame = 0;
+    clearClosingTimeout();
     for (const id of frames) cancelAnimationFrame(id);
     frames.clear();
     for (const id of timeouts) clearTimeout(id);
@@ -363,35 +450,37 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void): 
     update(next) {
       const progress = Number.isFinite(next.progress) ? clamp01(next.progress) : 0;
       state = { progress, ready: next.ready, direct: next.direct };
-      if (!active || exiting || finishing) return;
-      if (reduced && phase === "fill") {
-        current = state.ready ? 1 : Math.min(FILL.maxProgress, state.progress);
-        applyFill(current);
-        if (state.ready) void finishFill();
-      }
+      handleReady();
     },
     destroy,
   };
 }
 
-export default function PortfolioLoader({ progress, ready, direct = false, onFinished }: {
+export default function PortfolioLoader({ progress, ready, direct = false, target, onFinished }: {
   progress: number;
   ready: boolean;
   direct?: boolean;
+  target?: () => TargetRect | null;
   onFinished: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const controller = useRef<LoaderController | null>(null);
   const finished = useRef(onFinished);
+  const targetRect = useRef(target);
 
   useEffect(() => {
     finished.current = onFinished;
   }, [onFinished]);
 
   useEffect(() => {
+    targetRect.current = target;
+  }, [target]);
+
+  useEffect(() => {
     const element = root.current;
     if (!element) return;
-    const instance = createLoaderController(element, () => finished.current());
+    const instance = createLoaderController(element, () => finished.current(),
+      () => targetRect.current?.() ?? null);
     controller.current = instance;
     return () => {
       controller.current = null;
@@ -406,38 +495,16 @@ export default function PortfolioLoader({ progress, ready, direct = false, onFin
   return (
     <div className="portfolio-loader portfolio-loader-screen" ref={root} data-phase="boot">
       <span className="portfolio-visually-hidden" role="status">Loading the portfolio…</span>
-      <div className="portfolio-loader-veil" aria-hidden="true" />
+      <div className="portfolio-loader-backdrop" aria-hidden="true" />
+      <canvas className="portfolio-loader-ribbons" aria-hidden="true" />
       <div className="portfolio-loader-lift" aria-hidden="true">
         <div className="portfolio-loader-mark">
-          <span className="portfolio-loader-layer">As</span>
+          <span className="portfolio-loader-glyph-stack">
+            <PortfolioMark className="portfolio-loader-outline" />
+            <PortfolioMark className="portfolio-loader-glyph" />
+          </span>
         </div>
       </div>
-      <svg className="portfolio-loader-reveal" aria-hidden="true">
-        <defs>
-          <mask
-            className="portfolio-loader-mask"
-            id="portfolio-loader-cutout"
-            maskUnits="userSpaceOnUse"
-            x="0"
-            y="0"
-            width="100%"
-            height="100%"
-          >
-            <rect className="portfolio-loader-mask-base" x="0" y="0" width="100%" height="100%" />
-            <g className="portfolio-loader-reveal-shape">
-              <text className="portfolio-loader-reveal-text">As</text>
-            </g>
-          </mask>
-        </defs>
-        <rect
-          className="portfolio-loader-reveal-sheet"
-          x="0"
-          y="0"
-          width="100%"
-          height="100%"
-          mask="url(#portfolio-loader-cutout)"
-        />
-      </svg>
     </div>
   );
 }

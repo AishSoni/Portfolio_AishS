@@ -1,6 +1,7 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, Ref } from "react";
 import { entryStops } from "../navigation/section-entry";
 import type { StopId } from "../rail/rail";
+import PortfolioMark from "./PortfolioMark";
 import RolloverLabel from "./RolloverLabel";
 
 const prominent = new Set<StopId>(["selected-work", "more-work", "contact"]);
@@ -18,20 +19,25 @@ function NavAction({ label, activate }: { label: string; activate: () => void })
   );
 }
 
-export default function Navbar({ section, homeHash, contact, resume }: {
+export default function Navbar({ section, homeHash, contact, resume, pending = false, markRef }: {
   section: StopId;
   homeHash: string;
   contact: () => void;
   resume: () => void;
+  pending?: boolean;
+  markRef?: Ref<HTMLSpanElement>;
 }) {
   const index = entryStops.findIndex((stop) => stop === section);
   return (
-    <nav className="portfolio-nav" aria-label="Portfolio">
+    <nav className="portfolio-nav" aria-label="Portfolio" data-pending={pending ? "true" : undefined}
+      aria-hidden={pending || undefined} inert={pending || undefined}>
       <a className="portfolio-nav-mark" href={`/${homeHash}`} aria-label="As, portfolio home" onClick={(event) => {
         if (window.location.pathname === "/" && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
           event.preventDefault();
         }
-      }}>As</a>
+      }}>
+        <PortfolioMark glyphRef={markRef} />
+      </a>
       <div className="portfolio-nav-actions" data-prominent={prominent.has(section)}>
         <NavAction label="Contact" activate={contact} />
         <NavAction label="Résumé" activate={resume} />

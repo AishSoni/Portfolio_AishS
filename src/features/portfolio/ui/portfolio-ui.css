@@ -28,6 +28,23 @@
   color: var(--in-site-text-inverse);
   pointer-events: none;
 }
+/* Mounted, laid out, and measured beneath the loader before the As lands. */
+.portfolio-nav[data-pending="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+@keyframes portfolio-nav-reveal {
+  from { opacity: 0; }
+}
+.portfolio-nav:not([data-pending="true"]) .portfolio-nav-actions {
+  animation: portfolio-nav-reveal 340ms var(--site-ease) 80ms backwards;
+}
+.portfolio-nav:not([data-pending="true"]) .portfolio-nav-number {
+  animation: portfolio-nav-reveal 340ms var(--site-ease) 150ms backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-nav:not([data-pending="true"]) :is(.portfolio-nav-actions, .portfolio-nav-number) { animation: none; }
+}
 .portfolio-nav-actions {
   display: flex;
   align-items: baseline;

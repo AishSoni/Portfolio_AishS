@@ -18,11 +18,12 @@ export function GalleryLoadingScreen({ ready, onCleared }: {
 
 export default GalleryLoadingScreen;
 
-export function PortfolioLoadingScreen({ loading, rendered, swipeReady, replay, onCleared }: {
+export function PortfolioLoadingScreen({ loading, rendered, swipeReady, replay, target, onCleared }: {
   loading?: PortfolioLoading;
   rendered: boolean;
   swipeReady: boolean;
   replay: boolean;
+  target?: () => DOMRect | null;
   onCleared: () => void;
 }) {
   useSyncExternalStore(loading?.subscribe ?? noSubscription, loading?.getVersion ?? idle, idle);
@@ -31,5 +32,5 @@ export function PortfolioLoadingScreen({ loading, rendered, swipeReady, replay, 
   const waitForSwipe = loading?.requiresSwipeReady && !loading.directEntry;
   const ready = rendered && (replay || !waitForSwipe || swipeReady);
   return <PortfolioLoader progress={ready ? 1 : Math.min(progress, 0.93)}
-    ready={ready} direct={loading?.directEntry && !replay} onFinished={onCleared} />;
+    ready={ready} direct={loading?.directEntry && !replay} target={target} onFinished={onCleared} />;
 }
