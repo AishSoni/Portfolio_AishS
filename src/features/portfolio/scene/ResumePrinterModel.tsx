@@ -13,34 +13,24 @@ const slotY = 2.92;
 const paperWidth = 3.16;
 const paperHeight = 4.35;
 
-function makePaperTexture() {
-  const sheet = document.createElement("canvas");
-  sheet.width = 480;
-  sheet.height = 660;
-  const ink = sheet.getContext("2d");
-  if (!ink) return null;
+function makePaperTexture(source?: HTMLCanvasElement | null) {
+  let sheet = source;
+  if (!sheet) {
+    sheet = document.createElement("canvas");
+    sheet.width = 480;
+    sheet.height = 660;
+    const ink = sheet.getContext("2d");
+    if (!ink) return null;
 
-  // An illustrative sheet; the actual document is opened from the panel actions.
-  ink.fillStyle = "#fffefb";
-  ink.fillRect(0, 0, sheet.width, sheet.height);
-  ink.fillStyle = "#252724";
-  ink.font = "600 34px system-ui";
-  ink.fillText("Aish Soni", 44, 81);
-  ink.font = "600 13px system-ui";
-  ink.fillText("RÉSUMÉ", 46, 111);
-  ink.fillStyle = "#a3201a";
-  ink.fillRect(45, 137, 56, 3);
-  ink.fillStyle = "#dededa";
-  ink.fillRect(45, 157, 390, 2);
-
-  for (const top of [196, 315, 434, 553]) {
-    ink.fillStyle = "#888984";
-    ink.fillRect(45, top, 83, 6);
+    // Neutral stand-in while the published document is unavailable.
+    ink.fillStyle = "#fffefb";
+    ink.fillRect(0, 0, sheet.width, sheet.height);
     ink.fillStyle = "#d0d1cb";
-    ink.fillRect(45, top + 23, 164, 4);
-    ink.fillRect(45, top + 39, 136, 4);
-    ink.fillRect(250, top + 23, 185, 4);
-    ink.fillRect(250, top + 39, 154, 4);
+    for (let top = 180; top < 600; top += 96) {
+      ink.fillRect(45, top, 120, 6);
+      ink.fillRect(45, top + 22, 390, 4);
+      ink.fillRect(45, top + 38, 310, 4);
+    }
   }
 
   const texture = new CanvasTexture(sheet);
@@ -48,14 +38,18 @@ function makePaperTexture() {
   return texture;
 }
 
-function PrinterProp({ started, reducedMotion }: { started: number | null; reducedMotion: boolean }) {
+function PrinterProp({ started, reducedMotion, paperCanvas }: {
+  started: number | null;
+  reducedMotion: boolean;
+  paperCanvas?: HTMLCanvasElement | null;
+}) {
   const paper = useRef<Mesh>(null);
   const body = useMemo(() => new RoundedBoxGeometry(4.54, 0.65, 0.75, 3, 0.16), []);
-  const texture = useMemo(makePaperTexture, []);
+  const texture = useMemo(() => makePaperTexture(paperCanvas), [paperCanvas]);
   const scale = useThree(({ viewport }) => Math.min(viewport.width / stageWidth, viewport.height / stageHeight));
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => () => { body.dispose(); texture?.dispose(); }, [body, texture]);
-  useEffect(() => { invalidate(); }, [started, reducedMotion, invalidate]);
+  useEffect(() => { invalidate(); }, [paperCanvas, started, reducedMotion, invalidate]);
   useFrame(() => {
     const page = paper.current;
     if (!page || started === null) return;
@@ -104,7 +98,11 @@ function PrinterProp({ started, reducedMotion }: { started: number | null; reduc
   );
 }
 
-export default function ResumePrinterModel(props: { started: number | null; reducedMotion: boolean }) {
+export default function ResumePrinterModel(props: {
+  started: number | null;
+  reducedMotion: boolean;
+  paperCanvas?: HTMLCanvasElement | null;
+}) {
   return (
     <Canvas aria-hidden="true" frameloop="demand" dpr={[1, 1.5]} orthographic camera={{ position: [0, 0, 450] }}>
       <ambientLight color="#ffffff" intensity={1.2} />

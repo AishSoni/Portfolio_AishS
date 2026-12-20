@@ -330,7 +330,102 @@
   box-sizing: border-box;
   padding: 1rem clamp(1rem, 3vw, 3rem);
 }
-.portfolio-pdf object { display: block; width: 100%; height: 100%; min-height: 55dvh; }
+.portfolio-resume-view .portfolio-fullscreen-content { overflow: hidden; }
+.portfolio-resume-view .portfolio-pdf {
+  grid-template-rows: minmax(0, 1fr) auto;
+  block-size: 100%;
+  min-block-size: 0;
+  gap: 0;
+  padding: 0;
+}
+.portfolio-resume-viewer {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  overflow: hidden;
+}
+.portfolio-resume-pdf {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  border: 0;
+  opacity: 1;
+  transition: opacity 180ms linear;
+}
+.portfolio-resume-view[data-entering="true"] .portfolio-resume-pdf,
+.portfolio-resume-view[data-leaving="true"] .portfolio-resume-pdf {
+  opacity: 0;
+  pointer-events: none;
+}
+.portfolio-resume-flight {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 1;
+  inline-size: 100%;
+  aspect-ratio: var(--page-ratio, .707);
+  border-radius: 0 0 .12rem .12rem;
+  background: #fff;
+  box-shadow: 0 1.1rem 2.6rem rgb(35 32 28 / 20%), 0 .2rem .5rem rgb(35 32 28 / 14%);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.portfolio-resume-flight canvas { display: block; inline-size: 100%; block-size: 100%; }
+.portfolio-resume-view .portfolio-pdf > .portfolio-actions {
+  margin-top: 0;
+  justify-content: center;
+  padding: .15rem max(1rem, env(safe-area-inset-right)) max(.35rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+  border-top: 1px solid color-mix(in srgb, var(--in-site-text-primary) 14%, transparent);
+}
+.portfolio-resume-view[data-entering="true"] {
+  animation: portfolio-resume-view-in 460ms var(--site-ease) both;
+}
+.portfolio-resume-view[data-entering="true"]::backdrop {
+  animation: portfolio-resume-backdrop-in 460ms var(--site-ease) both;
+}
+.portfolio-resume-view[data-entering="true"] > header,
+.portfolio-resume-view[data-entering="true"] .portfolio-pdf > .portfolio-actions {
+  animation: portfolio-resume-chrome-in 360ms 200ms var(--site-ease) both;
+}
+@keyframes portfolio-resume-view-in {
+  from { background-color: transparent; }
+  to { background-color: var(--in-site-surface-default); }
+}
+@keyframes portfolio-resume-backdrop-in {
+  from { background-color: transparent; }
+  to { background-color: color-mix(in srgb, var(--in-site-surface-inverse) 40%, transparent); }
+}
+@keyframes portfolio-resume-chrome-in {
+  from { opacity: 0; transform: translateY(.5rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.portfolio-resume-view[data-leaving="true"] {
+  animation: portfolio-resume-view-out 360ms var(--site-ease) both;
+}
+.portfolio-resume-view[data-leaving="true"]::backdrop {
+  animation: portfolio-resume-backdrop-out 360ms var(--site-ease) both;
+}
+.portfolio-resume-view[data-leaving="true"] > header,
+.portfolio-resume-view[data-leaving="true"] .portfolio-pdf > .portfolio-actions {
+  animation: portfolio-resume-chrome-out 180ms var(--site-ease) both;
+  pointer-events: none;
+}
+@keyframes portfolio-resume-view-out {
+  from { background-color: var(--in-site-surface-default); }
+  to { background-color: transparent; }
+}
+@keyframes portfolio-resume-backdrop-out {
+  from { background-color: color-mix(in srgb, var(--in-site-surface-inverse) 40%, transparent); }
+  to { background-color: transparent; }
+}
+@keyframes portfolio-resume-chrome-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(.5rem); }
+}
 
 @media (max-width: 767px) {
   .portfolio-menu[data-placement="right"] { inline-size: 100%; }
@@ -338,6 +433,14 @@
 @media (prefers-reduced-motion: reduce) {
   .portfolio-nav-actions button { transition: none; }
   .portfolio-menu[data-placement="right"][open] { animation: none; }
+  .portfolio-resume-view[data-entering="true"],
+  .portfolio-resume-view[data-entering="true"]::backdrop,
+  .portfolio-resume-view[data-entering="true"] > header,
+  .portfolio-resume-view[data-entering="true"] .portfolio-pdf > .portfolio-actions,
+  .portfolio-resume-view[data-leaving="true"],
+  .portfolio-resume-view[data-leaving="true"]::backdrop,
+  .portfolio-resume-view[data-leaving="true"] > header,
+  .portfolio-resume-view[data-leaving="true"] .portfolio-pdf > .portfolio-actions { animation: none; }
 }
 
 @media (any-hover: hover) {
