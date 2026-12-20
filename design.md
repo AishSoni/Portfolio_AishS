@@ -462,7 +462,7 @@ The following motion treatments are associated with specific planned interaction
 
 | Interaction | Motion |
 |---|---|
-| Loading identity | Progressive fill and zoom into the hero. |
+| Loading identity | Charcoal monogram stage with staggered ribbon waves that retract upward, then hand the `As` off into the navbar as the stage fades to the hero. |
 | Hero portrait | Velocity-driven optical field: thin-film iridescence on the screen periphery and a time-decaying mosaic portrait reveal over the portrait, on scanline CRT-LCD glass. |
 | Rotating word menu | Continuous rotation, hover alignment, selection emphasis and animated central planetary glow if retained from the experiment. |
 | Interactable objects | Popping animated cel-shaded outlines or borders. |
@@ -490,13 +490,15 @@ The main journey follows nine stages. Flat reading sections are integrated into 
 
 ### 9.1 Loading screen
 
-**Purpose:** Establish personal branding and prepare the visitor for the 3D experience through an in-site loader.
+**Purpose:** Establish personal branding, cover scene preparation, and hand the visitor into the 3D experience through an in-site loader.
 
-- Enlarged initials are centered on the screen and introduce the owner's identity/name.
-- The body of the initial shapes fills progressively as loading proceeds.
-- The progress presentation should reflect actual loading readiness rather than imply that the required assets have loaded when they have not.
-- A zoom-in transition carries the visitor into the main page and hero scene.
-- No persistent résumé button is displayed here.
+- A flat `in-site.surface-inverse` charcoal stage carries a centered white Fraunces `As` monogram edged with a charcoal keyline. The fill, percentage and zoom exit are not used.
+- Seven flat ribbon bands in shades derived from existing in-site tokens rise behind the monogram in staggered centre-led waves. They stay gathered as parallel stems above the monogram's lower shoulder and bend outward into a fan across the lower foreground. Portrait uses a wider stem bundle so the ribbons still read behind the `As`.
+- Waves relay upward: the next wave enters from the bottom before the previous wave's tails leave the top. The ribbons never cover or tint the monogram.
+- Readiness never fills the monogram and never shows a progress counter. When the entry is ready, new waves stop and one closing wave per band retracts upward, clearing the outer bands first and letting the centre stub linger last.
+- After a short solo hold, the `As` moves and scales into the real top-left navbar position while the charcoal stage fades to the already-rendered scene. The real navbar mark takes over in place, and the remaining navbar controls fade in.
+- A direct section hash skips the ribbon loop and uses a shortened handoff. Reduced motion uses a static monogram and a brief fade with no ribbon waves or travel.
+- No persistent résumé button is displayed during the loading sequence.
 
 ### 9.2 Hero section
 
@@ -728,7 +730,7 @@ A route/hash and session-state approach is a possible implementation, but the ex
 - Keep shader and texture complexity appropriate to projected screen size and asset importance.
 - Avoid relying on expensive atmospheric effects for the core visual identity.
 - Make surface transitions work without continuously rendering the 3D world underneath flat pages.
-- Ensure loading progress reflects the assets needed for the initial experience; gallery assets are needed only when the visitor enters the gallery.
+- Ensure the loader covers the assets needed for the initial experience and releases only on readiness; gallery assets are needed only when the visitor enters the gallery.
 - Test mouse, trackpad, touch and keyboard input, including aggressive scrolling and interrupted transitions.
 
 The [Performance SLO](performance-slo.md) defines the desktop and mobile performance objectives and what counts as a usable opening.
