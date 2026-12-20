@@ -4,6 +4,7 @@ import bloomShader from "../glsl/bloom.frag.glsl";
 import compositeShader from "../glsl/cel-composite.frag.glsl";
 import ortonBlurShader from "../glsl/orton-blur.frag.glsl";
 import ortonLightenShader from "../glsl/orton-lighten.frag.glsl";
+import vignetteShader from "../glsl/vignette.frag.glsl";
 import { ortonKernelPairLimit, postBlurDownsampleFactor } from "../rendering-constants";
 
 export function bloomMaterial(surface: Texture) {
@@ -44,6 +45,20 @@ export function compositeMaterial(color: Texture, surface: Texture, depth: Textu
       uDepthThreshold: { value: 0 }, uDepthSoftness: { value: 0 },
       uCreaseThreshold: { value: 0 }, uCreaseSoftness: { value: 0 },
       uWobble: { value: 0 }, uView: { value: 0 },
+    },
+  });
+}
+
+export function vignetteMaterial(input: Texture) {
+  return new ShaderMaterial({
+    name: "Vignette",
+    vertexShader,
+    fragmentShader: vignetteShader,
+    depthWrite: false,
+    depthTest: false,
+    toneMapped: false,
+    uniforms: {
+      uInput: { value: input }, uStrength: { value: 0 }, uRadius: { value: 0 }, uSoftness: { value: 0 },
     },
   });
 }

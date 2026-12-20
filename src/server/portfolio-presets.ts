@@ -1,7 +1,7 @@
 import { graphicsPresetFile } from "../features/portfolio/portfolio-constants";
 import {
-  bakedLampRanges, bloomRanges, celRanges, defaultBakedLighting, defaultOrtonTuning,
-  fpsLocks, inkRanges, ortonRanges, presetLimits, type TuningRange,
+  bakedLampRanges, bloomRanges, celRanges, defaultBakedLighting, defaultOrtonTuning, defaultVignetteTuning,
+  fpsLocks, inkRanges, ortonRanges, presetLimits, vignetteRanges, type TuningRange,
 } from "../features/portfolio/render-preset-constants";
 import type { RenderPreset } from "../features/portfolio/render-presets";
 import { graphicsPresetPath, presetTintPattern } from "./preset-constants";
@@ -38,6 +38,8 @@ export function parseRenderPreset(value: unknown): RenderPreset {
   const cel = object(effects.cel, "effects.cel");
   const bloom = object(effects.bloom, "effects.bloom");
   const orton = effects.orton === undefined ? defaultOrtonTuning : object(effects.orton, "effects.orton");
+  const vignette = effects.vignette === undefined
+    ? defaultVignetteTuning : object(effects.vignette, "effects.vignette");
   const fps = fpsLocks.find((lock) => lock === rendering.fps);
   if (!fps) throw new Error(`rendering.fps must be one of ${fpsLocks.join(", ")}.`);
   if (!Number.isInteger(cel.bands)) throw new Error("effects.cel.bands must be an integer.");
@@ -59,6 +61,10 @@ export function parseRenderPreset(value: unknown): RenderPreset {
       orton: {
         enabled: enabled(orton.enabled, "effects.orton"),
         ...tuning(orton, ortonRanges),
+      },
+      vignette: {
+        enabled: enabled(vignette.enabled, "effects.vignette"),
+        ...tuning(vignette, vignetteRanges),
       },
       bakedLighting: parseBakedLighting(effects.bakedLighting),
     },

@@ -1,8 +1,9 @@
 import {
-  bakedLampRanges, bakedLightmapResolution, bloomRanges, celPreviewModes, celRanges, inkRanges, ortonRanges, type TuningRange,
+  bakedLampRanges, bakedLightmapResolution, bloomRanges, celPreviewModes, celRanges, inkRanges, ortonRanges, vignetteRanges,
+  type TuningRange,
 } from "../render-preset-constants";
 import type { PortfolioState } from "../portfolio-store";
-import type { BakedLightingTuning, BloomTuning, CelTuning, OrtonTuning, RenderSettings } from "../render-presets";
+import type { BakedLightingTuning, BloomTuning, CelTuning, OrtonTuning, RenderSettings, VignetteTuning } from "../render-presets";
 import SettingRow from "./SettingRow";
 
 type NumericKey<T> = { [K in keyof T]: T[K] extends number ? K : never }[keyof T] & string;
@@ -33,15 +34,19 @@ export default function ShaderControls({ settings, saved, lighting, update }: {
   lighting: PortfolioState["bakedLighting"];
   update: (change: Partial<RenderSettings>) => void;
 }) {
-  const { celTuning, bloomTuning, ortonTuning, bakedLightingTuning } = settings;
+  const { celTuning, bloomTuning, ortonTuning, vignetteTuning, bakedLightingTuning } = settings;
   const changeLighting = (change: Partial<BakedLightingTuning>) =>
     update({ bakedLightingTuning: { ...bakedLightingTuning, ...change } });
   const changeCel = (change: Partial<CelTuning>) => update({ celTuning: { ...celTuning, ...change } });
   const changeBloom = (change: Partial<BloomTuning>) => update({ bloomTuning: { ...bloomTuning, ...change } });
   const changeOrton = (change: Partial<OrtonTuning>) => update({ ortonTuning: { ...ortonTuning, ...change } });
+  const changeVignette = (change: Partial<VignetteTuning>) =>
+    update({ vignetteTuning: { ...vignetteTuning, ...change } });
   const canUseOrton = settings.cel && settings.bloom && celTuning.view === 0;
+  const canUseVignette = settings.cel && celTuning.view === 0;
   const bloomInactive = !settings.cel || !settings.bloom;
   const ortonInactive = !canUseOrton || !ortonTuning.enabled;
+  const vignetteInactive = !canUseVignette || !vignetteTuning.enabled;
 
   return (
     <>
@@ -124,11 +129,34 @@ export default function ShaderControls({ settings, saved, lighting, update }: {
             change={changeOrton} disabled={ortonInactive} />
         </fieldset>
         <small>{canUseOrton
-          ? "Blurs the finished cel image, including ink. Session only."
+          ? "Blurs the finished cel image, including ink. Saved with graphics presets."
           : "Orton Effect requires Bloom and the Cel shader’s Final preview."}</small>
         <br />
         <button onClick={() => changeOrton({ radius: saved.ortonTuning.radius, opacity: saved.ortonTuning.opacity })}>
           Reset Orton Effect tuning
+        </button>
+      </details>
+      <details className="perf-panel perf-shaders">
+        <summary>Vignette</summary>
+        <SettingRow label="Enable vignette" resetDisabled={vignetteTuning.enabled === saved.vignetteTuning.enabled}
+          onReset={() => changeVignette({ enabled: saved.vignetteTuning.enabled })}>
+          <input type="checkbox" checked={vignetteTuning.enabled} disabled={!canUseVignette}
+            onChange={(event) => changeVignette({ enabled: event.currentTarget.checked })} />
+        </SettingRow>
+        <fieldset>
+          <ShaderRanges ranges={vignetteRanges} values={vignetteTuning} saved={saved.vignetteTuning}
+            change={changeVignette} disabled={vignetteInactive} />
+        </fieldset>
+        <small>{canUseVignette
+          ? "Darkens the finished image at the end of the pipeline. Saved with graphics presets."
+          : "Vignette requires the Cel shader’s Final preview."}</small>
+        <br />
+        <button onClick={() => changeVignette({
+          strength: saved.vignetteTuning.strength,
+          radius: saved.vignetteTuning.radius,
+          softness: saved.vignetteTuning.softness,
+        })}>
+          Reset vignette tuning
         </button>
       </details>
     </>

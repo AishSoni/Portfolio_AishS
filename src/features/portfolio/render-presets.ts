@@ -1,5 +1,5 @@
 import type {
-  bloomRanges, celRanges, fpsLocks, inkRanges, ortonRanges, presetNames,
+  bloomRanges, celRanges, fpsLocks, inkRanges, ortonRanges, presetNames, vignetteRanges,
 } from "./render-preset-constants";
 
 export type FpsLock = (typeof fpsLocks)[number];
@@ -10,6 +10,7 @@ export type CelTuning = Readonly<CelValues & { view: number }>;
 export type BloomTuning = Readonly<Record<(typeof bloomRanges)[number][0], number> & { tint: string }>;
 export type BakedLightingTuning = Readonly<{ lampGain: number }>;
 export type OrtonTuning = Readonly<Record<(typeof ortonRanges)[number][0], number> & { enabled: boolean }>;
+export type VignetteTuning = Readonly<Record<(typeof vignetteRanges)[number][0], number> & { enabled: boolean }>;
 
 export type RenderSettings = {
   fps: FpsLock;
@@ -21,6 +22,7 @@ export type RenderSettings = {
   celTuning: CelTuning;
   bloomTuning: BloomTuning;
   ortonTuning: OrtonTuning;
+  vignetteTuning: VignetteTuning;
 };
 
 export type RenderPreset = {
@@ -29,6 +31,7 @@ export type RenderPreset = {
     cel: CelValues & { enabled: boolean };
     bloom: BloomTuning & { enabled: boolean };
     orton: OrtonTuning;
+    vignette: VignetteTuning;
     bakedLighting: BakedLightingTuning & { enabled: boolean };
   };
 };
@@ -40,21 +43,23 @@ export function loadRenderSettings({ rendering, effects }: RenderPreset): Render
   const { enabled: bakedLighting, ...bakedLightingTuning } = effects.bakedLighting;
   return {
     ...rendering, cel, bloom, celTuning: { ...celTuning, view: 0 }, bloomTuning,
-    ortonTuning: effects.orton, bakedLighting, bakedLightingTuning,
+    ortonTuning: effects.orton, vignetteTuning: effects.vignette, bakedLighting, bakedLightingTuning,
   };
 }
 
 export function activePostEffects(settings: RenderSettings) {
-  const { celTuning, ortonTuning } = settings;
+  const { celTuning, ortonTuning, vignetteTuning } = settings;
   const bloom = settings.cel && settings.bloom;
+  const finalPreview = settings.cel && celTuning.view === 0;
   return {
     bloom,
     orton: bloom && celTuning.view === 0 && ortonTuning.enabled && ortonTuning.opacity > 0 ? ortonTuning : undefined,
+    vignette: finalPreview && vignetteTuning.enabled && vignetteTuning.strength > 0 ? vignetteTuning : undefined,
   };
 }
 
 export function toRenderPreset(settings: RenderSettings): RenderPreset {
-  const { fps, dpr, cel, bloom, celTuning, bloomTuning, ortonTuning,
+  const { fps, dpr, cel, bloom, celTuning, bloomTuning, ortonTuning, vignetteTuning,
     bakedLighting, bakedLightingTuning } = settings;
   const { view: _preview, ...celValues } = celTuning;
   return {
@@ -63,6 +68,7 @@ export function toRenderPreset(settings: RenderSettings): RenderPreset {
       cel: { enabled: cel, ...celValues },
       bloom: { enabled: bloom, ...bloomTuning },
       orton: ortonTuning,
+      vignette: vignetteTuning,
       bakedLighting: { enabled: bakedLighting, ...bakedLightingTuning },
     },
   };

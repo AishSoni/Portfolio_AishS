@@ -6,7 +6,7 @@ import cameraPresets from "../../config/camera-preset.json";
 import presets from "../../config/graphics-preset.json";
 import { POST } from "../../src/app/api/dev/portfolio-presets/route";
 import { defaultRailSnapMargins } from "../../src/features/portfolio/rail/rail-constants";
-import { defaultOrtonTuning } from "../../src/features/portfolio/render-preset-constants";
+import { defaultOrtonTuning, defaultVignetteTuning } from "../../src/features/portfolio/render-preset-constants";
 import { activePostEffects, loadRenderSettings, toRenderPreset } from "../../src/features/portfolio/render-presets";
 import { parseCameraPreset, readCameraPresets } from "../../src/server/camera-presets";
 import { parseRenderPreset, readPortfolioPresets, savePortfolioPreset } from "../../src/server/portfolio-presets";
@@ -151,16 +151,59 @@ test("baked lighting defaults off for old presets and retains a saved override",
 
 test("Orton Effect runs only after Bloom in the final cel image", () => {
   const preset = parseRenderPreset(presets.Desktop);
-  const settings = { ...loadRenderSettings(preset), cel: true, bloom: true, ortonTuning: defaultOrtonTuning };
-  expect(activePostEffects(settings)).toEqual({ bloom: true, orton: undefined });
+  const settings = {
+    ...loadRenderSettings(preset), cel: true, bloom: true, ortonTuning: defaultOrtonTuning,
+    vignetteTuning: defaultVignetteTuning,
+  };
+  expect(activePostEffects(settings)).toEqual({ bloom: true, orton: undefined, vignette: undefined });
 
   const ortonTuning = { ...settings.ortonTuning, enabled: true, opacity: 45 };
   const experiment = { ...settings, ortonTuning };
-  expect(activePostEffects(experiment)).toEqual({ bloom: true, orton: ortonTuning });
+  expect(activePostEffects(experiment)).toEqual({ bloom: true, orton: ortonTuning, vignette: undefined });
   expect(activePostEffects({ ...experiment, ortonTuning: { ...ortonTuning, opacity: 0 } }))
-    .toEqual({ bloom: true, orton: undefined });
+    .toEqual({ bloom: true, orton: undefined, vignette: undefined });
   expect(activePostEffects({ ...experiment, celTuning: { ...settings.celTuning, view: 4 } }))
-    .toEqual({ bloom: true, orton: undefined });
-  expect(activePostEffects({ ...experiment, bloom: false })).toEqual({ bloom: false, orton: undefined });
-  expect(activePostEffects({ ...experiment, cel: false })).toEqual({ bloom: false, orton: undefined });
+    .toEqual({ bloom: true, orton: undefined, vignette: undefined });
+  expect(activePostEffects({ ...experiment, bloom: false }))
+    .toEqual({ bloom: false, orton: undefined, vignette: undefined });
+  expect(activePostEffects({ ...experiment, cel: false }))
+    .toEqual({ bloom: false, orton: undefined, vignette: undefined });
+});
+
+test("Vignette defaults for older presets and round-trips even when bypassed", () => {
+  const { vignette: _vignette, ...effects } = presets.Desktop.effects;
+  const desktop = { ...presets.Desktop, effects };
+  const settings = loadRenderSettings(parseRenderPreset(desktop));
+  expect(settings.vignetteTuning).toEqual(defaultVignetteTuning);
+
+  const vignetteTuning = { enabled: true, strength: 0.62, radius: 0.48, softness: 0.31 };
+  const saved = toRenderPreset({ ...settings, cel: false, vignetteTuning });
+  expect(saved.effects.vignette).toEqual(vignetteTuning);
+  expect(loadRenderSettings(parseRenderPreset(JSON.parse(JSON.stringify(saved)))).vignetteTuning)
+    .toEqual(vignetteTuning);
+});
+
+test.each([{ enabled: "true" }, { strength: 1.1 }, { radius: -0.1 }, { softness: 0 }])(
+  "rejects invalid Vignette settings %o", (change) => {
+    const effects = { ...presets.Desktop.effects, vignette: { ...defaultVignetteTuning, ...change } };
+    expect(() => parseRenderPreset({ ...presets.Desktop, effects })).toThrow();
+  },
+);
+
+test("Vignette runs at the end of the final cel pipeline independently of Bloom and Orton", () => {
+  const preset = parseRenderPreset(presets.Desktop);
+  const settings = {
+    ...loadRenderSettings(preset), cel: true, bloom: false, ortonTuning: defaultOrtonTuning,
+    vignetteTuning: { ...defaultVignetteTuning, enabled: true },
+  };
+  const { vignetteTuning } = settings;
+  expect(activePostEffects(settings)).toEqual({ bloom: false, orton: undefined, vignette: vignetteTuning });
+  expect(activePostEffects({ ...settings, vignetteTuning: { ...vignetteTuning, strength: 0 } }))
+    .toEqual({ bloom: false, orton: undefined, vignette: undefined });
+  expect(activePostEffects({ ...settings, celTuning: { ...settings.celTuning, view: 4 } }))
+    .toEqual({ bloom: false, orton: undefined, vignette: undefined });
+  expect(activePostEffects({ ...settings, cel: false }))
+    .toEqual({ bloom: false, orton: undefined, vignette: undefined });
+  expect(activePostEffects({ ...settings, bloom: true, ortonTuning: { ...defaultOrtonTuning, enabled: true } }))
+    .toEqual({ bloom: true, orton: { ...defaultOrtonTuning, enabled: true }, vignette: vignetteTuning });
 });

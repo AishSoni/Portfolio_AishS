@@ -17,7 +17,7 @@ export default function BenchmarkResults({ state }: { state: BenchmarkState }) {
     return `${(38 + 250 * time / total).toFixed(2)},${(89 - 76 * ms / top).toFixed(2)}`;
   }).join(" ");
   const { settings } = capture;
-  const { bloom, orton } = activePostEffects(settings);
+  const { bloom, orton, vignette } = activePostEffects(settings);
   return (
     <section aria-label="Benchmark results">
       <h2>Benchmark — kiosk to Contact</h2>
@@ -39,7 +39,9 @@ export default function BenchmarkResults({ state }: { state: BenchmarkState }) {
         {" · "}{capture.bufferWidth} × {capture.bufferHeight} buffer · {capture.effectiveDpr} DPR
       </p>
       <p>
-        {settings.cel ? `Cel${bloom ? " + Bloom" : ""}${orton ? " + Orton Effect" : ""}` : "Simple"}
+        {settings.cel
+          ? `Cel${bloom ? " + Bloom" : ""}${orton ? " + Orton Effect" : ""}${vignette ? " + Vignette" : ""}`
+          : "Simple"}
         {" · "}{settings.bakedLighting
           ? `Baked lighting (${settings.bakedLightingTuning.lampGain} lamp spill)`
           : "Live lighting"}
@@ -48,6 +50,9 @@ export default function BenchmarkResults({ state }: { state: BenchmarkState }) {
       </p>
       {orton && <p>
         Orton Effect: {orton.radius} buffer px · {orton.opacity}% Lighten
+      </p>}
+      {vignette && <p>
+        Vignette: {vignette.strength} strength · {vignette.radius} clear radius · {vignette.softness} softness
       </p>}
     </section>
   );

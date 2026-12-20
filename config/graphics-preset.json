@@ -40,6 +40,12 @@
         "radius": 12,
         "opacity": 45
       },
+      "vignette": {
+        "enabled": true,
+        "strength": 0.45,
+        "radius": 0.66,
+        "softness": 0.45
+      },
       "bakedLighting": {
         "enabled": true,
         "lampGain": 0.18
@@ -86,6 +92,12 @@
         "enabled": true,
         "radius": 16,
         "opacity": 45
+      },
+      "vignette": {
+        "enabled": true,
+        "strength": 0.45,
+        "radius": 0.65,
+        "softness": 0.45
       },
       "bakedLighting": {
         "enabled": true,

@@ -87,7 +87,7 @@ void main() {
 
   gl_FragColor = vec4(color, 1.0);
   if (uOrtonOutput) {
-    // Store display RGB for the Photoshop-style blur and Lighten.
+    // Store display RGB for later full-screen post passes (Orton Effect and Vignette).
     gl_FragColor = sRGBTransferOETF(vec4(clamp(color, 0.0, 1.0), 1.0));
   } else {
     #include <colorspace_fragment>

@@ -7,6 +7,12 @@ export function createOrtonTarget() {
   return target;
 }
 
+export function createVignetteTarget() {
+  const target = new WebGLRenderTarget(1, 1, { depthBuffer: false });
+  target.texture.name = "Vignette source cel image";
+  return target;
+}
+
 export function createTargets() {
   const world = new WebGLRenderTarget(1, 1, {
     count: 2,

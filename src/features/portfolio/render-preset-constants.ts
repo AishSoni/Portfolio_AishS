@@ -66,3 +66,16 @@ export const defaultOrtonTuning = {
   radius: 16,
   opacity: 45,
 } as const;
+
+export const vignetteRanges = [
+  ["strength", "Strength", 0, 1, 0.01],
+  ["radius", "Clear radius", 0, 1, 0.01],
+  ["softness", "Edge softness", 0.01, 1, 0.01],
+] as const satisfies readonly TuningRange[];
+
+export const defaultVignetteTuning = {
+  enabled: false,
+  strength: 0.45,
+  radius: 0.65,
+  softness: 0.45,
+} as const;

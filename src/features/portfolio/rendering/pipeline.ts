@@ -5,7 +5,7 @@ import { createPostPasses } from "./passes/post";
 import { drawWorld } from "./passes/world";
 import { createTargets } from "./webgl/targets";
 
-export type PassName = "World" | "Bloom" | "Cel composite" | "Orton Effect";
+export type PassName = "World" | "Bloom" | "Cel composite" | "Orton Effect" | "Vignette";
 export type MeasurePass = (name: PassName, scene: Scene, draw: () => void) => void;
 
 export interface RenderCounters {
@@ -32,8 +32,9 @@ export function createPipeline(gl: WebGLRenderer, aoStrength: { value: number })
       if (collect) gl.info.reset();
       gl.getDrawingBufferSize(buffer);
       aoStrength.value = settings.cel ? settings.celTuning.aoStrength : 1;
-      const { bloom, orton } = activePostEffects(settings);
+      const { bloom, orton, vignette } = activePostEffects(settings);
       if (!orton) post?.disposeOrton();
+      if (!vignette) post?.disposeVignette();
       if (settings.cel) {
         targets ??= createTargets();
         post ??= createPostPasses(targets);
@@ -53,13 +54,18 @@ export function createPipeline(gl: WebGLRenderer, aoStrength: { value: number })
           else passes.bloom(gl, settings.bloomTuning.size);
         }
         if (measure) {
-          measure("Cel composite", passes.scene, () => passes.composite(gl, camera, buffer.x, buffer.y, bloom, !!orton));
+          measure("Cel composite", passes.scene,
+            () => passes.composite(gl, camera, buffer.x, buffer.y, bloom, !!orton, !!vignette));
         } else {
-          passes.composite(gl, camera, buffer.x, buffer.y, bloom, !!orton);
+          passes.composite(gl, camera, buffer.x, buffer.y, bloom, !!orton, !!vignette);
         }
         if (orton) {
-          if (measure) measure("Orton Effect", passes.scene, () => passes.orton(gl, orton));
-          else passes.orton(gl, orton);
+          if (measure) measure("Orton Effect", passes.scene, () => passes.orton(gl, orton, !!vignette));
+          else passes.orton(gl, orton, !!vignette);
+        }
+        if (vignette) {
+          if (measure) measure("Vignette", passes.scene, () => passes.vignette(gl, vignette));
+          else passes.vignette(gl, vignette);
         }
       }
       if (!collect) return;

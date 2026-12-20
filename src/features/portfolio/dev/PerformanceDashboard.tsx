@@ -194,6 +194,7 @@ export default function PerformanceDashboard({ session, loadCapture }: { session
   if (effects.bloom) passes.push("Bloom");
   if (settings.cel) passes.push("Cel composite");
   if (effects.orton) passes.push("Orton Effect");
+  if (effects.vignette) passes.push("Vignette");
 
   const presetControl = (
     <SettingRow label="Graphics preset" resetDisabled={preset === session.defaultPreset} onReset={() => loadPreset(session.defaultPreset)}>
