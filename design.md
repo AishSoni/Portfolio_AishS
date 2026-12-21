@@ -24,7 +24,7 @@ The world is the medium for discovery and atmosphere. Dedicated flat pages provi
 
 ### 1.2 Design principles
 
-- **Rich environment, quiet interface.** The scenery is a major part of the experience; the interface must leave it room to breathe.
+- **Rich environment, quiet navigation.** Leave the scenery room to breathe. Bring out the [Atomic Space Age](#77-atomic-space-age-in-site-ui) character in focused in-site interactions such as a confirmation or the résumé panel.
 - **The journey is encouraged, not enforced.** Visitors should be able to find important work, experience, résumé and contact information without completing every visual sequence.
 - **Performance informs style.** Geometry, shading, lighting and textures should be designed together to achieve visual richness within realistic browser budgets.
 - **The world provides discovery; flat pages provide depth.** Long-form content does not need a continuously rendering 3D backdrop.
@@ -289,6 +289,8 @@ Use two established icon families rather than undertaking bespoke icon productio
 
 Phosphor Light is a useful starting point for understated in-site UI, with Regular for small controls that require greater visibility. Fill or Duotone may be used selectively for state or emphasis; these variant choices are provisional.
 
+The shared eight-ray starburst in the [Atomic Space Age menus](#77-atomic-space-age-in-site-ui) is a decorative motif. Keep it separate from functional icons and pair action icons with readable labels.
+
 Streamline Wayfinding provides the stronger pictogram language suited to environmental signage. Otl Aicher remains a reference for **placement, scale, geometric signage composition and colour coding**, rather than a mandate to create a custom icon system.
 
 Official brand marks may be used where recognition matters. Verify the applicable icon licensing and attribution requirements before deployment.
@@ -316,7 +318,7 @@ The visual system contains the following distinct presentation modes:
 | In-world screen UI | Physical screens and devices | Native fictional interfaces and portals into flat content. |
 | In-world projected UI | Projected from a scene object | The radial word menu. |
 | Architectural annotations | Contextual 3D guidance | Brief object labels, wayfinding and interaction guidance. |
-| In-site controls and dialogue | Over the scene or in a panel | Functional navigation and ordinary contextual interaction. |
+| In-site controls and dialogue | Over the scene or in a panel | Quiet persistent navigation and contextual copy, with [Atomic Space Age](#77-atomic-space-age-in-site-ui) styling for focused menus. |
 
 ### 7.2 Cinematic typography
 
@@ -372,7 +374,19 @@ The following are design recommendations to retain during implementation:
 - Preserve camera position, journey progress and relevant interaction state when returning from flat content or the gallery.
 - Keep the 3D environment clear of gratuitous titles, badges, labels and conventional dashboard-style cards.
 
-The exact global navigation design and mobile layout behavior remain to be prototyped.
+See [Basic Site UI](specs/03-basic-site-ui.md#4-navbar-and-confirmation) for the shared navbar, menus and responsive panel behavior.
+
+### 7.7 Atomic Space Age in-site UI
+
+The website's interactive overlay style takes its cues from optimistic mid-century Space Age graphics: starbursts, asymmetric curves and sharply cut diagonals. The Contact confirmation and Résumé sidebar establish the pattern. Keep persistent navigation understated, cinematic copy light, and full-screen reading editorial. In-world screens retain their [own visual language](#74-in-world-screen-ui).
+
+- **Shape:** Use a leaf silhouette with two generously rounded opposite corners and much tighter corners on the other diagonal. The centered Contact dialog applies this to the whole card; the Résumé panel expresses it through the amber header against a straight-sided cream body.
+- **Colour:** Pair cream surfaces (`in-site.surface-default`) with dark text (`in-site.text-primary`). Use an amber banner and gold primary action derived from `in-site.nav-glow` and `in-site.detail-accent`. Derive the mint secondary action from `in-site.indicator-live` and `in-site.surface-default`. Keep these roles consistent across menus.
+- **Motif and type:** Place one decorative eight-ray starburst in the banner, beside the heading or opposite the close control. Keep Plus Jakarta Sans labels plainly readable, with compact directional or functional icons where helpful.
+- **Paired actions:** Keep the outside edges upright with lightly rounded corners, and cut the facing edges on parallel diagonals with sharp joins. Gold marks the primary action regardless of its position. Give the pair enough room for full labels and visible keyboard focus; stack it when the panel is too narrow for two columns.
+- **Depth and motion:** Dim and blur the scene behind an open menu. Keep the menu surfaces flat and crisp; reserve physical depth for props such as the printer and its paper. Hover rollover and panel motion should preserve legibility and have reduced-motion alternatives.
+
+See [the shared menu spec](specs/03-basic-site-ui.md#shared-in-site-menus) for components, action order and interaction details.
 
 ---
 
@@ -646,11 +660,11 @@ The résumé is accessible through a persistent in-site button during the approp
 2. A résumé printing machine is presented.
 3. The visitor clicks or activates the machine.
 4. The machine prints the résumé through a satisfying animation lasting approximately 3–4 seconds.
-5. On completion, the visitor can view and/or download the résumé.
+5. The printed sheet settles at a slight angle in the cream preview. The **Here you go!** footer reveals **View PDF** and **Download PDF**; the sheet itself also opens the PDF.
 
-The visual design and animation should communicate physical mechanics, without relying on sound. The precise machine styling and side-panel composition are to be prototyped.
+The [Atomic Space Age](#77-atomic-space-age-in-site-ui) panel places the printer against an amber leaf header with the starburst on the left and an outlined close control on the right. A fine divider separates the preview from the footer. The printer and sheet communicate physical mechanics through materials and motion, without relying on sound. The final printer model is still an open asset.
 
-A direct or skippable path to the actual document is recommended for recruiters, repeat visitors and reduced-motion users; this is a usability proposal, not a change to the approved default printing interaction.
+Reduced motion skips the feed animation after activation and makes the PDF actions available immediately. A direct path for other visitors remains a usability proposal.
 
 ### 10.2 Visibility rules
 
@@ -774,7 +788,7 @@ This order is a suggested dependency-driven approach, not a fixed schedule or a 
 | In-site UI typography | Plus Jakarta Sans. |
 | In-world and numerical typography | Atkinson Hyperlegible, predominantly light-to-medium weights. |
 | Iconography | Phosphor and Streamline Wayfinding; no custom icon production. |
-| In-site UI | Understated and composed with the scene where it overlaps. |
+| In-site UI | Atomic Space Age menus with asymmetric leaf shapes, starbursts and slanted action pairs; quiet persistent navigation and editorial reading views. |
 | Personal statements | Cinematic typography. |
 | Write-ups | Flat editorial and layered compositions. |
 | In-world screen design | Brutalism with subtle Western mythical influences. |
@@ -827,6 +841,7 @@ The portfolio should be considered faithful to its art direction when:
 - The cel-shaded presentation creates sufficient depth and visual complexity without depending on photorealistic assets.
 - Golden-hour sunlight, strong shadows and cool technological highlights coexist without overwhelming the screen with warm colours.
 - Typography, iconography and interface placement complement rather than compete with the scenery.
+- The Contact confirmation and Résumé sidebar share a recognisable Atomic Space Age visual language and remain readable and operable at narrow widths.
 - The scroll-controlled camera remains predictable, including under rapid or repeated input.
 - Visitors can enter flat pages through coherent surface transitions and return to their original spatial location.
 - Detailed work and experience content remain readable without a live 3D rendering cost.

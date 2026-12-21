@@ -8,7 +8,7 @@ import "./resume-printer-prop.css";
 
 export const printDurationMs = 3600;
 const stageWidth = 5;
-const stageHeight = 7.55;
+const stageHeight = 7.05;
 const slotY = 2.92;
 const paperWidth = 3.16;
 const paperHeight = 4.35;
@@ -60,7 +60,7 @@ function PrinterProp({ started, reducedMotion, paperCanvas }: {
     const settle = release * release * (3 - 2 * release);
     page.visible = true;
     page.scale.y = feed;
-    page.position.set(0.2 * settle, slotY - (paperHeight / 2) * feed - 1.93 * settle, 0.025 + 0.5 * settle);
+    page.position.set(0, slotY - (paperHeight / 2) * feed - 1.06 * settle, 0.025 + 0.5 * settle);
     page.rotation.set(0.11 * settle, 0, -0.1 * settle);
     // Keep the sheet artwork at its natural scale as it emerges from the slot.
     if (texture) texture.repeat.y = feed;

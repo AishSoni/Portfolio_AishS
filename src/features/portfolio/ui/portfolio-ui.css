@@ -220,6 +220,114 @@
   text-decoration: underline;
 }
 
+/* Shared leaf-style menu chrome. */
+.portfolio .portfolio-menu.portfolio-menu-leaf {
+  --menu-banner: color-mix(in srgb, var(--in-site-nav-glow) 55%, var(--in-site-detail-accent));
+  --menu-action-primary: color-mix(in srgb, var(--in-site-nav-glow) 72%, var(--in-site-detail-accent));
+  --menu-action-secondary: color-mix(in srgb, var(--in-site-indicator-live) 32%, var(--in-site-surface-default));
+  --menu-accent: var(--in-site-focus-ring);
+  border: 0;
+  background: var(--in-site-surface-default);
+  color: var(--in-site-text-primary);
+}
+.portfolio-menu-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  background: var(--menu-banner);
+}
+.portfolio-menu-star {
+  flex: none;
+  block-size: auto;
+  fill: currentColor;
+}
+.portfolio-slanted-actions {
+  --menu-action-padding: .45rem;
+  --menu-action-slant: 1.15rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem .375rem;
+}
+.portfolio .portfolio-slanted-actions .portfolio-menu-action {
+  position: relative;
+  isolation: isolate;
+  justify-content: center;
+  gap: .34em;
+  min-block-size: 3rem;
+  border: 0;
+  font-size: clamp(.86rem, 2.7vw, 1rem);
+  font-weight: 750;
+  line-height: 1;
+}
+.portfolio .portfolio-slanted-actions .portfolio-menu-action:first-child {
+  padding: .55rem calc(var(--menu-action-padding) + var(--menu-action-slant) / 2) .55rem var(--menu-action-padding);
+  border-radius: .2rem 0 0 .2rem;
+}
+.portfolio .portfolio-slanted-actions .portfolio-menu-action:last-child {
+  padding: .55rem var(--menu-action-padding) .55rem calc(var(--menu-action-padding) + var(--menu-action-slant) / 2);
+  border-radius: 0 .2rem .2rem 0;
+}
+.portfolio-slanted-actions .portfolio-menu-action::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--menu-action-secondary);
+  transition: background-color 180ms var(--site-ease);
+}
+.portfolio-slanted-actions .portfolio-menu-action:first-child::before {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--menu-action-slant)) 100%, 0 100%);
+}
+.portfolio-slanted-actions .portfolio-menu-action:last-child::before {
+  clip-path: polygon(var(--menu-action-slant) 0, 100% 0, 100% 100%, 0 100%);
+}
+.portfolio-slanted-actions .portfolio-menu-action[data-emphasis="primary"]::before {
+  background: var(--menu-action-primary);
+}
+.portfolio-slanted-actions .portfolio-menu-action:hover::before {
+  background: color-mix(in srgb, var(--menu-action-secondary) 84%, var(--in-site-surface-highlight));
+}
+.portfolio-slanted-actions .portfolio-menu-action[data-emphasis="primary"]:hover::before {
+  background: color-mix(in srgb, var(--menu-action-primary) 86%, var(--in-site-surface-highlight));
+}
+.portfolio .portfolio-menu.portfolio-confirmation {
+  inline-size: min(25.5rem, calc(100% - 2rem));
+  padding: 0;
+  border-radius: 1.7rem .25rem 1.7rem .25rem;
+  overflow: hidden;
+}
+.portfolio .portfolio-menu.portfolio-confirmation::backdrop {
+  background: color-mix(in srgb, var(--in-site-surface-inverse) 46%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.portfolio-confirmation-banner {
+  min-block-size: clamp(4.9rem, 13vw, 5.9rem);
+  padding-inline: clamp(1.15rem, 5vw, 1.6rem);
+}
+.portfolio-confirmation-banner h2 { margin: 0; }
+.portfolio-confirmation-banner .portfolio-menu-star { inline-size: clamp(2.75rem, 9vw, 3.4rem); }
+.portfolio-confirmation-body {
+  padding: clamp(1.15rem, 4vw, 1.35rem) clamp(1.15rem, 5vw, 1.6rem) 0;
+}
+.portfolio .portfolio-confirmation .portfolio-confirmation-prompt {
+  margin: 0;
+  max-inline-size: 100%;
+  font: 700 clamp(1.02rem, 3.4vw, 1.16rem)/1.45 "Plus Jakarta Sans", system-ui, sans-serif;
+  font-style: normal;
+  letter-spacing: -.012em;
+}
+.portfolio-confirmation .portfolio-slanted-actions {
+  grid-template-columns: .9fr 1.1fr;
+  margin: clamp(1.15rem, 4vw, 1.5rem) clamp(1.15rem, 5vw, 1.6rem) clamp(1.25rem, 4vw, 1.55rem);
+}
+.portfolio-confirmation-arrow {
+  display: block;
+  flex: none;
+  line-height: 1.35;
+}
 .portfolio-menu[data-placement="right"] {
   position: fixed;
   inset: 0 0 0 auto;
@@ -237,9 +345,18 @@
 .portfolio-menu[data-placement="right"][open] {
   animation: portfolio-slide-in 410ms var(--site-ease) both;
 }
+.portfolio .portfolio-menu.portfolio-resume {
+  --resume-panel-padding: clamp(.9rem, 2vw, 1.375rem);
+  container: resume-panel / inline-size;
+  inset-block: .75rem;
+  block-size: auto;
+  padding: 0;
+  border-radius: 2.75rem 0 0;
+  overflow: auto;
+}
 .portfolio-resume[open] {
   display: grid;
-  grid-template-rows: minmax(8rem, 1fr) auto;
+  grid-template-rows: auto minmax(10.75rem, 1fr) auto;
 }
 @keyframes portfolio-slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
 .portfolio-fullscreen > header {
@@ -248,33 +365,61 @@
   align-items: center;
   gap: 1rem;
 }
-.portfolio-resume-close[data-emphasis="primary"] {
+.portfolio-resume-header {
+  position: relative;
+  isolation: isolate;
+  padding-block: max(.125rem, env(safe-area-inset-top)) .125rem;
+  padding-inline: max(var(--resume-panel-padding), env(safe-area-inset-left))
+    max(calc(var(--resume-panel-padding) - .25rem), env(safe-area-inset-right));
+}
+.portfolio-resume-header::before {
+  /* The printer stage overlays the curved continuation of the banner. */
+  content: "";
   position: absolute;
-  inset: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) auto auto;
-  z-index: 1;
+  inset: 0 0 calc(-1 * clamp(3.625rem, 6.67vw, 5.75rem));
+  z-index: -1;
+  border-end-end-radius: 3rem;
+  background: inherit;
+  pointer-events: none;
+}
+.portfolio-resume-header .portfolio-menu-star { inline-size: 1.75rem; }
+.portfolio-resume-close {
+  position: relative;
   display: grid;
   place-items: center;
   inline-size: 44px;
   block-size: 44px;
   padding: 0;
-  border-radius: 50%;
-  font: 600 1.4rem/1 system-ui, sans-serif;
+  border-radius: .5rem 1.25rem;
+  font: 600 1.15rem/1 system-ui, sans-serif;
 }
-.portfolio-resume-close:hover { background: color-mix(in srgb, var(--menu-accent) 12%, var(--menu-primary)); }
+.portfolio-resume-close::before {
+  content: "";
+  position: absolute;
+  inset: .3rem;
+  border: 1px solid currentColor;
+  border-radius: .35rem 1.05rem;
+  pointer-events: none;
+}
+.portfolio-resume-close:hover::before { background: color-mix(in srgb, currentColor 12%, transparent); }
+.portfolio-resume-close:focus-visible { outline-offset: -2px; }
 .portfolio-printer-area {
+  position: relative;
   container-type: size;
   display: grid;
   place-items: start center;
   min-inline-size: 0;
+  margin-inline: max(.6rem, env(safe-area-inset-left)) max(.6rem, env(safe-area-inset-right));
 }
 .portfolio-printer {
+  --printer-aspect: calc(5 / 7.05);
   position: relative;
-  inline-size: min(100cqw, 66.225cqh);
-  aspect-ratio: 5 / 7.55;
+  inline-size: min(100cqw, calc(100cqh * var(--printer-aspect)));
+  aspect-ratio: var(--printer-aspect);
 }
 .portfolio-printer-trigger {
   position: absolute;
-  inset: 1% 4% auto;
+  inset: 0 4% auto;
   block-size: max(12%, 44px);
   padding: 0;
   border: 0;
@@ -285,10 +430,10 @@
 /* Tracks the settled sheet pose in ResumePrinterModel. */
 .portfolio-printer-paper {
   position: absolute;
-  left: 54%;
-  top: 65.6954%;
+  left: 50%;
+  top: 54.4681%;
   inline-size: 63.2%;
-  block-size: 57.6159%;
+  block-size: 61.7021%;
   padding: 0;
   border: 0;
   border-radius: .1rem;
@@ -307,13 +452,43 @@
   pointer-events: none;
 }
 .portfolio-resume-footer {
-  min-block-size: 4.2rem;
-  padding-block-start: .35rem;
-  font-size: .89rem;
-  line-height: 1.5;
+  box-sizing: border-box;
+  min-block-size: 7.65rem;
+  padding-block: .875rem max(1.375rem, env(safe-area-inset-bottom));
+  padding-inline: max(var(--resume-panel-padding), env(safe-area-inset-left))
+    max(var(--resume-panel-padding), env(safe-area-inset-right));
+  border-block-start: 1px solid var(--menu-accent);
+  line-height: 1.25;
 }
 .portfolio-resume-footer p { margin: 0; font-weight: 650; }
-.portfolio-resume-actions { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; align-items: center; margin-block-start: .85rem; }
+.portfolio-resume-footer p[data-printed] { font-size: 1.4rem; }
+.portfolio-resume-actions {
+  --menu-action-padding: .2rem;
+  --menu-action-slant: .9rem;
+  margin-block-start: .85rem;
+}
+.portfolio .portfolio-resume-actions .portfolio-menu-action {
+  gap: .25em;
+  min-block-size: 44px;
+  font-size: .75rem;
+}
+.portfolio-menu-action-icon {
+  flex: none;
+  inline-size: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@container resume-panel (max-width: 16.75rem) {
+  .portfolio-resume-footer { min-block-size: 11.1rem; }
+  .portfolio-resume-actions {
+    --menu-action-slant: 0px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .portfolio .portfolio-resume-actions .portfolio-menu-action:is(:first-child, :last-child) { border-radius: .2rem; }
+}
 .portfolio-fullscreen {
   position: fixed;
   inset: 0;
@@ -446,9 +621,11 @@
 
 @media (max-width: 767px) {
   .portfolio-menu[data-placement="right"] { inline-size: 100%; }
+  .portfolio .portfolio-menu.portfolio-resume { inset-block: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .portfolio-nav-actions button { transition: none; }
+  .portfolio-slanted-actions .portfolio-menu-action::before { transition: none; }
   .portfolio-menu[data-placement="right"][open] { animation: none; }
   .portfolio-resume-view[data-entering="true"],
   .portfolio-resume-view[data-entering="true"]::backdrop,

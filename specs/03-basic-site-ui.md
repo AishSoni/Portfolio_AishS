@@ -8,6 +8,8 @@ Follow the [design terminology](../design.md#71-overall-approach). **In-site UI*
 
 Use the [in-site UI palette](../design.md#46-ui-palettes) for both loader surfaces, the résumé panel controls, and the cursor over device glass. Use the in-world UI palette for graphics rendered on a screen or projection and for interaction highlights drawn on the scene. The 3D résumé printer is a physical prop; its materials, indicator light, printed sheet and fallback silhouette stay outside both UI palettes.
 
+Use the [Atomic Space Age design direction](../design.md#77-atomic-space-age-in-site-ui) for focused in-site menus. The Contact confirmation and Résumé sidebar are the reference implementations.
+
 Use the Base client shell to coordinate visibility and input. Put **each section's in-site UI in its own `.tsx` file** as that section is implemented. Give each distinct shared in-site UI its own `.tsx` file as well, with both the portfolio and gallery loaders as their own components. The page and client shell assemble these components; they do not contain their markup. Keep display composition, raycasting, and physical control animation outside the in-site components. If a transition connects the two interfaces, the section spec names the source and destination and defines when input passes between them.
 
 ```text
@@ -38,6 +40,9 @@ src/
       StartupFailure.tsx            # portfolio failsafe outside the canvas
       Navbar.tsx
       SiteMenu.tsx                  # shared centered and right-side modal menus
+      MenuStar.tsx                  # decorative eight-ray starburst
+      RolloverLabel.tsx              # shared hover label treatment
+      portfolio-ui.css               # shared leaf, banner and slanted action styles
       ConfirmationDialog.tsx
       ResumePanel.tsx
       ResumePrinter.tsx
@@ -107,31 +112,33 @@ Each button individually goes to 100% on hover or keyboard focus. On hover, roll
 
 **Contact** opens the shared confirmation dialogue. While it is open, hold the current pose through the rail controller and do not queue new travel input. Cancel leaves camera, section, and selection unchanged. Confirm issues a single request for the Contact bypass; Spec 10 implements continuous travel along the remaining rail at its distinct speed, without activating intermediate stops or showing the crossroads choice. Spec 03 provides the UI and command boundary. Do not substitute a jump to Contact before the bypass exists.
 
-`ConfirmationDialog.tsx` owns the explicit Confirm and Cancel actions. It is distinct from `Dialogue.tsx`, which displays copy for object interactions.
+`ConfirmationDialog.tsx` shows **Let's Talk** as the heading on the left of the amber banner, with the starburst on the right. The cream body contains the prompt and paired actions: mint **Go Back** on the left with a back arrow and gold **Contact Now** on the right with a forward arrow. **Go Back** receives initial focus; Escape follows the same cancel behavior. Keep the visible heading and prompt associated with the dialog's accessible name and description. Use `Dialogue.tsx` separately for display-only object copy.
 
 ### Shared in-site menus
 
-Reuse `SiteMenu.tsx` for centered menus such as Contact and right-side menus such as Résumé. It owns modal focus and dismissal, and blurs and dims the full viewport behind the menu while keeping the menu itself sharp. The three menu color roles come from the in-site palette:
+Reuse `SiteMenu.tsx` for centered menus such as Contact and right-side menus such as Résumé. It provides modal focus and Escape handling. Menu styles blur and dim the full viewport behind the menu while keeping the menu itself sharp. Build the shared Atomic Space Age appearance with these pieces:
 
-| Role | Default | Use |
+| Shared piece | Where it lives | Use |
 | --- | --- | --- |
-| Primary | `in-site.text-inverse` (off-white) | Menu surface |
-| Secondary | `in-site.text-strong` (black) | Text, action labels and icons; also the source for backdrop dimming |
-| Accent | Blend `in-site.text-strong` and `in-site.surface-highlight` (dark grey) | Thin visible border around the menu and its outlined controls, and keyboard focus outlines |
+| Leaf surface and banner | `portfolio-menu-leaf` and `portfolio-menu-banner` in `portfolio-ui.css` | Cream surface, dark text, amber banner and the in-site focus colour. The centered dialog and sidebar set their own radii to fit their placement. |
+| Starburst | `MenuStar.tsx` | Decorative eight-ray mark, sized to the banner. Hide it from assistive technology. |
+| Paired actions | `portfolio-slanted-actions` and `portfolio-menu-action` in `portfolio-ui.css` | Two filled actions with lightly rounded upright outer edges and sharp diagonal inner edges. `data-emphasis="primary"` selects gold; the other action uses mint. Shape follows position, so either side can be primary. |
+| Rollover labels | `RolloverLabel.tsx` | Reuse the navbar's staggered letter rollover on hover for buttons and links. Keep visible labels still under reduced motion and give each control a stable accessible name. |
 
-Keep secondary actions unboxed. Text actions reuse the navbar's staggered letter rollover on hover, including links; reduced motion keeps the labels still. Contact outlines **Confirm** and leaves **Cancel** unboxed.
+Keep keyboard focus visible on both fills and any icon-only controls. Use the shared styles from each menu rather than redrawing the star or action shapes locally.
 
 ## 5. Résumé panel and printer
 
-Open an in-site panel that slides in from the **right**, **25% of the viewport width on desktop** and **the full viewport on mobile**. The 3D printer lives inside that panel. On mobile use the ordinary one-Back full-screen behavior. A desktop side panel is not a full-screen history step. Restore focus to Résumé when the panel closes.
+Open an in-site panel that slides in from the **right**, **25% of the viewport width on desktop** with a small top and bottom inset, and **the full viewport on mobile**. On mobile use the ordinary one-Back full-screen behavior. A desktop side panel is not a full-screen history step. Restore focus to Résumé when the panel closes.
 
-Use the shared in-site menu appearance and backdrop. Give the circular Close control and **View PDF** the accent border, and leave **Download PDF** unboxed. Both PDF actions use the shared text rollover. The printer's physical materials are independent of the menu colors.
+Place the starburst at the left of the amber leaf header and an outlined **×** at the right. The close control has asymmetric corners, receives initial focus, and is named **Close résumé**. Place the printer across the amber area below those controls, above the cream preview. Separate the footer from the preview with a fine divider. Keep the printer's physical materials independent of the menu colours.
 
-1. Show a 3D printer prop as the actionable object. Opening the panel does not print.
-2. On activation, visibly feed paper out of the printer over approximately 3–4 seconds. A second activation during the animation must not start another print.
-3. Once the print finishes, show separate **View** and **Download** actions for the résumé. If View opens another full-screen view on `/`, it uses the normal one-Back return to the panel.
+1. Show the 3D printer as the actionable object and invite the visitor to activate it in the footer. Opening the panel does not print.
+2. On activation, show **Printing** in the footer and feed out the paper over about 3.6 seconds. A second activation must not restart the animation. With reduced motion, reveal the finished state without the feed animation.
+3. Once printing finishes, settle the first-page preview at a slight clockwise angle below the printer. Show **Here you go!** above gold **View PDF** on the left and mint **Download PDF** on the right, with distinct view and download icons. Stack the actions if the panel is too narrow to keep the labels readable.
+4. Both the preview sheet and **View PDF** open the PDF viewer. Closing the viewer returns to the panel. **Download PDF** downloads the same document.
 
-**Asset needed:** the final printer model. If it has not been supplied, use a cuboid stand-in with an explicit paper exit point so the paper animation and controls can be kept when the model is swapped. Keep the real model as an outstanding asset, and use the actual résumé document for View and Download once supplied. This interaction does not depend on audio.
+**Asset needed:** the final printer model. Keep the stand-in's explicit paper exit point so the animation and controls can be retained when it is replaced. The preview and PDF actions use the published résumé document. This interaction does not depend on audio.
 
 ## 6. Object dialogue and cursors
 
@@ -158,8 +165,8 @@ Set up a minimal validated content collection for editable text and one for writ
 
 1. Open `/` and a valid section hash cold. Verify readiness drives each entrance, hash entry starts directly at its stop, and refresh does not reopen full-screen content. On plain `/`, check that the charcoal stage, centred `As`, seven-ribbon staggered waves and closing retraction run in that order, including on a warm cached load; the `As` and its keyline must stay legible over every ribbon. Confirm the ribbons relay without touching or overtaking an older wave, the outer bands clear before the centre stub, and readiness never shows a fill or percentage. After the solo hold, verify the `As` lands exactly on the real navbar mark with no jump or flicker as the stage fades to the scene and the other navbar controls fade in. Replay the full sequence with the dev `Q` shortcut, check a direct hash skips ribbons, and check reduced motion skips ribbon waves and monogram travel. Check that the main route never requests the gallery loader or its logo media. Test the gallery loader component independently before its route is connected.
 2. Use a test view to exercise one-Back close, the two-Back photo mode, restoration of pose and selection, and suspension of the render loop while a flat view is active. Verify the hash does not change and no exit prompt appears when closing a view. Check the exit confirmation and cancellation in supported browsers with the dev flag off, and verify that the prompt is skipped with it on. Recheck the gallery return with Spec 10.
-3. Verify navbar contents and stop opacities during forward and reverse travel, and hover/focus behavior even at full opacity. Check that the `As` link preserves the current hash and view. Check both menus share the three color roles, full-viewport backdrop blur, outlined primary actions and rollover behavior. Check Contact cancel leaves the journey untouched and Confirm emits only one request.
-4. Verify the printer sequence, View and Download, and the desktop/mobile panel widths. Check mobile Back returns to the originating view. Verify the selection cursor clears when an overlay or panel takes input and display-only dialogues add no actions or history steps.
+3. Verify navbar contents and stop opacities during forward and reverse travel, and hover/focus behavior even at full opacity. Check that the `As` link preserves the current hash and view. Check that both menus share the leaf styling, starburst, full-viewport backdrop blur, gold/mint fills and diagonal action edges. Verify that rollover labels stay still under reduced motion. Verify **Let's Talk** sits in the amber banner, **Go Back** leaves the journey untouched, and **Contact Now** emits only one request.
+4. Verify the printer sequence and reduced-motion finish, the angled preview, and both PDF actions. Check the desktop inset and mobile full-screen layout, with no clipped labels at narrow widths. Verify the PDF viewer returns to the panel and mobile Back closes the panel and restores focus to Résumé. Verify the selection cursor clears when an overlay or panel takes input and display-only dialogues add no actions or history steps.
 5. Edit a content fixture and verify the intended UI reads the change. Check that opening a write-up loads only its published body and that no body ships with the initial portfolio. Verify that recognized crawler and AI-agent requests to `/` receive all published write-ups as raw HTML, with no drafts, scripts, or 3D startup. With dev mode off, confirm `Q` is inactive.
 6. Open `/` with WebGL unavailable and confirm the failsafe appears and both links work. Then fail a required startup asset on a direct section entry, restore it, and check that Retry opens the requested stop without changing the history. Confirm the failsafe stays hidden during a successful load.
 7. Check cursor hotspot alignment and hover/press feedback over scenery, actionable objects, and interactive glass. Verify the pointer stays visible if an image fails to load, text remains selectable with the native text cursor, and disabling the optional set leaves in-world selection feedback intact. Check touch and keyboard interactions independently.

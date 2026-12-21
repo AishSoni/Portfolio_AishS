@@ -26,6 +26,6 @@ Scroll moves the visitor along the portfolio path. Each stop has its own framing
 
 Notes:
 
-1. The persistent résumé button and its side panel belong to the in-site UI. The panel contains a 3D printer that takes about 3–4 seconds to feed out paper before showing View and Download. See [Basic Site UI](specs/03-basic-site-ui.md#4-navbar-and-confirmation) for when the button appears and at what opacity.
+1. The persistent résumé button opens an [Atomic Space Age sidebar](specs/03-basic-site-ui.md#5-résumé-panel-and-printer) with an amber header, a cream preview and slanted PDF actions. Activate the 3D printer to feed out the résumé in about 3–4 seconds, then select **View PDF** or **Download PDF**. See [Navbar and confirmation](specs/03-basic-site-ui.md#4-navbar-and-confirmation) for when the button appears and at what opacity.
 
 Tech Stack: Next.js (app router), React Three Fiber, Three.js, WebGL, Zustand, Velite + MDX, Zustand, Sanity CMS, r3f-perf, Spector.js
