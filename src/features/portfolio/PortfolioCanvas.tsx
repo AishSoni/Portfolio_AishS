@@ -50,6 +50,8 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
     let failed = false;
     let needsValidation = true;
     let hasValidatedFrame = false;
+    let compilation: { cel: boolean; baked: boolean; finished: boolean } | undefined;
+    let lastDraw: { settings: typeof session.settings; size: RootState["size"]; dpr: number } | undefined;
     let lastTravelProgress = rail.progress;
     let travelPending = false;
     let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -134,10 +136,19 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
         if (viewport.dpr !== pacing.dpr) setDpr(pacing.dpr);
         const usingBaked = settings.bakedLighting && loading.prepareLighting(gl);
         if (validating && settings.bakedLighting && loading.initialBaked && !usingBaked) return;
-        if (loading.lighting) {
-          loading.lighting.lampGain.value = settings.bakedLightingTuning.lampGain;
-          loading.lighting.apply(usingBaked);
+        if (validating && gl.extensions.has("KHR_parallel_shader_compile")) {
+          if (compilation?.cel !== settings.cel || compilation.baked !== usingBaked) {
+            loading.lighting?.apply(usingBaked);
+            compilation = { cel: settings.cel, baked: usingBaked, finished: false };
+            const pending = compilation;
+            // Let the driver compile the world shaders before the first draw needs their uniforms.
+            void pipeline.compileWorld(session.assets.scene, camera, settings).then(() => {
+              pending.finished = true;
+            });
+          }
+          if (!compilation.finished) return;
         }
+        const lightingFirstUse = usingBaked && loading.status("baked-lighting") === "prepared";
         let warm = false;
         let kioskError: unknown;
         if (preparingKiosk) {
@@ -146,6 +157,16 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
           } catch (error) {
             kioskError = error;
           }
+        }
+        // While the loader owns input, keep the last composited image for its fade.
+        // Keep advancing texture uploads, but redraw only when something can change.
+        const { loaderCleared, returning } = store.getState();
+        if (!loaderCleared && !validating && !warm && !kioskError && !lightingFirstUse &&
+          !returning && !observer && !session.benchmarking && lastTravelProgress === rail.progress &&
+          lastDraw?.settings === settings && lastDraw.size === size && lastDraw.dpr === pacing.dpr) return;
+        if (loading.lighting) {
+          loading.lighting.lampGain.value = settings.bakedLightingTuning.lampGain;
+          loading.lighting.apply(usingBaked);
         }
         if (!validating) observer?.beforeFrame();
         if (!mobile.matches && rail.kioskCloseup) rail.resetKiosk();
@@ -174,7 +195,6 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
         const copyMix = mobile.matches ? rail.kioskHandoff : 1;
         if (atKiosk && session.acceptsWorldInput) kiosk?.step(elapsedMs / 1000);
         const frame: { counters?: RenderCounters } = {};
-        const lightingFirstUse = usingBaked && loading.status("baked-lighting") === "prepared";
         if (validating) loading.record({ type: "renderer-start", group: "world" });
         renderFrame.current = () => {
           frame.counters = pipeline.render(session.assets.scene, camera, settings, observer?.measure, () => {
@@ -198,6 +218,7 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
         advance(now / 1000, !!observer);
         const { counters } = frame;
         if (context.isContextLost()) return;
+        lastDraw = { settings, size, dpr: pacing.dpr };
         if (kioskError) {
           console.error("[Portfolio] Could not prepare the kiosk.", kioskError);
           loading.failed("kiosk-portraits");
@@ -237,9 +258,9 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
         } else if (store.getState().section !== rail.section) {
           store.setState({ section: rail.section });
         }
-        const returning = store.getState().returning;
-        if (returning) session.finishReturn();
-        if (!returning && session.acceptsWorldInput) {
+        const finishingReturn = store.getState().returning;
+        if (finishingReturn) session.finishReturn();
+        if (!finishingReturn && session.acceptsWorldInput) {
           travelPending ||= lastTravelProgress !== rail.progress || !rail.settled;
           if (travelPending && rail.settled) {
             session.journey?.settle(rail.section);
@@ -314,6 +335,7 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
       if (diagnostics) console.info(`[Portfolio WebGL #${attempt}] Context restored; validating a new frame.`);
       clearTimeout(timeout);
       pipeline = createPipeline(gl, session.assets.aoStrength);
+      compilation = undefined;
       needsValidation = true;
       gpu = true;
       syncVisibility();

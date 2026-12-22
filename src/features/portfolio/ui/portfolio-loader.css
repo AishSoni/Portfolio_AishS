@@ -37,12 +37,17 @@
   pointer-events: none;
 }
 
+.portfolio-loader-ribbons canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
 /* Entrance wrapper for the monogram. Ribbons always sit behind this layer. */
 .portfolio-loader-lift {
   position: relative;
   z-index: 2;
   opacity: 0;
-  will-change: transform, opacity;
 }
 
 .portfolio-loader-mark {
@@ -58,7 +63,6 @@
   display: grid;
   place-items: center;
   transform-origin: 0 0;
-  will-change: transform, opacity;
 }
 
 .portfolio-loader-outline,
@@ -73,7 +77,8 @@
 
 .portfolio-loader-glyph { color: inherit; }
 
-@media (prefers-reduced-motion: reduce) {
-  .portfolio-loader-lift,
-  .portfolio-loader-glyph-stack { will-change: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-loader-screen[data-phase="handoff"] .portfolio-loader-glyph-stack {
+    will-change: transform, opacity;
+  }
 }

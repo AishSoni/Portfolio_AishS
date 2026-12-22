@@ -25,24 +25,36 @@ export function createPipeline(gl: WebGLRenderer, aoStrength: { value: number })
   let post: ReturnType<typeof createPostPasses> | undefined;
   const buffer = new Vector2();
 
+  function prepareTargets(settings: RenderSettings, bloom: boolean) {
+    gl.getDrawingBufferSize(buffer);
+    if (!settings.cel) return null;
+    targets ??= createTargets();
+    targets.resize(buffer.x, buffer.y, bloom);
+    return targets.world;
+  }
+
   return {
+    compileWorld(scene: Scene, camera: PerspectiveCamera, settings: RenderSettings) {
+      const previous = gl.getRenderTarget();
+      gl.setRenderTarget(prepareTargets(settings, activePostEffects(settings).bloom));
+      try {
+        return gl.compileAsync(scene, camera);
+      } finally {
+        gl.setRenderTarget(previous);
+      }
+    },
     render(scene: Scene, camera: PerspectiveCamera, settings: RenderSettings,
       measure?: MeasurePass, beforeWorld?: () => void,
     ): RenderCounters | undefined {
       const collect = !!measure;
       gl.info.autoReset = !collect;
       if (collect) gl.info.reset();
-      gl.getDrawingBufferSize(buffer);
       aoStrength.value = settings.cel ? settings.celTuning.aoStrength : 1;
       const { bloom, orton, vignette } = activePostEffects(settings);
       if (!orton) post?.disposeOrton();
       if (!vignette) post?.disposeVignette();
-      if (settings.cel) {
-        targets ??= createTargets();
-        post ??= createPostPasses(targets);
-        targets.resize(buffer.x, buffer.y, bloom);
-      }
-      const worldTarget = settings.cel ? targets!.world : null;
+      const worldTarget = prepareTargets(settings, bloom);
+      if (worldTarget) post ??= createPostPasses(targets!);
       beforeWorld?.();
       const priorDraws = collect ? gl.info.render.calls : 0;
       const priorTriangles = collect ? gl.info.render.triangles : 0;

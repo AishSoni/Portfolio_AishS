@@ -3,17 +3,13 @@
 import { useEffect, useRef } from "react";
 import PortfolioMark from "./PortfolioMark";
 import {
+  RIBBON_BANDS,
   RIBBON_MIN_LEAD,
   RIBBON_SHOULDER,
-  RIBBON_TOP_SPREAD,
   easeRibbon,
   ribbonFieldEnd,
-  ribbonLayout,
-  ribbonSegmentsAt,
-  ribbonTopSpread,
-  ribbonXAtY,
-  type RibbonBandLayout,
 } from "./portfolio-ribbons";
+import { startRibbonCanvas } from "./ribbon-canvas-host";
 import "./portfolio-loader.css";
 
 const TIMING = {
@@ -35,7 +31,6 @@ const MAX_PIXEL_RATIO = 2;
 type Phase = "boot" | "intro" | "idle" | "ribbons" | "closing" | "hold" | "handoff" | "done";
 
 export interface PortfolioLoaderState {
-  progress: number;
   ready: boolean;
   direct: boolean;
 }
@@ -72,13 +67,12 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void,
   const outline = find<HTMLElement>(".portfolio-loader-outline");
   const glyph = find<HTMLElement>(".portfolio-loader-glyph");
   const backdrop = find<HTMLElement>(".portfolio-loader-backdrop");
-  const canvas = find<HTMLCanvasElement>(".portfolio-loader-ribbons");
-  const context = canvas.getContext("2d");
+  const ribbonHost = find<HTMLElement>(".portfolio-loader-ribbons");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const frames = new Set<number>();
   const timeouts = new Set<ReturnType<typeof setTimeout>>();
-  let state: PortfolioLoaderState = { progress: 0, ready: false, direct: false };
+  let state: PortfolioLoaderState = { ready: false, direct: false };
   let phase: Phase = "boot";
   let active = true;
   let handoffStarted = false;
@@ -86,15 +80,8 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void,
   let closingDone = false;
   let closingTimeout: ReturnType<typeof setTimeout> | undefined;
   let ribbonEpoch = 0;
-  let ribbonFrame = 0;
+  let ribbons: ReturnType<typeof startRibbonCanvas> | undefined;
   let introAnimation: Animation | undefined;
-  let width = 1;
-  let height = 1;
-  let pixelRatio = 1;
-  let layout: RibbonBandLayout[] = [];
-  let ribbonColors: string[] = [];
-  let shoulder = RIBBON_SHOULDER;
-  let topSpread = RIBBON_TOP_SPREAD;
 
   // Clear inline styles left by a previous effect run (React Strict Mode mounts twice).
   root.dataset.phase = "boot";
@@ -125,75 +112,24 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void,
 
   // --- Ribbon canvas ---------------------------------------------------------
 
-  function sizeCanvas() {
-    const bounds = root.getBoundingClientRect();
-    width = Math.max(1, Math.round(bounds.width || innerWidth || 1));
-    height = Math.max(1, Math.round(bounds.height || innerHeight || 1));
-    pixelRatio = Math.min(MAX_PIXEL_RATIO, Math.max(1, window.devicePixelRatio || 1));
-    const backingWidth = Math.round(width * pixelRatio);
-    const backingHeight = Math.round(height * pixelRatio);
-    if (canvas.width !== backingWidth || canvas.height !== backingHeight) {
-      canvas.width = backingWidth;
-      canvas.height = backingHeight;
-    }
-    if (context) context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    layout = ribbonLayout(width, height);
-    topSpread = ribbonTopSpread(width, height);
-    const styles = getComputedStyle(root);
-    ribbonColors = layout.map((band) => styles.getPropertyValue(`--portfolio-ribbon-${band.slot}`).trim());
-  }
-
-  /** Anchor the start of the ribbon flare to the bottom of the monogram. */
-  function measureShoulder() {
+  function ribbonSize() {
     const bounds = root.getBoundingClientRect();
     const mark = glyph.getBoundingClientRect();
-    if (!bounds.height || !mark.height) return RIBBON_SHOULDER;
-    const bottom = (mark.bottom - bounds.top) / bounds.height;
-    return Math.min(0.82, Math.max(0.42, bottom + 0.012));
-  }
-
-  function clearRibbons() {
-    if (context) context.clearRect(0, 0, width, height);
-  }
-
-  function drawRibbons(time: number, closeAt?: number) {
-    if (!context) return;
-    context.clearRect(0, 0, width, height);
-    const segments = ribbonSegmentsAt(Math.max(0, time), closeAt);
-    for (const segment of segments) {
-      const band = layout[segment.band];
-      const color = ribbonColors[segment.band];
-      if (!band || !color) continue;
-      const steps = Math.max(10, Math.min(64, Math.ceil((segment.tail - segment.head) * 58)));
-      context.beginPath();
-      for (let step = 0; step <= steps; step++) {
-        const y = segment.head + (segment.tail - segment.head) * (step / steps);
-        const x = ribbonXAtY(band.left, y, shoulder, topSpread) * width;
-        if (step === 0) context.moveTo(x, y * height);
-        else context.lineTo(x, y * height);
-      }
-      for (let step = steps; step >= 0; step--) {
-        const y = segment.head + (segment.tail - segment.head) * (step / steps);
-        context.lineTo(ribbonXAtY(band.right, y, shoulder, topSpread) * width, y * height);
-      }
-      context.closePath();
-      context.fillStyle = color;
-      context.fill();
-    }
+    const styles = getComputedStyle(root);
+    // Anchor the flare to the bottom of the monogram.
+    const shoulder = bounds.height && mark.height
+      ? Math.min(0.82, Math.max(0.42, (mark.bottom - bounds.top) / bounds.height + 0.012))
+      : RIBBON_SHOULDER;
+    return {
+      width: Math.max(1, Math.round(bounds.width || innerWidth || 1)),
+      height: Math.max(1, Math.round(bounds.height || innerHeight || 1)),
+      pixelRatio: Math.min(MAX_PIXEL_RATIO, Math.max(1, window.devicePixelRatio || 1)),
+      shoulder,
+      colors: RIBBON_BANDS.map((band) => styles.getPropertyValue(`--portfolio-ribbon-${band.slot}`).trim()),
+    };
   }
 
   const ribbonTime = () => (performance.now() - ribbonEpoch) / 1000;
-
-  function ribbonTick(now: number) {
-    if (!active || closingDone) return;
-    const time = Math.max(0, (now - ribbonEpoch) / 1000);
-    if (closingAt !== undefined && time >= ribbonFieldEnd(closingAt) - 1e-6) {
-      void finishRibbons();
-      return;
-    }
-    drawRibbons(time, closingAt);
-    ribbonFrame = requestAnimationFrame(ribbonTick);
-  }
 
   function clearClosingTimeout() {
     if (closingTimeout === undefined) return;
@@ -203,13 +139,11 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void,
   }
 
   function startRibbons() {
-    shoulder = measureShoulder();
-    sizeCanvas();
+    const size = ribbonSize();
     phase = "ribbons";
     root.dataset.phase = "ribbons";
     ribbonEpoch = performance.now();
-    drawRibbons(0);
-    ribbonFrame = requestAnimationFrame(ribbonTick);
+    ribbons = startRibbonCanvas(ribbonHost, size, ribbonEpoch, () => void finishRibbons());
   }
 
   function requestClose() {
@@ -217,6 +151,7 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void,
     const now = ribbonTime();
     const closeAt = Math.max(RIBBON_MIN_LEAD, now + TIMING.readyGrace);
     closingAt = closeAt;
+    ribbons?.close(closeAt);
     phase = "closing";
     root.dataset.phase = "closing";
     const remaining = Math.max(0, (ribbonFieldEnd(closeAt) - now) * 1000);
@@ -234,11 +169,8 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void,
     if (!active || closingDone || closingAt === undefined) return;
     closingDone = true;
     clearClosingTimeout();
-    if (ribbonFrame) {
-      cancelAnimationFrame(ribbonFrame);
-      ribbonFrame = 0;
-    }
-    clearRibbons();
+    ribbons?.dispose();
+    ribbons = undefined;
     if (phase !== "closing") return;
     phase = "hold";
     root.dataset.phase = "hold";
@@ -364,7 +296,6 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void,
   }
 
   async function boot() {
-    sizeCanvas();
     await Promise.race([
       document.fonts?.load('700 32px "Fraunces"', "As").catch(() => undefined),
       later(TIMING.fontFallback),
@@ -420,11 +351,7 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void,
   const onResize = () => {
     if (!active) return;
     if (phase === "ribbons" || phase === "closing") {
-      shoulder = measureShoulder();
-      sizeCanvas();
-      drawRibbons(ribbonTime(), closingAt);
-    } else if (phase !== "handoff" && phase !== "done") {
-      sizeCanvas();
+      ribbons?.resize(ribbonSize());
     }
   };
   addEventListener("resize", onResize);
@@ -433,8 +360,8 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void,
     if (!active) return;
     active = false;
     removeEventListener("resize", onResize);
-    if (ribbonFrame) cancelAnimationFrame(ribbonFrame);
-    ribbonFrame = 0;
+    ribbons?.dispose();
+    ribbons = undefined;
     clearClosingTimeout();
     for (const id of frames) cancelAnimationFrame(id);
     frames.clear();
@@ -448,16 +375,14 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void,
 
   return {
     update(next) {
-      const progress = Number.isFinite(next.progress) ? clamp01(next.progress) : 0;
-      state = { progress, ready: next.ready, direct: next.direct };
+      state = next;
       handleReady();
     },
     destroy,
   };
 }
 
-export default function PortfolioLoader({ progress, ready, direct = false, target, onFinished }: {
-  progress: number;
+export default function PortfolioLoader({ ready, direct = false, target, onFinished }: {
   ready: boolean;
   direct?: boolean;
   target?: () => TargetRect | null;
@@ -489,14 +414,14 @@ export default function PortfolioLoader({ progress, ready, direct = false, targe
   }, []);
 
   useEffect(() => {
-    controller.current?.update({ progress, ready, direct });
-  }, [progress, ready, direct]);
+    controller.current?.update({ ready, direct });
+  }, [ready, direct]);
 
   return (
     <div className="portfolio-loader portfolio-loader-screen" ref={root} data-phase="boot">
       <span className="portfolio-visually-hidden" role="status">Loading the portfolio…</span>
       <div className="portfolio-loader-backdrop" aria-hidden="true" />
-      <canvas className="portfolio-loader-ribbons" aria-hidden="true" />
+      <div className="portfolio-loader-ribbons" aria-hidden="true" />
       <div className="portfolio-loader-lift" aria-hidden="true">
         <div className="portfolio-loader-mark">
           <span className="portfolio-loader-glyph-stack">

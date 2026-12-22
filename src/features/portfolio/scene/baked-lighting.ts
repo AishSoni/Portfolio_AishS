@@ -1,10 +1,10 @@
 import { Mesh, MeshStandardMaterial, type DataTexture } from "three";
-import { EXRLoader } from "three/addons/loaders/EXRLoader.js";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { fetchAsset, loadJson } from "../loading/asset-requests";
 import type { LoadCoordinator } from "../loading/load-coordinator";
 import { bakedLightmapResolution, defaultBakedLighting } from "../render-preset-constants";
 import { prepareSurface, type BakedSurface } from "../rendering/shaders/surface";
+import { createLightmapDecoder } from "./decode-lightmap";
 import { assetBase, bakedLightmapUvAttributes } from "./scene-constants";
 
 type LightmapIndex = {
@@ -51,13 +51,14 @@ export async function loadBakedMaps(load: LoadCoordinator, indexPath: string | u
     throw new Error("Unsupported baked lighting index.");
   }
   const paths = new Set(Object.values(index.zones).flatMap(({ textures }) => [textures.sun, textures.lamps]));
-  const loader = new EXRLoader();
-  const entries = await Promise.all([...paths].map(async (path) => {
+  let decoder: ReturnType<typeof createLightmapDecoder> | undefined;
+  const jobs = [...paths].map(async (path) => {
     const url = assetBase + path;
     const texture = await load.asset(group, url, async () => {
       const buffer = await (await fetchAsset(url)).arrayBuffer();
-      return load.decode(group, url, () => {
-        const decoded = loader.createDataTexture(buffer);
+      return load.decode(group, url, async () => {
+        decoder ??= createLightmapDecoder();
+        const decoded = await decoder.decode(buffer);
         if (decoded.image.width !== index.resolution || decoded.image.height !== index.resolution) {
           decoded.dispose();
           throw new Error(`Unexpected baked lightmap resolution for ${path}.`);
@@ -66,7 +67,10 @@ export async function loadBakedMaps(load: LoadCoordinator, indexPath: string | u
       });
     });
     return [path, texture] as const;
-  }));
+  });
+  // Even if one lightmap fails, let the other cached requests finish before stopping their worker.
+  void Promise.allSettled(jobs).then(() => decoder?.dispose());
+  const entries = await Promise.all(jobs);
   return { index, textures: new Map<string, DataTexture>(entries) };
 }
 
