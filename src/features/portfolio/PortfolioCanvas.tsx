@@ -40,11 +40,21 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
     const canvas = gl.domElement;
     const context = gl.getContext();
     const { rail, store, loading } = session;
+    const fx = session.assets.worldFx;
     loading.invalidateRenderer();
     store.setState({ swipeReady: false });
     let display: KioskDisplay | undefined;
     let kiosk: KioskInteraction | undefined;
+    let bootSeen = false;
     let wasAtKiosk = session.atKiosk;
+    const pointer = (event: PointerEvent) => fx?.setPointer(
+      event.clientX / Math.max(1, innerWidth) * 2 - 1,
+      1 - event.clientY / Math.max(1, innerHeight) * 2,
+    );
+    const pointerReset = () => fx?.setPointer(0, 0);
+    window.addEventListener("pointermove", pointer, { passive: true });
+    document.documentElement.addEventListener("pointerleave", pointerReset);
+    window.addEventListener("blur", pointerReset);
     let pipeline = createPipeline(gl, session.assets.aoStrength);
     let gpu = true;
     let failed = false;
@@ -79,6 +89,7 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
       const { kioskVerticalHold, kioskSolarpunk } = store.getState();
       display = createKioskDisplay(gl, bindings, loading.portraits, copy, session.kioskEffect);
       display.warm(copyMix, kioskVerticalHold, kioskSolarpunk);
+      fx?.setScreenPower(display.glow);
       kiosk = createKioskInteraction(surface!, camera, foreground.map((model) => model.scene), bindings,
         () => session.atKiosk && session.acceptsWorldInput && store.getState().swipeReady && !document.hidden,
         () => display,
@@ -160,12 +171,16 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
             kioskError = error;
           }
         }
+        const reducedMotion = input.reducedMotion();
+        // Wind, dapples, and petals keep advancing, so the world redraws continuously unless motion is reduced.
+        const fxAnimated = !!fx && !reducedMotion;
         // While the loader owns input, keep the last composited image for its fade.
         // Keep advancing texture uploads, but redraw only when something can change.
         const { loaderCleared, returning } = store.getState();
         if (!loaderCleared && !validating && !warm && !kioskError && !lightingFirstUse &&
-          !returning && !observer && !session.benchmarking && lastTravelProgress === rail.progress &&
+          !returning && !observer && !session.benchmarking && !fxAnimated && lastTravelProgress === rail.progress &&
           lastDraw?.settings === settings && lastDraw.size === size && lastDraw.dpr === pacing.dpr) return;
+        fx?.advance(elapsedMs / 1000, reducedMotion);
         if (loading.lighting) {
           loading.lighting.lampGain.value = settings.bakedLightingTuning.lampGain;
           loading.lighting.apply(usingBaked);
@@ -173,7 +188,6 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
         if (!validating) observer?.beforeFrame();
         if (!mobile.matches && rail.kioskCloseup) rail.resetKiosk();
         const worldActive = session.acceptsWorldInput || session.benchmarking;
-        const reducedMotion = input.reducedMotion();
         if (!validating && worldActive) {
           const { speed, snapMargins } = session.camera;
           if (!rail.stepKiosk(elapsedMs / 1000, reducedMotion)) {
@@ -197,7 +211,9 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
         rail.apply(camera, session.camera.fovKeys, size.width / size.height,
           mobile.matches && atKiosk ? session.assets.kiosk.bounds : undefined);
         const copyMix = mobile.matches ? rail.kioskHandoff : 1;
-        if (atKiosk && session.acceptsWorldInput) kiosk?.step(elapsedMs / 1000, reducedMotion);
+        if (atKiosk && session.acceptsWorldInput) {
+          kiosk?.step(elapsedMs / 1000, reducedMotion, display?.ledPowers());
+        }
         const frame: { counters?: RenderCounters } = {};
         if (validating) loading.record({ type: "renderer-start", group: "world" });
         renderFrame.current = () => {
@@ -214,10 +230,16 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
                 disposeKiosk();
                 shaderError = false;
               }
-            } else if (atKiosk || leftKiosk) {
+            } else if (atKiosk || leftKiosk || display?.booting) {
               display?.render(elapsedMs / 1000, copyMix, session.kioskEffect, kioskVerticalHold, kioskSolarpunk,
                 kiosk?.disturbanceProgress ?? 1, atKiosk && worldActive && !reducedMotion, reducedMotion);
             }
+            // The first arrival powers the kiosk up once; later visits and context recovery skip straight to the lit state.
+            if (display && atKiosk && !bootSeen) {
+              display.beginBoot(reducedMotion);
+              bootSeen = true;
+            }
+            fx?.setScreenPower(display?.glow ?? 0.35);
           });
         };
         advance(now / 1000, !!observer);
@@ -363,6 +385,10 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
       input.dispose();
       disposeKiosk();
       pipeline.dispose();
+      window.removeEventListener("pointermove", pointer);
+      document.documentElement.removeEventListener("pointerleave", pointerReset);
+      window.removeEventListener("blur", pointerReset);
+      fx?.reset();
       session.syncVisibility = undefined;
       session.resetWorldInput = undefined;
       session.discardRailGesture = undefined;

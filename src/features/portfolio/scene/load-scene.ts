@@ -10,8 +10,11 @@ import { parseRail, type RailExport } from "../rail/rail";
 
 import { addLandscapeHaze, makeSky, skylineMaterial } from "../rendering/shaders/backdrop";
 import { prepareForeground, prepareSurface } from "../rendering/shaders/surface";
+import { createAirPetals } from "./air-petals";
 import { indexNodes, resolveBindings } from "./bindings";
+import { createKioskGlass } from "./kiosk-glass";
 import { bindKiosk } from "./kiosk-bindings";
+import { createWorldFx, measureScreenFrame, tagFoliage } from "./world-fx";
 import { mountKioskLabels } from "./kiosk-labels.in-world-ui";
 import { assetBase, foregroundModels, sceneLighting, sceneModels } from "./scene-constants";
 import type { BackdropExport, BindingExport, LightingExport, SkylineLayer } from "./scene-metadata";
@@ -90,9 +93,17 @@ export async function loadPortfolio(load: LoadCoordinator) {
   const foreground = loadedModels.slice(0, foregroundModels.length);
   const kiosk = bindKiosk(index, bindings);
   mountKioskLabels(index);
-  const aoStrength = prepareForeground(foreground.map((model) => model.scene));
+  scene.updateMatrixWorld(true);
+  const worldFx = createWorldFx();
+  worldFx.orientSun(direction);
+  worldFx.setScreen(measureScreenFrame(kiosk.screen));
+  const foliageRoots = foreground.map((model) => model.scene);
+  for (const root of foliageRoots) tagFoliage(root);
+  const glass = createKioskGlass(scene, kiosk, worldFx);
+  const petals = createAirPetals(scene, worldFx);
+  const aoStrength = prepareForeground(foliageRoots, worldFx);
   prepareSurface(kiosk.display, aoStrength);
-  return { scene, rail, bindings, aoStrength, foreground, kiosk };
+  return { scene, rail, bindings, aoStrength, foreground, kiosk, worldFx, glass, petals };
 }
 
 export type PortfolioAssets = Awaited<ReturnType<typeof loadPortfolio>>;

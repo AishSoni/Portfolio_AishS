@@ -21,6 +21,7 @@ import KioskControls from "./KioskControls";
 import PresetSave from "./PresetSave";
 import SettingRow from "./SettingRow";
 import ShaderControls from "./ShaderControls";
+import WorldFxControls from "./WorldFxControls";
 import { createBenchmark, type BenchmarkState } from "./benchmark";
 import { summarizeFrameIntervals } from "./frame-metrics";
 import { armLoadBenchmark, saveLoadingStrategy, type LoadCapture, type LoadConditions, type LoadRunMode } from "./load-benchmark";
@@ -339,6 +340,14 @@ export default function PerformanceDashboard({ session, loadCapture }: { session
           )}
           save={<PresetSave kind="camera" name={cameraPreset} value={() => session.camera} onSaved={setSavedCameraPresets} />} />
         <KioskControls session={session} canTune={canUse} />
+        <WorldFxControls
+          settings={settings.attributes}
+          saved={savedSettings.attributes}
+          update={(change) => update({ attributes: { ...settings.attributes, ...change } })}
+          canTune={canUse}
+          save={<PresetSave kind="graphics" name={preset} value={() => toRenderPreset(session.settings)}
+            onSaved={setSavedPresets} />}
+        />
       </aside>
       <aside className="perf-right" aria-label="Portfolio performance tools">
         <FrameTimeGraph samples={samples} fps={targetFps} running={status === "ready"} />

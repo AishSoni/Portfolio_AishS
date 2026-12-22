@@ -177,7 +177,7 @@ export function createKioskInteraction(
         object.position.copy(rest);
       });
     },
-    step(seconds: number, reducedMotion: boolean) {
+    step(seconds: number, reducedMotion: boolean, ledOverride?: [number, number, number]) {
       bindings.keys.forEach(({ object, rest, axis, travel }, i) => {
         if (!punches[i] && !depths[i]) return;
         punches[i] = Math.max(0, punches[i] - seconds);
@@ -186,6 +186,11 @@ export function createKioskInteraction(
         object.position.copy(rest).addScaledVector(axis, travel * depths[i]);
       });
       clearGlow(); // A baked lighting swap can change the material attached to a lens.
+      if (ledOverride) {
+        // The boot timeline owns the indicators until it settles, then idle pulses resume.
+        ledOverride.forEach((power, index) => glowLens(index, power));
+        return;
+      }
       disturbanceAge = Math.min(disturbanceSeconds, disturbanceAge + seconds);
       if (disturbanceAge < disturbanceSeconds) {
         const fade = Math.min(1, (disturbanceSeconds - disturbanceAge) / 0.42);

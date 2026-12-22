@@ -1,7 +1,7 @@
 import { graphicsPresetFile } from "../features/portfolio/portfolio-constants";
 import {
   bakedLampRanges, bloomRanges, celRanges, defaultBakedLighting, defaultOrtonTuning, defaultVignetteTuning,
-  fpsLocks, inkRanges, ortonRanges, presetLimits, vignetteRanges, type TuningRange,
+  fpsLocks, inkRanges, ortonRanges, presetLimits, vignetteRanges, worldFxDefaults, worldFxRanges, type TuningRange,
 } from "../features/portfolio/render-preset-constants";
 import type { RenderPreset } from "../features/portfolio/render-presets";
 import { graphicsPresetPath, presetTintPattern } from "./preset-constants";
@@ -29,6 +29,17 @@ function parseBakedLighting(value: unknown): RenderPreset["effects"]["bakedLight
   const baked = object(value, path);
   // Existing presets may include a sunDetail key; the export now has one resolution.
   return { enabled: enabled(baked.enabled, path), ...tuning(baked, bakedLampRanges) };
+}
+
+function parseAttributes(value: unknown): RenderPreset["attributes"] {
+  if (value === undefined) return { ...worldFxDefaults };
+  const attributes = object(value, "attributes");
+  // Scene-specific keys may grow over time; missing values inherit the current defaults.
+  const entries = worldFxRanges.map(([key, , min, max]) => {
+    const candidate = attributes[key] === undefined ? worldFxDefaults[key] : attributes[key];
+    return [key, bounded(candidate, `attributes.${key}`, min, max)];
+  });
+  return Object.fromEntries(entries) as RenderPreset["attributes"];
 }
 
 export function parseRenderPreset(value: unknown): RenderPreset {
@@ -68,6 +79,7 @@ export function parseRenderPreset(value: unknown): RenderPreset {
       },
       bakedLighting: parseBakedLighting(effects.bakedLighting),
     },
+    attributes: parseAttributes(preset.attributes),
   };
 }
 

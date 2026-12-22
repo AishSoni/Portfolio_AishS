@@ -18,6 +18,9 @@ uniform float uIridescenceIntensity;
 uniform float uPixelSize;
 uniform float uPixelScatter;
 uniform float uPixelSubdivision;
+uniform float uPresentationTime;
+uniform vec4 uBootA;
+uniform vec4 uBootB;
 
 float hashCell(vec2 cell) {
   return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
@@ -37,6 +40,8 @@ void main() {
   vec2 portraitUv = (vUv - uPortrait.xy) / uPortrait.zw;
   float inBounds = step(0.0, portraitUv.x) * step(portraitUv.x, 1.0)
     * step(0.0, portraitUv.y) * step(portraitUv.y, 1.0);
+  float reveal = uBootB.x;
+  float bootActive = uBootB.w;
   vec4 wake = texture2D(uTrail, vUv);
   float strength = wake.r * uWake;
   float wakeAge = wake.a;
@@ -98,7 +103,7 @@ void main() {
   }
   vec4 base = portraitAt(baseUv, mixInCell);
   // Let the active figure fade into the glass before the source's lower crop.
-  float subject = base.a * inBounds * smoothstep(0.0, 0.13, vUv.y);
+  float subject = base.a * inBounds * smoothstep(0.0, 0.13, vUv.y) * reveal;
   vec2 alternateUv = mix(portraitUv, cellUv, smoothstep(0.035, 0.24, wakeAge) * 0.80);
   vec4 alternate = portraitAt(alternateUv, 1.0 - mixInCell);
   float mosaic = smoothstep(0.025, 0.50, strength) * tile * (1.0 - recede) * alternate.a;
@@ -106,12 +111,54 @@ void main() {
   figure += vec3(strength * pow(scan, 5.0) * 0.06);
   vec3 color = mix(glass, figure, subject);
 
+  float textWipe = smoothstep(mix(1.06, -0.10, uBootB.y), mix(1.16, 0.0, uBootB.y), vUv.y);
   vec4 copy = texture2D(uCopy, vUv);
-  color = mix(color, copy.rgb, copy.a * uCopyMix);
+  color = mix(color, copy.rgb, copy.a * uCopyMix * textWipe);
   float reflection = 1.0 - smoothstep(0.015, 0.25, abs(vUv.y - (0.86 - vUv.x * 0.26)));
   color += vec3(reflection * 0.012);
   vec2 corner = abs(vUv - 0.5) * 2.0;
   color = color * mix(0.68, 1.0, scan) + vec3((0.006 + 0.009 * roll) * scan);
   color *= 1.0 - 0.15 * smoothstep(0.45, 1.85, dot(corner, corner));
+
+  if (bootActive > 0.5) {
+    float line = uBootA.x;
+    float lineWidth = smoothstep(0.0, 0.58, line);
+    float vertical = smoothstep(0.58, 1.0, line);
+    float hx = (vUv.x - 0.5) * uDisplayAspect;
+    float halfWidth = mix(0.02, uDisplayAspect * 0.52, lineWidth);
+    float barMask = (1.0 - smoothstep(halfWidth - 0.05, halfWidth, abs(hx)))
+      * (1.0 - smoothstep(0.004, 0.018, abs(vUv.y - 0.5)))
+      * smoothstep(0.0, 0.025, lineWidth);
+    float openHalf = max(0.0005, vertical * 0.52);
+    float openMask = (1.0 - smoothstep(openHalf, openHalf + 0.03, abs(vUv.y - 0.5)))
+      * step(0.001, vertical);
+    float lineMask = max(barMask, openMask * smoothstep(0.08, 0.25, lineWidth));
+    // Black before the line, then a bright CRT line opening into the glass.
+    color *= lineMask;
+    float lineGlow = 1.0 - smoothstep(0.62, 1.0, line);
+    vec3 lineColor = mix(vec3(0.78, 0.95, 1.0), vec3(1.0), 0.35 + 0.35 * barMask);
+    color += lineColor * barMask * lineGlow * 0.95;
+    color += vec3(0.10, 0.20, 0.24) * lineMask * vertical * (1.0 - smoothstep(0.8, 1.0, line)) * 0.35;
+
+    // Phosphor ghost fades from the flash into the first resolved portrait.
+    float phosphor = uBootA.z;
+    color += vec3(0.30, 0.62, 0.68) * base.a * inBounds * phosphor * 0.72;
+    color += vec3(0.08, 0.16, 0.18) * phosphor * 0.35;
+
+    float flash = uBootA.y;
+    color = mix(color, vec3(1.25, 1.30, 1.28), clamp(flash * 0.92, 0.0, 1.0));
+
+    float staticAmount = uBootA.w;
+    if (staticAmount > 0.001) {
+      vec2 staticCell = floor(vUv * vec2(224.0, 108.0));
+      float frameSeed = floor(uPresentationTime * 28.0);
+      float noise = hashCell(staticCell + vec2(frameSeed * 7.13, frameSeed * 3.71));
+      float tear = step(0.94, hashCell(vec2(floor(vUv.y * 42.0), frameSeed))) * 0.10;
+      color = mix(color, vec3(noise) * vec3(0.82, 0.94, 0.98), staticAmount * 0.56);
+      color += (noise - 0.5) * staticAmount * 0.32;
+      color += vec3(0.05, 0.09, 0.10) * staticAmount;
+      color += vec3(tear) * staticAmount * 0.55;
+    }
+  }
   gl_FragColor = vec4(color, 1.0);
 }

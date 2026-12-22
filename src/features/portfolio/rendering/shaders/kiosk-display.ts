@@ -50,6 +50,9 @@ export function kioskShaders(natural: Texture, solarpunk: Texture, copy: Texture
     uPixelSize: { value: effect.pixelSize },
     uPixelScatter: { value: effect.pixelScatter },
     uPixelSubdivision: { value: effect.pixelSubdivision },
+    uPresentationTime: { value: 0 },
+    uBootA: { value: new Vector4(0, 0, 0, 0) },
+    uBootB: { value: new Vector4(1, 1, 0, 0) },
   };
   return {
     trailUniforms, displayUniforms,

@@ -79,3 +79,35 @@ export const defaultVignetteTuning = {
   radius: 0.65,
   softness: 0.45,
 } as const;
+
+// Scene-specific world effects stored under `attributes` in the graphics presets.
+export const worldFxRanges = [
+  ["screenSpill", "Screen spill", 0, 1.5, 0.01],
+  ["screenSpillRadius", "Spill radius", 0.4, 3, 0.05],
+  ["dappleStrength", "Dapple strength", 0, 1, 0.01],
+  ["dappleScale", "Dapple scale", 1, 5, 0.05],
+  ["dappleRadius", "Dapple radius", 3, 14, 0.5],
+  ["foliageTip", "Foliage warm tips", 0, 1, 0.01],
+  ["windStrength", "Wind", 0, 0.12, 0.002],
+  ["glassStrength", "Glass veil", 0, 1.2, 0.01],
+  ["glassHighlight", "Glass highlight", 0, 1.2, 0.01],
+  ["glassEdge", "Glass dark edge", 0, 1, 0.01],
+  ["petalAmount", "Drifting petals", 0, 1, 0.01],
+] as const satisfies readonly TuningRange[];
+
+export type WorldFxKey = (typeof worldFxRanges)[number][0];
+export type WorldFxSettings = Record<WorldFxKey, number>;
+
+export const worldFxDefaults: WorldFxSettings = {
+  screenSpill: 0.55,
+  screenSpillRadius: 1.35,
+  dappleStrength: 0.55,
+  dappleScale: 2.4,
+  dappleRadius: 8.5,
+  foliageTip: 0.65,
+  windStrength: 0.045,
+  glassStrength: 0.6,
+  glassHighlight: 0.5,
+  glassEdge: 0.35,
+  petalAmount: 0.8,
+};

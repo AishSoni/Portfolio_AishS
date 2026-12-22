@@ -7,6 +7,7 @@ import type { JourneyHistory } from "./navigation/journey-history";
 import type { CursorTarget } from "./ui/WorldCursor";
 import { RailController } from "./rail/controller";
 import { defaultRailSnapMargins } from "./rail/rail-constants";
+import { worldFxDefaults } from "./render-preset-constants";
 import { loadRenderSettings, type PresetName, type RenderPresets, type RenderSettings } from "./render-presets";
 import type { FramePacing } from "./rendering/auto-frame-pacing";
 import type { MeasurePass, RenderCounters } from "./rendering/pipeline";
@@ -79,6 +80,14 @@ export class PortfolioSession {
     this.settings = settings;
     this.camera = camera;
     this.kioskEffect = kioskPresets[defaultPreset];
+    this.syncWorldFx();
+  }
+
+  private syncWorldFx() {
+    const fx = this.assets.worldFx;
+    if (!fx) return;
+    Object.assign(fx.settings, worldFxDefaults, this.settings.attributes);
+    fx.apply();
   }
 
   get atKiosk() {
@@ -172,6 +181,7 @@ export class PortfolioSession {
     this.loadCapture?.interrupt("Graphics settings changed.");
     this.settings = settings;
     this.preset = preset;
+    this.syncWorldFx();
     if (lightingChanged) this.syncLighting();
   }
 

@@ -1,5 +1,7 @@
-import type {
-  bloomRanges, celRanges, fpsLocks, inkRanges, ortonRanges, presetNames, vignetteRanges,
+import {
+  worldFxDefaults,
+  type bloomRanges, type celRanges, type fpsLocks, type inkRanges, type ortonRanges,
+  type presetNames, type vignetteRanges, type WorldFxSettings,
 } from "./render-preset-constants";
 
 export type FpsLock = (typeof fpsLocks)[number];
@@ -23,6 +25,8 @@ export type RenderSettings = {
   bloomTuning: BloomTuning;
   ortonTuning: OrtonTuning;
   vignetteTuning: VignetteTuning;
+  /** Scene-specific settings; not shared with other scenes. */
+  attributes: WorldFxSettings;
 };
 
 export type RenderPreset = {
@@ -34,16 +38,18 @@ export type RenderPreset = {
     vignette: VignetteTuning;
     bakedLighting: BakedLightingTuning & { enabled: boolean };
   };
+  attributes: WorldFxSettings;
 };
 export type RenderPresets = Record<PresetName, RenderPreset>;
 
-export function loadRenderSettings({ rendering, effects }: RenderPreset): RenderSettings {
+export function loadRenderSettings({ rendering, effects, attributes }: RenderPreset): RenderSettings {
   const { enabled: cel, ...celTuning } = effects.cel;
   const { enabled: bloom, ...bloomTuning } = effects.bloom;
   const { enabled: bakedLighting, ...bakedLightingTuning } = effects.bakedLighting;
   return {
     ...rendering, cel, bloom, celTuning: { ...celTuning, view: 0 }, bloomTuning,
     ortonTuning: effects.orton, vignetteTuning: effects.vignette, bakedLighting, bakedLightingTuning,
+    attributes: { ...worldFxDefaults, ...attributes },
   };
 }
 
@@ -60,7 +66,7 @@ export function activePostEffects(settings: RenderSettings) {
 
 export function toRenderPreset(settings: RenderSettings): RenderPreset {
   const { fps, dpr, cel, bloom, celTuning, bloomTuning, ortonTuning, vignetteTuning,
-    bakedLighting, bakedLightingTuning } = settings;
+    bakedLighting, bakedLightingTuning, attributes } = settings;
   const { view: _preview, ...celValues } = celTuning;
   return {
     rendering: { fps, dpr },
@@ -71,5 +77,6 @@ export function toRenderPreset(settings: RenderSettings): RenderPreset {
       vignette: vignetteTuning,
       bakedLighting: { enabled: bakedLighting, ...bakedLightingTuning },
     },
+    attributes: { ...attributes },
   };
 }

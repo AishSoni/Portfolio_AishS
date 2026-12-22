@@ -7,7 +7,9 @@ import presets from "../../config/graphics-preset.json";
 import kioskPresets from "../../config/kiosk-preset.json";
 import { POST } from "../../src/app/api/dev/portfolio-presets/route";
 import { defaultRailSnapMargins } from "../../src/features/portfolio/rail/rail-constants";
-import { defaultOrtonTuning, defaultVignetteTuning } from "../../src/features/portfolio/render-preset-constants";
+import {
+  defaultOrtonTuning, defaultVignetteTuning, worldFxDefaults,
+} from "../../src/features/portfolio/render-preset-constants";
 import { activePostEffects, loadRenderSettings, toRenderPreset } from "../../src/features/portfolio/render-presets";
 import { parseCameraPreset, readCameraPresets } from "../../src/server/camera-presets";
 import { readKioskPresets } from "../../src/server/kiosk-presets";
@@ -126,6 +128,46 @@ test("the dev save route keeps camera, graphics, and kiosk presets independent",
     expect(await readKioskPresets()).toEqual({ Desktop: desktopKiosk, Mobile: mobileKiosk });
     expect(await readFile(fixture.graphicsPath, "utf8")).toBe(graphicsAfterSave);
     expect(await readFile(fixture.cameraPath, "utf8")).toBe(cameraAfterSave);
+  } finally {
+    vi.unstubAllEnvs();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("scene world effects default for older presets and round-trip under attributes", async () => {
+  const { attributes: _attributes, ...legacy } = presets.Desktop;
+  const defaults = loadRenderSettings(parseRenderPreset(legacy)).attributes;
+  expect(defaults).toEqual(worldFxDefaults);
+  expect(parseRenderPreset(legacy).attributes).toEqual(worldFxDefaults);
+
+  const attributes = { ...worldFxDefaults, screenSpill: 0.9, windStrength: 0.08, petalAmount: 0.25 };
+  const saved = toRenderPreset({ ...loadRenderSettings(parseRenderPreset(presets.Desktop)), attributes });
+  expect(saved.attributes).toEqual(attributes);
+  expect(loadRenderSettings(parseRenderPreset(JSON.parse(JSON.stringify(saved)))).attributes).toEqual(attributes);
+  expect(parseRenderPreset({ ...legacy, attributes: { screenSpill: 0.7 } }).attributes)
+    .toEqual({ ...worldFxDefaults, screenSpill: 0.7 });
+  expect(() => parseRenderPreset({ ...legacy, attributes: { ...worldFxDefaults, screenSpill: 2 } }))
+    .toThrow("attributes.screenSpill");
+  expect(() => parseRenderPreset({ ...legacy, attributes: { ...worldFxDefaults, windStrength: "strong" } }))
+    .toThrow("attributes.windStrength");
+  expect(() => parseRenderPreset({ ...legacy, attributes: "bright" })).toThrow("attributes must be an object");
+
+  const directory = await mkdtemp(join(tmpdir(), "graphics-attributes-"));
+  fixture.graphicsPath = join(directory, "graphics-preset.json");
+  vi.stubEnv("NODE_ENV", "development");
+  vi.stubEnv("NEXT_PUBLIC_PORTFOLIO_DEV", "1");
+  try {
+    await writeFile(fixture.graphicsPath, JSON.stringify(presets));
+    const response = await POST(new Request("http://localhost:3000/api/dev/portfolio-presets", {
+      method: "POST",
+      headers: { origin: "http://localhost:3000", host: "localhost:3000", "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "graphics", name: "Desktop", preset: { ...presets.Desktop, attributes } }),
+    }));
+    expect(response.status).toBe(200);
+    const file = JSON.parse(await readFile(fixture.graphicsPath, "utf8"));
+    expect(file.Desktop.attributes).toEqual(attributes);
+    expect(file.Mobile.attributes).toEqual(presets.Mobile.attributes);
+    expect(await response.json()).toMatchObject({ Desktop: { attributes }, Mobile: { attributes: presets.Mobile.attributes } });
   } finally {
     vi.unstubAllEnvs();
     await rm(directory, { recursive: true, force: true });

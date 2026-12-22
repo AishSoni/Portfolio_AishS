@@ -13,6 +13,7 @@ import { PortfolioLoading } from "../../src/features/portfolio/loading/portfolio
 import { loadPortraits } from "../../src/features/portfolio/loading/portraits";
 import { JourneyHistory } from "../../src/features/portfolio/navigation/journey-history";
 import { loadPortfolio } from "../../src/features/portfolio/scene/load-scene";
+import { createWorldFx } from "../../src/features/portfolio/scene/world-fx";
 import { PortfolioSession } from "../../src/features/portfolio/session";
 import { parseCameraPreset } from "../../src/server/camera-presets";
 import { parseRenderPreset } from "../../src/server/portfolio-presets";
@@ -66,6 +67,9 @@ beforeEach(() => {
     },
     rail: { near: 0.1, far: 100, length: 1, track: [],
       stops: [{ id: "kiosk", u: 0, frame: 0 }, { id: "crossroads", u: 1, frame: 1 }] },
+    worldFx: createWorldFx(),
+    glass: { dispose() {} } as never,
+    petals: { dispose() {} } as never,
   });
   container = document.createElement("div");
   document.body.append(container);

@@ -4,6 +4,7 @@ import { fetchAsset, loadJson } from "../loading/asset-requests";
 import type { LoadCoordinator } from "../loading/load-coordinator";
 import { bakedLightmapResolution, defaultBakedLighting } from "../render-preset-constants";
 import { prepareSurface, type BakedSurface } from "../rendering/shaders/surface";
+import type { WorldFx } from "./world-fx";
 import { createLightmapDecoder } from "./decode-lightmap";
 import { assetBase, bakedLightmapUvAttributes } from "./scene-constants";
 
@@ -76,6 +77,7 @@ export async function loadBakedMaps(load: LoadCoordinator, indexPath: string | u
 
 export function bindBakedLighting(
   models: GLTF[], { index, textures }: Awaited<ReturnType<typeof loadBakedMaps>>, aoStrength: { value: number },
+  fx?: WorldFx,
 ) {
   const receivers = findReceivers(models, index);
   if (!receivers.length) throw new Error("The scene has no baked lighting receivers.");
@@ -86,7 +88,8 @@ export function bindBakedLighting(
     let baked = variants.get(key);
     if (!baked) {
       baked = live.clone();
-      prepareSurface(baked, aoStrength, { uv, sun: textures.get(paths.sun)!, lamps: textures.get(paths.lamps)!, lampGain });
+      prepareSurface(baked, aoStrength, { uv, sun: textures.get(paths.sun)!, lamps: textures.get(paths.lamps)!, lampGain },
+        fx, live.userData.fxFoliage === true);
       variants.set(key, baked);
     }
     return { mesh, live, baked };

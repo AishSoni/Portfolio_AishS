@@ -6,6 +6,7 @@ import palette from "../../../../palettes/in-world.json";
 import type { KioskEffect } from "../../kiosk-presets";
 import type { KioskCopy } from "../../portfolio-copy";
 import type { KioskBindings } from "../../scene/kiosk-bindings";
+import { kioskBootState } from "../kiosk-boot";
 import { kioskSegmentLimit, kioskShaders } from "../shaders/kiosk-display";
 import { createKioskTargets, kioskDisplayHeight, kioskDisplayWidth, withKioskTargets } from "../webgl/kiosk-targets";
 
@@ -99,6 +100,10 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
   let portraitMix = 0;
   let settlePortrait = false;
   let disposed = false;
+  // Presentation time drives boot static and freezes once the power-up settles.
+  let presentationTime = 0;
+  let bootElapsed = -1;
+  let bootReduced = false;
   void Promise.all([document.fonts.load(headingFont, copy.greeting), document.fonts.load(bodyFont, copy.introduction)])
     .then(() => {
       if (disposed) return;
@@ -120,6 +125,15 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
 
   function displayPass(copyMix: number, disturbance: number, reducedMotion: boolean) {
     quad.material = shaders.displayMaterial;
+    const boot = bootElapsed >= 0 ? kioskBootState(bootElapsed, bootReduced) : undefined;
+    if (boot?.active) {
+      display.uBootA.value.set(boot.line, boot.flash, boot.phosphor, boot.static);
+      display.uBootB.value.set(boot.reveal, boot.text, 0, 1);
+    } else {
+      display.uBootA.value.set(0, 0, 0, 0);
+      display.uBootB.value.set(1, 1, 0, 0);
+    }
+    display.uPresentationTime.value = presentationTime;
     display.uTrail.value = read.texture;
     display.uWake.value = Number(remaining > 0);
     display.uCopyMix.value = copyMix;
@@ -143,6 +157,25 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
   }
 
   return {
+    get glow() {
+      if (bootElapsed >= 0) return kioskBootState(bootElapsed, bootReduced).glow;
+      return 0.74 + (remaining > 0 ? 0.10 : 0) + (sweepProgress < 1 ? 0.05 : 0);
+    },
+    /** Lens powers while the boot timeline owns the indicators; undefined once idle logic can take over. */
+    ledPowers(): [number, number, number] | undefined {
+      if (bootElapsed < 0) return undefined;
+      const boot = kioskBootState(bootElapsed, bootReduced);
+      return boot.active ? boot.leds : undefined;
+    },
+    get booting() { return bootElapsed >= 0; },
+    /** Play the first-arrival power-up once. The settled frame from warm() stays ready underneath. */
+    beginBoot(reducedMotion: boolean) {
+      if (bootElapsed >= 0) return;
+      bootElapsed = 0;
+      bootReduced = reducedMotion;
+      presentationTime = 0;
+      dirty = true;
+    },
     warm(copyMix: number, hold: number, solarpunk: boolean) {
       verticalHold = hold * 2 - 1;
       portraitMix = Number(solarpunk);
@@ -245,8 +278,18 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
       }
       if (remaining && targets.byte) byteTrailElapsed += elapsed;
       const trailDue = remaining > 0 && (!targets.byte || count > 0 || byteTrailElapsed >= byteTrailStep);
+
+      const bootWasActive = bootElapsed >= 0;
+      let bootEnded = false;
+      if (bootWasActive) {
+        bootElapsed += elapsed;
+        presentationTime += elapsed;
+        dirty = true;
+        bootEnded = !kioskBootState(bootElapsed, bootReduced).active;
+      }
+
       if (!resetPending && !trailDue && !dirty && !rasterChanged && !sweepActive && !glitchNeedsDraw &&
-        rasterElapsed < idleRasterInterval && display.uCopyMix.value === copyMix &&
+        !bootWasActive && rasterElapsed < idleRasterInterval && display.uCopyMix.value === copyMix &&
         display.uPortraitMix.value === portraitMix) return;
       withKioskTargets(gl, () => {
         // A reset from leaving the stop runs before any samples from the next visit.
@@ -276,6 +319,7 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
         // Cap CRT-only updates; active input still draws on the normal frame cadence.
         rasterElapsed %= idleRasterInterval;
       });
+      if (bootEnded) bootElapsed = -1;
     },
     dispose() {
       disposed = true;
