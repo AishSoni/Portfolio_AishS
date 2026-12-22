@@ -484,7 +484,7 @@ The following motion treatments are associated with specific planned interaction
 | Gallery entrance | Physical door interaction and transition into the separate gallery route. |
 | Gallery loading | Animation of the separate art-account logo. |
 
-Ambient environmental motion, such as foliage swaying or water movement, is a potential enhancement. It should remain subtle, asynchronous and economical rather than adding constant visual noise.
+Ambient environmental motion is part of the kiosk scene: foliage near the kiosk, pergola and sakura sways gently, scrolling dappled light crosses foreground shadow, a few petals drift through the air, and the screen throws a soft spill onto the bezel and nearby leaves. A glass sheen layer adds a diagonal highlight that shifts with view and pointer. These effects use one shared clock and stay subtle rather than adding constant visual noise. Reduced motion freezes that clock while keeping the kiosk's own effect and state changes; see [Spec 04](specs/04-kiosk.md#implemented-display-and-scene-effects).
 
 ### 8.8 Motion references
 
@@ -547,6 +547,8 @@ The effect is organized as two zones separated by the portrait's silhouette, bot
 3. **Evaporation** — cells shrink to sparks and vanish on staggered timings, leaving a faint shadow where each cell sat before the natural portrait returns.
 
 **Display treatment.** The whole screen reads as a physical scanline display behind glass — fine scanlines, a subtle glass reflection and a soft corner falloff. Active scanlines lift with colour in the periphery and stay monochrome over the portrait. This native display character belongs to the kiosk as a physical terminal and is distinct from the surface-transition filters in Section 8.5.
+
+**Power-up and surroundings.** The first arrival at the kiosk powers it up once: a line expands and opens, a brief flash decays through phosphor, static resolves into the natural portrait, the three indicator lenses light in sequence and the copy wipes in. Later visits and context recovery show the settled display. Reduced motion keeps the sequence but removes the flash and static flicker. In the current build the display has no added portrait grading, halo, breathing or screen-fill overlay; the wake, mosaic and scanline treatment above remains. The surrounding scene reacts with smooth screen spill, a glass sheen layer, dappled light, swaying foliage with warm tips, and drifting petals. Tuning for those scene effects is saved per device under `attributes` in [graphics-preset.json](config/graphics-preset.json).
 
 **Character to preserve.** The speed-to-reach response and the slow, lingering dissipation are the qualities that make the effect feel physical; exact intensity, scale and timing are deferred to prototyping against the real kiosk framing and target devices.
 
@@ -741,6 +743,7 @@ A route/hash and session-state approach is a possible implementation, but the ex
 - Prototype the actual cel shader, golden-hour lighting, foliage and representative architectural geometry together.
 - Measure performance with the supplied profiling and debugging tools rather than relying on asset size alone.
 - Share materials and reusable meshes, and consider instancing for repeated foliage and infrastructure.
+- Apply scene-specific world effects through the existing foreground material patch and one shared clock; the per-device tuning lives under `attributes` in the graphics presets so cost can be reduced on mobile.
 - Keep shader and texture complexity appropriate to projected screen size and asset importance.
 - Avoid relying on expensive atmospheric effects for the core visual identity.
 - Make surface transitions work without continuously rendering the 3D world underneath flat pages.
@@ -795,6 +798,8 @@ This order is a suggested dependency-driven approach, not a fixed schedule or a 
 | Architectural annotations | Small, contextual guidance role only. |
 | Interactable highlighting | Animated cel-shaded contours or borders. |
 | Hero portrait | Dual-zone velocity optical system: thin-film iridescence plus time-decaying mosaic portrait reveal on scanline CRT-LCD glass. |
+| Kiosk power-up | One deterministic first-arrival sequence: line expansion, flash and phosphor decay, static resolving into the portrait, indicator lenses, then copy. Later visits show the settled display. |
+| World atmosphere | Procedural screen spill, glass sheen, dappled light, foliage sway with warm tips and drifting petals around the kiosk; saved per device under graphics preset `attributes`. |
 | Motion interpolation | Cubic interpolation with easing at both ends. |
 | Camera | Scroll-driven spatial path with a speed cap and named stops with chosen framing. |
 | Text motion | Rack focus and off-screen-to-on-screen movement. |
@@ -819,7 +824,7 @@ This order is a suggested dependency-driven approach, not a fixed schedule or a 
 | Rebus typography | Final placements in the Selected Work and Experience write-ups depend on the editorial trials. |
 | Runtime cel look over the exported scene | Backdrop ink masking, ambient-only AO and the forward transparency pass remain to be implemented. |
 | Asset and scene-level rendering budgets | Require representative performance measurement. |
-| Atmospheric effects and depth-of-field implementation | Conditional on visual impact and cost. |
+| Atmospheric effects and depth-of-field implementation | Kiosk-area dapple, screen spill, foliage sway and petals are implemented; broader fog, volumetric rays and depth of field remain conditional on visual impact and cost. |
 | Scroll-speed limits and input tuning against the camera rail | Require motion and input testing. |
 | CRT and retro-print filter intensity | Must preserve readability and surface-transition continuity. |
 | Flat-page component styling and editorial layouts | Refine with actual content and scene compositions. |

@@ -115,6 +115,10 @@ The cel post-processing pipeline includes optional Bloom, the Orton Effect and *
 
 Keep **Desktop** and **Mobile** settings in separate [graphics](../config/graphics-preset.json) and [camera](../config/camera-preset.json) preset files. Both the public renderer and the dev dashboard read these files. The dashboard can preview the two presets independently; only the explicit dev save actions write the files.
 
+The graphics preset also holds scene-specific world-effect tuning under a top-level `attributes` object, beside `rendering` and `effects`. The keys are `screenSpill`, `screenSpillRadius`, `dappleStrength`, `dappleScale`, `dappleRadius`, `foliageTip`, `windStrength`, `glassStrength`, `glassHighlight`, `glassEdge` and `petalAmount`. `loadRenderSettings` merges them over `worldFxDefaults`, the dev save route validates the same ranges as `worldFxRanges`, and older presets without `attributes` fall back to the defaults. The dev dashboard's **World effects** panel previews them live, supports per-row and full reset to the saved values, and saves through the graphics preset action.
+
+The renderer applies screen spill, dapple, foliage tips and sway by patching the existing foreground materials (both live and baked variants) with one shared uniform set. The glass sheen and instanced petals are two additional world draws. World FX time advances only while motion is not reduced, so the world redraws continuously while they animate; with reduced motion the FX clock freezes. See [Spec 04](04-kiosk.md#implemented-display-and-scene-effects).
+
 | Control | Behavior |
 | --- | --- |
 | **FoV** | Use the exported vertical FoV track when there are no custom keys. Author vertical FoV keys in degrees at normalized path distances and ease between them by distance. Exported keys (`fov: null`) blend to or from the exported track; the route ends are exported by default unless keyed. Update projection on FoV or viewport changes. |

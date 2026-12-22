@@ -30,6 +30,21 @@ Keep the close-up within the kiosk stop. The rail controller owns the push-in an
 
 Leave the idle display drawn and skip the trail pass once the wake has cleared. Refresh the display only when an effect, setting, or displayed content needs it. Stop kiosk-only work when its display or controls are no longer in use, and reset stale input when another input owner takes over, the document is hidden, or GPU resources are rebuilt. Retain ready assets for backtracking; reinitialize cleared GPU state through [Base's context recovery](01-base.md#webgl-context-loss). Reduced motion still applies to the camera as defined in Base; it does not turn off the kiosk effect.
 
+### Implemented display and scene effects
+
+The current build adds a procedural scene layer around the kiosk. It is runtime code only: the shipped GLBs, bindings, and manifest are unchanged.
+
+- **Shared world effects.** `scene/world-fx.ts` owns one uniform set for time, wind, sun projection, screen frame, pointer and tuning. `prepareSurface` shares that set across live and baked foreground materials. Screen spill, dapple, foliage tips and sway cost shader math only, with no extra materials, lights or draws.
+- **Boot sequence.** `rendering/kiosk-boot.ts` is one deterministic timeline. On the first arrival at the kiosk it drives line expansion, flash, phosphor decay, static resolving into the portrait, the three lens glows, the copy wipe and the screen spill power. The lenses hand back to their idle sequence when it completes. Normal motion completes in 2.44 s; reduced motion skips flash and static and completes in 0.80 s. The timeline starts after `warm()` has drawn the initial natural portrait and is not part of kiosk readiness. Later visits and context recovery skip straight to the lit state.
+- **Screen spill.** Lit colour receives a smooth, front-facing falloff from the measured screen rectangle (`measureScreenFrame`). Colour follows the in-world interaction primary token and the current display glow; it is added as emission so it is not cel-banded.
+- **Glass sheen.** `scene/kiosk-glass.ts` adds one transparent quad sharing the screen geometry and UVs, offset along the screen normal and excluded from kiosk raycasts. It supplies the diagonal highlight band, dark edge, faint sky gradient and a view/pointer offset. The display shader keeps only its lighter scanline reflection.
+- **Dappled light.** Two scrolling noise layers projected along the sun direction form `fxDappleMask`. It fades with distance from the kiosk and deepens indirect fill while adding a small warm tint on the shadow side of foreground surfaces.
+- **Foliage.** Pergola ivy and lollipop leaves, kiosk flank ivy, and sakura blossom cards are tagged by material name. Per-vertex `aFxSway` weights are derived at load from height and spread (upward-growing vines and blossoms, hanging pergola colonies). The vertex shader sways them with the shared wind; the fragment shader darkens bases and warms tips. Vertex colours and the GLBs are unchanged; bark and stems do not sway.
+- **Petals.** One instanced draw of 44 procedural petals drifts around the kiosk using deterministic seeds and vertex-shader motion from the shared FX clock.
+- **Not in the current display shader.** Portrait grading, halo, breathing and screen-fill overlays are not implemented. The original dual-zone wake, mosaic, scanline and presentation remain.
+
+All tuning lives under the graphics preset's top-level `attributes`; see [Spec 01](01-base.md#3-renderer-and-settings) and the dev dashboard's World effects panel.
+
 ## 3. Physical controls and in-site UI
 
 Bind the controls below to independent nodes in `courtyard.glb`. Use the export's animation roles, exact names, and child hierarchies; check the exported pivots and local axes before applying motion. Store rest transforms once and apply offsets from those transforms so repeated presses or turns do not accumulate drift.
@@ -38,7 +53,7 @@ Bind the controls below to independent nodes in `courtyard.glb`. Use the export'
 | --- | --- | --- |
 | **Push buttons** | `Kiosk / rubberised key top.003 - Animatable` through `.005 - Animatable` | Animate each key along its press axis and return it to rest. The left key swaps the displayed and hover-revealed portraits with the existing mosaic tiles, keeping the selection until the next swap or page reload. The centre key disrupts the CRT scanlines and makes the three indicator lenses blink irregularly for about 2.5 seconds. The scanlines return to the dial's current setting and the lenses resume their idle sequence. The text and portrait stay in place. The right key sends one expanding circular wave of the hover effect from the bottom-left corner across the whole display. Repressing left reverses the swap; repressing centre or right restarts its effect. The buttons do not navigate. |
 | **Selector knob** | `Kiosk / selector witness mark.001 - Animatable`, with its knob face and rim children | Turn about the existing pivot and map the bounded rotation to CRT vertical hold. The scanlines lag behind and settle toward the dial's setting. Clamp input, visible rotation, and the parameter together at both ends. The default and limits are open for tuning. |
-| **Indicator lights** | `Kiosk / indicator lens.003`, `.004`, `.005` | Animate a randomized sequence of local glows on the existing lenses. Scope emissive changes to those lenses so shared materials do not animate other parts of the portfolio. Drive the sequence from the existing frame clock without spawning scene lights or a second loop. |
+| **Indicator lights** | `Kiosk / indicator lens.003`, `.004`, `.005` | Animate a randomized sequence of local glows on the existing lenses. Scope emissive changes to those lenses so shared materials do not animate other parts of the portfolio. Drive the sequence from the existing frame clock without spawning scene lights or a second loop. During the first-arrival boot the boot timeline owns the lens powers; the idle sequence takes over once it settles. |
 
 Use the shared selection-hover cursor from [Spec 03](03-basic-site-ui.md#6-object-dialogue-and-cursors) for the active in-world targets, including its press burst wherever the glove cursor is active. The push buttons are activated only by clicking or tapping the physical controls in the scene; they have no keyboard equivalents. The knob supports mouse and touch adjustment and has a named keyboard-operable equivalent in the in-site section UI. A knob drag cannot stamp a wake or scroll the rail. Clear held or hovered targets and cancel transient button effects when leaving the kiosk or handing input to the loader, navbar, or an overlay. Each lens blinks on its own random timing during the centre-button disturbance. With reduced motion, keep the portrait swap, use stationary screen effects for the disruption and sweep, use slower, softer blinks on all three lenses, and apply the dial's setting immediately.
 
@@ -52,7 +67,7 @@ While locked, discard rail scroll input and cancel any pending scroll motion. Un
 
 ## 4. Readiness and file boundaries
 
-Report **full kiosk swipe ready** to Spec 02 after both portraits have been decoded and prepared for rendering, the wake targets and display shader have been exercised, and the real screen and input handlers are bound. Draw the initial natural portrait before reporting the display ready. Keep this signal separate from opening-scene readiness, route controls, and loader completion; [Spec 03](03-basic-site-ui.md#3-standalone-loading-screens) clears the loader after the required signals. No portrait fetch, first-use shader setup, or target allocation should be deferred to the first swipe.
+Report **full kiosk swipe ready** to Spec 02 after both portraits have been decoded and prepared for rendering, the wake targets and display shader have been exercised, and the real screen and input handlers are bound. Draw the initial natural portrait before reporting the display ready. Keep this signal separate from opening-scene readiness, route controls, and loader completion; [Spec 03](03-basic-site-ui.md#3-standalone-loading-screens) clears the loader after the required signals. No portrait fetch, first-use shader setup, or target allocation should be deferred to the first swipe. The first-arrival boot is presentation after readiness: it starts after `warm()` has drawn the initial natural portrait and does not delay the swipe-ready signal.
 
 An entry that does not need the kiosk does not wait for its readiness or initialize the effect during startup. Prepare it when the load coordinator schedules the relevant stretch. Keep failure and Retry in the existing load coordinator and startup failsafe; a failed or missing portrait must not count as ready. Report the real milestones to Spec 02's load dashboard rather than adding another dashboard.
 
@@ -60,10 +75,14 @@ An entry that does not need the kiosk does not wait for its readiness or initial
 src/features/portfolio/
   sections/KioskSection.tsx            # intro, text handoff, scroll lock, and keyboard access
   scene/kiosk-bindings.ts               # screen, buttons, knob, and lenses
+  scene/world-fx.ts                     # shared world FX uniforms, screen frame, foliage weights
+  scene/kiosk-glass.ts                  # glass sheen overlay sharing the screen mesh
+  scene/air-petals.ts                   # instanced drifting petals
   sections/kiosk/kiosk-interaction.ts   # hit routing, gestures, and control animation
+  rendering/kiosk-boot.ts               # deterministic first-arrival power-up timeline
   rendering/passes/kiosk-display.ts     # trail and display updates in the frame pipeline
   rendering/shaders/kiosk-display.ts    # display and trail material bindings
-  rendering/glsl/                       # kiosk display and trail shader sources
+  rendering/glsl/                       # kiosk display, trail, glass, petal, and world FX shader sources
   rendering/webgl/kiosk-targets.ts      # target creation, reset, and disposal
 ```
 
@@ -77,5 +96,6 @@ Keep pointer history, glow timing, and GPU resources with their runtime owners. 
 4. Leave the stop and return, hand input to an overlay mid-gesture, and exercise context restoration at the kiosk. Verify there is no stale stroke, stuck control, or duplicate animation, and that the restored screen and swipe are usable when world input resumes.
 5. At the 9:16 reference, read the mobile in-site greeting and intro without touching the glass. Verify the text leaves the control strip clear. Tap the glass and check that the camera moves in and the copy hands off to the in-world screen UI with no extra cue or history step. Swipe instead and confirm it does not zoom. Confirm reduced motion skips the sweep without skipping the handoff.
 6. Toggle the lock in both mobile views. Check that swipes and physical controls still work while locked, rail input is discarded, and a new unlocked scroll leaves the close-up and resumes the normal journey. Check that revisiting the kiosk starts unlocked.
+7. Cold-load to the kiosk and check that the boot plays once on first arrival and settles into the natural portrait and copy, with the lenses handing over to their idle sequence. Revisit the stop and restore the context to confirm it skips straight to the lit state. With reduced motion, confirm no flash or static flicker and the shortened transition. In dev mode, verify each World effects slider changes the scene live, reset works, and Save writes the values under the active graphics preset's `attributes` while leaving the other preset unchanged.
 
 **Open design decisions:** the final in-world screen UI and introduction, the close-up framing and timing of the text handoff, the knob's default and limits, and visual tuning on the real display. Keep the full production performance comparison in Spec 12.
