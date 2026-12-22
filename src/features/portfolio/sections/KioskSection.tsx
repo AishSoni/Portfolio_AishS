@@ -1,9 +1,34 @@
-import type { KioskCopy } from "../portfolio-copy";
+import { useSyncExternalStore } from "react";
 import type { PortfolioSession } from "../session";
+import type { KioskIntroductionPlayback } from "./kiosk/kiosk-introduction";
 import "./kiosk-section.css";
 
-export default function KioskSection({ copy, session, textOnGlass, locked, verticalHold }: {
-  copy: KioskCopy;
+function Introduction({ playback }: { playback: KioskIntroductionPlayback }) {
+  const { fullIntroduction, greeting, introduction, cursor } = useSyncExternalStore(
+    playback.subscribe, playback.getSnapshot, playback.getInitialSnapshot,
+  );
+  const fullGreeting = playback.copy.greeting;
+  return (
+    <>
+      <div className="portfolio-visually-hidden">
+        <h1>{fullGreeting}</h1>
+        <p>{fullIntroduction}</p>
+      </div>
+      <p className="kiosk-greeting" aria-hidden="true">
+        <span>{greeting}</span>
+        <span className={cursor ? undefined : "kiosk-untyped"}>|</span>
+        <span className="kiosk-untyped">{fullGreeting.slice(greeting.length)}</span>
+      </p>
+      <p className="kiosk-intro" aria-hidden="true" data-empty={!introduction}>
+        <span>{introduction}</span>
+        <span className="kiosk-untyped">{fullIntroduction.slice(introduction.length)}</span>
+      </p>
+    </>
+  );
+}
+
+export default function KioskSection({ introduction, session, textOnGlass, locked, verticalHold }: {
+  introduction: KioskIntroductionPlayback;
   session: PortfolioSession;
   textOnGlass: boolean;
   locked: boolean;
@@ -11,8 +36,7 @@ export default function KioskSection({ copy, session, textOnGlass, locked, verti
 }) {
   return (
     <section className="kiosk-section" aria-label="Kiosk" data-text-on-glass={textOnGlass}>
-      <h1 className="kiosk-greeting">{copy.greeting}</h1>
-      <p className="kiosk-intro">{copy.introduction}</p>
+      <Introduction playback={introduction} />
       <div className="kiosk-keyboard" role="group" aria-label="Kiosk controls">
         <label>
           CRT vertical hold

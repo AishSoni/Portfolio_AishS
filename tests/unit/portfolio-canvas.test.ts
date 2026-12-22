@@ -8,6 +8,7 @@ import savedCameraPresets from "../../config/camera-preset.json";
 import savedPresets from "../../config/graphics-preset.json";
 import kioskPresets from "../../config/kiosk-preset.json";
 import PortfolioClient from "../../src/features/portfolio/PortfolioClient";
+import type { PortfolioCopy } from "../../src/features/portfolio/portfolio-copy";
 import { createPortfolioStore } from "../../src/features/portfolio/portfolio-store";
 import { PortfolioLoading } from "../../src/features/portfolio/loading/portfolio-loading";
 import { loadPortraits } from "../../src/features/portfolio/loading/portraits";
@@ -38,9 +39,12 @@ const cameraPresets = {
   Desktop: parseCameraPreset(savedCameraPresets.Desktop),
   Mobile: parseCameraPreset(savedCameraPresets.Mobile),
 };
-const copy = {
+const copy: PortfolioCopy = {
   email: "test@example.com", contactTitle: "Go to Contact?", contactPrompt: "Skip the remaining stops?",
-  kiosk: { greeting: "Hello", introduction: "Welcome." },
+  kiosk: {
+    greeting: "Hello",
+    introductions: ["Welcome.", "Explore the portfolio.", "See what’s next."],
+  },
 };
 const failsafe = ".portfolio-failsafe";
 

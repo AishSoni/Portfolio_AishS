@@ -4,9 +4,11 @@ import {
 } from "three";
 import palette from "../../../../palettes/in-world.json";
 import type { KioskEffect } from "../../kiosk-presets";
-import type { KioskCopy } from "../../portfolio-copy";
 import type { KioskBindings } from "../../scene/kiosk-bindings";
 import type { WorldFx } from "../../scene/world-fx";
+import type {
+  KioskIntroductionFrame, KioskIntroductionPlayback,
+} from "../../sections/kiosk/kiosk-introduction";
 import { kioskBootState } from "../kiosk-boot";
 import { kioskSegmentLimit, kioskShaders } from "../shaders/kiosk-display";
 import { createKioskTargets, kioskDisplayHeight, kioskDisplayWidth, withKioskTargets } from "../webgl/kiosk-targets";
@@ -25,45 +27,68 @@ const headingFont = 'bold 53px "Atkinson Hyperlegible"';
 const bodyFont = '29px "Atkinson Hyperlegible"';
 const bootStandby = kioskBootState(0);
 
-function copyTexture(copy: KioskCopy) {
+function copyTexture() {
   const canvas = document.createElement("canvas");
   canvas.width = kioskDisplayWidth;
   canvas.height = kioskDisplayHeight;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Could not compose the kiosk text.");
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Could not compose the kiosk text.");
+  const ctx = context;
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
+  let drawn: KioskIntroductionFrame | undefined;
+  let layout: string | undefined;
+  let lines: string[] = [];
 
-  function draw() {
-    ctx!.clearRect(0, 0, canvas.width, canvas.height);
-    ctx!.fillStyle = palette["display-text"];
-    ctx!.font = `${headingFont}, sans-serif`;
-    ctx!.fillText(copy.greeting, 494, 178, 350);
-    ctx!.font = `${bodyFont}, sans-serif`;
-    let line = "";
-    let y = 226;
-    for (const word of copy.introduction.split(/\s+/)) {
-      const next = line ? `${line} ${word}` : word;
-      if (line && ctx!.measureText(next).width > 315) {
-        ctx!.fillText(line, 495, y, 315);
-        line = word;
-        y += 35;
-      } else {
-        line = next;
+  return {
+    texture,
+    invalidate() {
+      drawn = undefined;
+      layout = undefined;
+    },
+    draw(frame: KioskIntroductionFrame) {
+      if (drawn === frame) return false;
+      drawn = frame;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = palette["display-text"];
+      ctx.font = `${headingFont}, sans-serif`;
+      ctx.fillText(frame.greeting + (frame.cursor ? "|" : ""), 494, 178, 350);
+      ctx.font = `${bodyFont}, sans-serif`;
+      if (layout !== frame.fullIntroduction) {
+        // Wrap the complete introduction so words don't jump lines during typing.
+        layout = frame.fullIntroduction;
+        lines = [];
+        let line = "";
+        for (const word of layout.split(" ")) {
+          const next = line ? `${line} ${word}` : word;
+          if (line && ctx.measureText(next).width > 315) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = next;
+          }
+        }
+        lines.push(line);
       }
-    }
-    ctx!.fillText(line, 495, y, 315);
-    texture.needsUpdate = true;
-  }
-  draw();
-  return { texture, draw };
+      let remaining = frame.introduction.length;
+      let y = 226;
+      for (const line of lines) {
+        if (remaining <= 0) break;
+        ctx.fillText(line.slice(0, remaining), 495, y, 315);
+        remaining -= line.length + 1;
+        y += 35;
+      }
+      texture.needsUpdate = true;
+      return true;
+    },
+  };
 }
 
 export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
-  portraits: { natural: Texture; solarpunk: Texture }, copy: KioskCopy, initialEffect: KioskEffect,
+  portraits: { natural: Texture; solarpunk: Texture }, introduction: KioskIntroductionPlayback, initialEffect: KioskEffect,
   fx?: WorldFx,
 ) {
-  const text = copyTexture(copy);
+  const text = copyTexture();
   let targets: ReturnType<typeof createKioskTargets>;
   try {
     targets = createKioskTargets(gl);
@@ -111,11 +136,11 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
   let bootPending = false;
   let bootElapsed = -1;
   let bootReduced = false;
-  void Promise.all([document.fonts.load(headingFont, copy.greeting), document.fonts.load(bodyFont, copy.introduction)])
+  const greeting = introduction.copy.greeting + "|";
+  const introductions = introduction.copy.introductions.join(" ");
+  void Promise.all([document.fonts.load(headingFont, greeting), document.fonts.load(bodyFont, introductions)])
     .then(() => {
-      if (disposed) return;
-      text.draw();
-      dirty = true;
+      if (!disposed) text.invalidate();
     }).catch(() => {}); // The first draw already has a local fallback.
 
   function trailPass(reset: boolean, elapsed: number) {
@@ -180,6 +205,7 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
       return boot?.active ? boot.leds : undefined;
     },
     get booting() { return bootElapsed >= 0; },
+    get introductionVisible() { return (readBoot()?.text ?? 1) >= 0.5; },
     /** Start the power-up clock after the first visible arrival. */
     beginBoot(reducedMotion: boolean, restart = false) {
       if (bootElapsed >= 0 && !restart) return;
@@ -192,6 +218,7 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
     warm(copyMix: number, hold: number, solarpunk: boolean, waitForBoot: boolean) {
       bootPending = waitForBoot;
       syncScanlines();
+      if (copyMix > 0) text.draw(introduction.getSnapshot());
       verticalHold = hold * 2 - 1;
       portraitMix = Number(solarpunk);
       withKioskTargets(gl, () => {
@@ -257,6 +284,7 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
       disturbance: number, animateRaster: boolean, reducedMotion: boolean,
     ) {
       const targetHold = hold * 2 - 1;
+      if (copyMix > 0 && text.draw(introduction.getSnapshot())) dirty = true;
       const rasterChanged = animateRaster !== rasterMoving || (!animateRaster && targetHold !== verticalHold);
       const scanlinesChanged = syncScanlines();
       rasterMoving = animateRaster;

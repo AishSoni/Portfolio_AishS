@@ -26,9 +26,18 @@ export function getPortfolioCopy(): PortfolioCopy {
   const contact = copy.find((entry) => entry.id === "contact");
   if (!contact) throw new Error("Published contact copy is missing.");
   const kiosk = copy.find((entry) => entry.id === "kiosk");
-  if (!kiosk?.fields.introduction) throw new Error("Published kiosk copy is missing.");
+  if (!kiosk) throw new Error("Published kiosk copy is missing.");
+  const { fields } = kiosk;
+  function kioskField(name: string) {
+    const value = fields[name]?.trim().replace(/\s+/g, " ");
+    if (!value) throw new Error(`Published kiosk copy needs a ${name} field.`);
+    return value;
+  }
   return {
     email: contact.fields.email, contactTitle: contact.title, contactPrompt: contact.fields.prompt,
-    kiosk: { greeting: kiosk.title, introduction: kiosk.fields.introduction },
+    kiosk: {
+      greeting: kiosk.title,
+      introductions: [kioskField("introduction"), kioskField("introduction2"), kioskField("introduction3")],
+    },
   };
 }

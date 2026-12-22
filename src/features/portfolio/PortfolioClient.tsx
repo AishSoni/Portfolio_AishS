@@ -27,6 +27,7 @@ import WorldCursor from "./ui/WorldCursor";
 import TravelLoadStatus from "./ui/TravelLoadStatus";
 import RecoveryStatus from "./ui/RecoveryStatus";
 import KioskSection from "./sections/KioskSection";
+import { createKioskIntroduction } from "./sections/kiosk/kiosk-introduction";
 import "./ui/portfolio-ui.css";
 
 const dev = process.env.NEXT_PUBLIC_PORTFOLIO_DEV === "1";
@@ -46,6 +47,7 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
   copy: PortfolioCopy;
 }) {
   const [store] = useState(createPortfolioStore);
+  const [introduction] = useState(() => createKioskIntroduction(copy.kiosk));
   const {
     status, message, section, contextVersion, loaderCleared, swipeReady, confirmation, resume, view, returning,
     kioskActive, kioskTextOnGlass, kioskScrollLocked, kioskVerticalHold,
@@ -201,12 +203,12 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
       <div className="portfolio-world" ref={world} inert={!worldActive}>
         {session && !waitingForCanvasRetry && (
           <PortfolioCanvas key={attempt} attempt={attempt + 1} session={session} world={world}
-            failStartup={failCanvasStartup} copy={copy.kiosk} />
+            failStartup={failCanvasStartup} introduction={introduction} />
         )}
       </div>
       <WorldCursor world={world} section={section} active={worldActive} readTarget={readCursorTarget} />
       {worldActive && swipeReady && kioskActive && session && (
-        <KioskSection copy={copy.kiosk} session={session} textOnGlass={kioskTextOnGlass}
+        <KioskSection introduction={introduction} session={session} textOnGlass={kioskTextOnGlass}
           locked={kioskScrollLocked} verticalHold={kioskVerticalHold} />
       )}
       {status === "failed" && <StartupFailure message={message} email={copy.email} retry={retry} />}

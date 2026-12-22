@@ -14,7 +14,7 @@ import { kioskBootSeenInSession, markKioskBootSeenInSession } from "./rendering/
 import { createKioskDisplay, type KioskDisplay } from "./rendering/passes/kiosk-display";
 import { createGpuBacklogProbe } from "./rendering/webgl/backlog";
 import { createKioskInteraction, type KioskInteraction } from "./sections/kiosk/kiosk-interaction";
-import type { KioskCopy } from "./portfolio-copy";
+import type { KioskIntroductionPlayback } from "./sections/kiosk/kiosk-introduction";
 
 const diagnostics = process.env.NEXT_PUBLIC_PORTFOLIO_DEV === "1";
 const mobileKioskQuery = "(max-width: 767px)";
@@ -22,10 +22,10 @@ const Inspection = diagnostics
   ? dynamic(() => import("./dev/PerformanceInspection"), { ssr: false })
   : null;
 
-function WorldRuntime({ session, world, attempt, failStartup, copy }: {
+function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
   session: PortfolioSession; world: RefObject<HTMLDivElement | null>; attempt: number;
   failStartup: (message?: string) => void;
-  copy: KioskCopy;
+  introduction: KioskIntroductionPlayback;
 }) {
   // A positive priority hands ownership of rendering to the manual pipeline.
   const renderFrame = useRef<(() => void) | undefined>(undefined);
@@ -80,7 +80,7 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
       if (!loading.portraits) throw new Error("Missing decoded kiosk portraits.");
       const { kiosk: bindings, foreground } = session.assets;
       const { kioskVerticalHold, kioskSolarpunk } = store.getState();
-      display = createKioskDisplay(gl, bindings, loading.portraits, copy, session.kioskEffect, fx);
+      display = createKioskDisplay(gl, bindings, loading.portraits, introduction, session.kioskEffect, fx);
       display.warm(copyMix, kioskVerticalHold, kioskSolarpunk, !bootSeen);
       fx?.setScreenPower(display.glow);
       kiosk = createKioskInteraction(surface!, camera, foreground.map((model) => model.scene), bindings,
@@ -230,6 +230,9 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
               if (status === "ready" && loaderCleared && atKiosk && !bootSeen) {
                 display.beginBoot(reducedMotion);
                 startedBoot = true;
+              }
+              if (atKiosk && session.acceptsWorldInput && display.introductionVisible) {
+                introduction.advance(elapsedMs, reducedMotion);
               }
               if (startedBoot || (!warm && (atKiosk || leftKiosk || display.booting))) {
                 display.render(startedBoot ? 0 : elapsedMs / 1000, copyMix, session.kioskEffect,
@@ -403,7 +406,7 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", restored);
     };
-  }, [session, world, root, attempt, failStartup, copy]);
+  }, [session, world, root, attempt, failStartup, introduction]);
   return null;
 }
 
@@ -422,11 +425,11 @@ class CanvasErrorBoundary extends Component<{ fail: () => void; attempt: number;
 }
 
 export default function PortfolioCanvas({
-  session, world, failStartup, attempt, copy,
+  session, world, failStartup, attempt, introduction,
 }: {
   session: PortfolioSession; world: RefObject<HTMLDivElement | null>; attempt: number;
   failStartup: (message?: string) => void;
-  copy: KioskCopy;
+  introduction: KioskIntroductionPlayback;
 }) {
   const stage = useRef("waiting for canvas bounds");
   const { store } = session;
@@ -505,7 +508,7 @@ export default function PortfolioCanvas({
         scene={session.assets.scene}
         fallback={<p>This browser does not support HTML canvas.</p>}
       >
-        <WorldRuntime session={session} world={world} attempt={attempt} failStartup={failStartup} copy={copy} />
+        <WorldRuntime session={session} world={world} attempt={attempt} failStartup={failStartup} introduction={introduction} />
         {Inspection && <Inspection store={session.store} />}
       </Canvas>
     </CanvasErrorBoundary>

@@ -18,6 +18,8 @@
   clip-path: inset(50%);
 }
 
+.kiosk-untyped { visibility: hidden; }
+
 .kiosk-keyboard:focus-within {
   position: absolute;
   left: 1rem;
@@ -61,6 +63,8 @@
   .kiosk-greeting {
     bottom: 70%;
     font-size: clamp(1.55rem, 6vw, 2.2rem);
+    font-weight: bold;
+    white-space: nowrap;
   }
 
   .kiosk-intro {
@@ -72,6 +76,8 @@
     opacity: 0;
     transition-duration: 400ms;
   }
+
+  .kiosk-intro[data-empty="true"] { visibility: hidden; }
 
   .kiosk-lock {
     position: absolute;

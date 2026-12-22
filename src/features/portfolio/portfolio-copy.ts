@@ -1,6 +1,6 @@
 export interface KioskCopy {
   greeting: string;
-  introduction: string;
+  introductions: readonly [string, string, string];
 }
 
 export interface PortfolioCopy {
