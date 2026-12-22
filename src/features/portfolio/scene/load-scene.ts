@@ -12,6 +12,7 @@ import { addLandscapeHaze, makeSky, skylineMaterial } from "../rendering/shaders
 import { prepareForeground, prepareSurface } from "../rendering/shaders/surface";
 import { indexNodes, resolveBindings } from "./bindings";
 import { bindKiosk } from "./kiosk-bindings";
+import { mountKioskLabels } from "./kiosk-labels.in-world-ui";
 import { assetBase, foregroundModels, sceneLighting, sceneModels } from "./scene-constants";
 import type { BackdropExport, BindingExport, LightingExport, SkylineLayer } from "./scene-metadata";
 
@@ -88,6 +89,7 @@ export async function loadPortfolio(load: LoadCoordinator) {
   const rail = parseRail(csv, metadata);
   const foreground = loadedModels.slice(0, foregroundModels.length);
   const kiosk = bindKiosk(index, bindings);
+  mountKioskLabels(index);
   const aoStrength = prepareForeground(foreground.map((model) => model.scene));
   prepareSurface(kiosk.display, aoStrength);
   return { scene, rail, bindings, aoStrength, foreground, kiosk };

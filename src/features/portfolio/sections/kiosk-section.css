@@ -59,7 +59,7 @@
   }
 
   .kiosk-greeting {
-    bottom: 67%;
+    bottom: 70%;
     font-size: clamp(1.55rem, 6vw, 2.2rem);
   }
 

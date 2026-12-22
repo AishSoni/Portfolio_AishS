@@ -13,6 +13,8 @@ const wakeLifetime = 1.5;
 const strokeGapMs = 140;
 const byteTrailStep = 1 / 60;
 const displayAspect = kioskDisplayWidth / kioskDisplayHeight;
+const portraitBase = -0.035;
+const portraitScale = 1.16;
 const headingFont = 'bold 53px "Atkinson Hyperlegible"';
 const bodyFont = '29px "Atkinson Hyperlegible"';
 
@@ -75,7 +77,7 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
   const camera = new Camera();
 
   const { width, height } = portraits.natural.image as HTMLImageElement;
-  const portraitWidth = Math.min(0.45, 0.91 * width / height / displayAspect);
+  const portraitWidth = Math.min(0.45, portraitScale * width / height / displayAspect);
   const portraitHeight = portraitWidth * displayAspect * height / width;
   const previous = new Vector2();
   let previousTime = -Infinity;
@@ -112,7 +114,7 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
     display.uCopyMix.value = copyMix;
     display.uResponse.value.copy(response);
     const center = 0.5 - 0.22 * copyMix;
-    display.uPortrait.value.set(center - portraitWidth / 2, (1 - portraitHeight) / 2, portraitWidth, portraitHeight);
+    display.uPortrait.value.set(center - portraitWidth / 2, portraitBase, portraitWidth, portraitHeight);
     gl.setRenderTarget(targets.display);
     gl.render(scene, camera);
     dirty = false;

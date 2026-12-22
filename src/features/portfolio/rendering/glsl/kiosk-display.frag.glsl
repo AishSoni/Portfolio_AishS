@@ -24,7 +24,8 @@ void main() {
   float inBounds = step(0.0, portraitUv.x) * step(portraitUv.x, 1.0)
     * step(0.0, portraitUv.y) * step(portraitUv.y, 1.0);
   vec4 natural = texture2D(uNatural, portraitUv);
-  float subject = natural.a * inBounds;
+  // Let the figure fade into the glass before the source's lower crop.
+  float subject = natural.a * inBounds * smoothstep(0.0, 0.13, vUv.y);
   vec4 wake = texture2D(uTrail, vUv);
   float strength = wake.r * uWake;
   float scan = 0.5 + 0.5 * cos(vUv.y * 6.2831853 * 105.0);
