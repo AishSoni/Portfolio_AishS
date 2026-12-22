@@ -1,6 +1,10 @@
+// @vitest-environment jsdom
+
 import { BufferGeometry, Float32BufferAttribute, Mesh, Vector2, Vector3 } from "three";
-import { describe, expect, it } from "vitest";
-import { kioskBootSettled, kioskBootState } from "../../src/features/portfolio/rendering/kiosk-boot";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  kioskBootSeenInSession, kioskBootSettled, kioskBootState, markKioskBootSeenInSession,
+} from "../../src/features/portfolio/rendering/kiosk-boot";
 import {
   attachFoliageSway, createWorldFx, isFoliageMaterial, measureScreenFrame, worldFxDefaults,
 } from "../../src/features/portfolio/scene/world-fx";
@@ -41,6 +45,30 @@ describe("kiosk boot timeline", () => {
     }
     expect(kioskBootState(0.8, true).active).toBe(false);
     expect(kioskBootState(0.8, true).text).toBe(1);
+  });
+});
+
+describe("kiosk boot session flag", () => {
+  afterEach(() => {
+    sessionStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it("plays once per browser session across reloads", () => {
+    expect(kioskBootSeenInSession()).toBe(false);
+    markKioskBootSeenInSession();
+    expect(kioskBootSeenInSession()).toBe(true);
+  });
+
+  it("falls back to the in-memory flag when session storage is blocked", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new DOMException("Blocked", "SecurityError");
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("Blocked", "SecurityError");
+    });
+    expect(kioskBootSeenInSession()).toBe(false);
+    expect(() => markKioskBootSeenInSession()).not.toThrow();
   });
 });
 

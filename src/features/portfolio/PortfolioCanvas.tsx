@@ -10,6 +10,7 @@ import type { PortfolioSession } from "./session";
 import { connectRailInput } from "./rail/input";
 import { createFrameLoop } from "./rendering/frame-loop";
 import { createPipeline, type RenderCounters } from "./rendering/pipeline";
+import { kioskBootSeenInSession, markKioskBootSeenInSession } from "./rendering/kiosk-boot";
 import { createKioskDisplay, type KioskDisplay } from "./rendering/passes/kiosk-display";
 import { createGpuBacklogProbe } from "./rendering/webgl/backlog";
 import { createKioskInteraction, type KioskInteraction } from "./sections/kiosk/kiosk-interaction";
@@ -45,7 +46,7 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
     store.setState({ swipeReady: false });
     let display: KioskDisplay | undefined;
     let kiosk: KioskInteraction | undefined;
-    let bootSeen = false;
+    let bootSeen = kioskBootSeenInSession();
     let wasAtKiosk = session.atKiosk;
     let pipeline = createPipeline(gl, session.assets.aoStrength);
     let gpu = true;
@@ -230,6 +231,7 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
             if (display && atKiosk && !bootSeen) {
               display.beginBoot(reducedMotion);
               bootSeen = true;
+              markKioskBootSeenInSession();
             }
             fx?.setScreenPower(display?.glow ?? 0.35);
           });

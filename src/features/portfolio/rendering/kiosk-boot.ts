@@ -63,3 +63,22 @@ export const kioskBootSettled: KioskBootState = {
   active: false, progress: 1, line: 0, flash: 0, phosphor: 0, static: 0, reveal: 1, text: 1,
   leds: [1, 1, 1], glow: 0.74,
 };
+
+const bootSeenKey = "portfolio-kiosk-boot-seen";
+
+/** The power-up plays once per browser session; reloads in the same tab keep the settled display. */
+export function kioskBootSeenInSession() {
+  try {
+    return sessionStorage.getItem(bootSeenKey) === "1";
+  } catch {
+    return false; // Session storage may be blocked.
+  }
+}
+
+export function markKioskBootSeenInSession() {
+  try {
+    sessionStorage.setItem(bootSeenKey, "1");
+  } catch {
+    // Session storage may be blocked; the in-memory flag still covers this visit.
+  }
+}
