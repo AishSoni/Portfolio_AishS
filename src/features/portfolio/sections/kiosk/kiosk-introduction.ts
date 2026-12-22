@@ -13,6 +13,7 @@ export interface KioskIntroductionFrame {
   introduction: string;
   fullIntroduction: string;
   cursor: boolean;
+  activeIndex: number;
 }
 
 export function createKioskIntroduction(copy: KioskCopy) {
@@ -26,7 +27,7 @@ export function createKioskIntroduction(copy: KioskCopy) {
   });
   const loopDuration = versions.reduce((duration, version) => duration + version.duration, 0);
   const initial: KioskIntroductionFrame = {
-    greeting: "", introduction: "", fullIntroduction: copy.introductions[0], cursor: false,
+    greeting: "", introduction: "", fullIntroduction: copy.introductions[0], cursor: false, activeIndex: 0,
   };
   let frame = initial;
   let leadIn = 0;
@@ -66,12 +67,12 @@ export function createKioskIntroduction(copy: KioskCopy) {
         }
       }
       const cursor = reducedMotion || cursorClock < cursorHalfPeriod;
-      if (frame.fullIntroduction === fullIntroduction && previousTitleLength === titleLength &&
+      if (frame.activeIndex === index && previousTitleLength === titleLength &&
           previousBodyLength === bodyLength && frame.cursor === cursor) return;
       previousTitleLength = titleLength;
       previousBodyLength = bodyLength;
       frame = {
-        fullIntroduction, cursor,
+        fullIntroduction, cursor, activeIndex: index,
         greeting: title.slice(0, titleLength).join(""),
         introduction: body.slice(0, bodyLength).join(""),
       };

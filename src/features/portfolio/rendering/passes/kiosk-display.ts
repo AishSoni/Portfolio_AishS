@@ -1,15 +1,13 @@
 import {
-  BufferGeometry, Camera, CanvasTexture, Float32BufferAttribute, Mesh, Scene, SRGBColorSpace, Vector2,
+  BufferGeometry, Camera, Float32BufferAttribute, Mesh, Scene, Vector2,
   type Texture, type WebGLRenderer,
 } from "three";
-import palette from "../../../../palettes/in-world.json";
 import type { KioskEffect } from "../../kiosk-presets";
 import type { KioskBindings } from "../../scene/kiosk-bindings";
 import type { WorldFx } from "../../scene/world-fx";
-import type {
-  KioskIntroductionFrame, KioskIntroductionPlayback,
-} from "../../sections/kiosk/kiosk-introduction";
+import type { KioskIntroductionPlayback } from "../../sections/kiosk/kiosk-introduction";
 import { kioskBootState } from "../kiosk-boot";
+import { kioskPosterArtwork, kioskPosterBleed, kioskPosterCopy } from "../kiosk-poster-display";
 import { kioskSegmentLimit, kioskShaders } from "../shaders/kiosk-display";
 import { createKioskTargets, kioskDisplayHeight, kioskDisplayWidth, withKioskTargets } from "../webgl/kiosk-targets";
 
@@ -23,83 +21,28 @@ const portraitSwapSeconds = 0.68;
 const displayAspect = kioskDisplayWidth / kioskDisplayHeight;
 const portraitBase = -0.035;
 const portraitScale = 1.16;
-const headingFont = 'bold 53px "Atkinson Hyperlegible"';
-const bodyFont = '29px "Atkinson Hyperlegible"';
+const posterPortraitCenter = 0.28;
 const bootStandby = kioskBootState(0);
-
-function copyTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = kioskDisplayWidth;
-  canvas.height = kioskDisplayHeight;
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("Could not compose the kiosk text.");
-  const ctx = context;
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  let drawn: KioskIntroductionFrame | undefined;
-  let layout: string | undefined;
-  let lines: string[] = [];
-
-  return {
-    texture,
-    invalidate() {
-      drawn = undefined;
-      layout = undefined;
-    },
-    draw(frame: KioskIntroductionFrame) {
-      if (drawn === frame) return false;
-      drawn = frame;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = palette["display-text"];
-      ctx.font = `${headingFont}, sans-serif`;
-      ctx.fillText(frame.greeting + (frame.cursor ? "|" : ""), 494, 178, 350);
-      ctx.font = `${bodyFont}, sans-serif`;
-      if (layout !== frame.fullIntroduction) {
-        // Wrap the complete introduction so words don't jump lines during typing.
-        layout = frame.fullIntroduction;
-        lines = [];
-        let line = "";
-        for (const word of layout.split(" ")) {
-          const next = line ? `${line} ${word}` : word;
-          if (line && ctx.measureText(next).width > 315) {
-            lines.push(line);
-            line = word;
-          } else {
-            line = next;
-          }
-        }
-        lines.push(line);
-      }
-      let remaining = frame.introduction.length;
-      let y = 226;
-      for (const line of lines) {
-        if (remaining <= 0) break;
-        ctx.fillText(line.slice(0, remaining), 495, y, 315);
-        remaining -= line.length + 1;
-        y += 35;
-      }
-      texture.needsUpdate = true;
-      return true;
-    },
-  };
-}
 
 export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
   portraits: { natural: Texture; solarpunk: Texture }, introduction: KioskIntroductionPlayback, initialEffect: KioskEffect,
   fx?: WorldFx,
 ) {
-  const text = copyTexture();
+  const text = kioskPosterCopy(introduction.copy);
+  let artwork: Texture | undefined;
   let targets: ReturnType<typeof createKioskTargets>;
   try {
+    artwork = kioskPosterArtwork();
     targets = createKioskTargets(gl);
   } catch (error) {
+    artwork?.dispose();
     text.texture.dispose();
     throw error;
   }
   let { read, write } = targets;
   let effect = initialEffect;
-  const shaders = kioskShaders(portraits.natural, portraits.solarpunk, text.texture, targets.display.texture,
-    read.width, read.height, targets.byte, effect);
+  const shaders = kioskShaders(portraits.natural, portraits.solarpunk, text.texture, artwork,
+    targets.display.texture, read.width, read.height, targets.byte, effect);
   const { trailUniforms: trail, displayUniforms: display } = shaders;
   const syncScanlines = () => Boolean(
     fx && shaders.setScanlines(fx.settings.scanlineIntensity, fx.settings.scanlineDensity));
@@ -130,18 +73,12 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
   let sweepProgress = 1;
   let portraitMix = 0;
   let settlePortrait = false;
-  let disposed = false;
   // Presentation time drives boot static and freezes once the power-up settles.
   let presentationTime = 0;
   let bootPending = false;
   let bootElapsed = -1;
   let bootReduced = false;
-  const greeting = introduction.copy.greeting + "|";
-  const introductions = introduction.copy.introductions.join(" ");
-  void Promise.all([document.fonts.load(headingFont, greeting), document.fonts.load(bodyFont, introductions)])
-    .then(() => {
-      if (!disposed) text.invalidate();
-    }).catch(() => {}); // The first draw already has a local fallback.
+  void text.loadFonts();
 
   function trailPass(reset: boolean, elapsed: number) {
     quad.material = shaders.trailMaterial;
@@ -186,8 +123,10 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
     const scanPhase = verticalHold * 2.25 + (rasterMoving ? scanDrift : 0);
     const rollCenter = rasterMoving ? 1.16 - 1.32 * ((rollProgress + 1 + verticalHold * 0.22) % 1) : -1;
     display.uRaster.value.set(scanPhase, rollCenter, verticalHold);
-    const center = 0.5 - 0.22 * copyMix;
+    const portraitShift = (0.5 - posterPortraitCenter) * (1 - copyMix);
+    const center = posterPortraitCenter + portraitShift;
     display.uPortrait.value.set(center - portraitWidth / 2, portraitBase, portraitWidth, portraitHeight);
+    display.uArtworkOffset.value = kioskPosterBleed - portraitShift;
     gl.setRenderTarget(targets.display);
     gl.render(scene, camera);
     dirty = false;
@@ -366,12 +305,12 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
       if (bootEnded) bootElapsed = -1;
     },
     dispose() {
-      disposed = true;
       bindings.screen.material = bindings.standby;
       bindings.display.map = null;
       bindings.display.dispose();
       targets.dispose();
       text.texture.dispose();
+      artwork.dispose();
       geometry.dispose();
       shaders.trailMaterial.dispose();
       shaders.displayMaterial.dispose();

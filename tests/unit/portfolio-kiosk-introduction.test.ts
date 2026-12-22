@@ -29,7 +29,9 @@ it("types the greeting once and keeps it visible as the bodies type, erase, and 
   const updates = listener.mock.calls.length;
   unsubscribe();
   playback.advance(400, false);
-  expect(playback.getSnapshot()).toMatchObject({ greeting: "Hi", introduction: "U", fullIntroduction: "Up!" });
+  expect(playback.getSnapshot()).toMatchObject({
+    greeting: "Hi", introduction: "U", fullIntroduction: "Up!", activeIndex: 1,
+  });
   playback.advance(5327, false);
   expect(playback.getSnapshot()).toMatchObject({ greeting: "Hi", introduction: "I", fullIntroduction: "In!" });
   playback.advance(5327, false);
@@ -39,16 +41,17 @@ it("types the greeting once and keeps it visible as the bodies type, erase, and 
 
 it("cycles through all three versions and loops with full text and a steady cursor in reduced motion", () => {
   const playback = createKioskIntroduction(copy);
-  const read = (elapsed: number, introduction: string) => {
+  const read = (elapsed: number, activeIndex: number) => {
     playback.advance(elapsed, true);
+    const introduction = copy.introductions[activeIndex];
     expect(playback.getSnapshot()).toEqual({
-      greeting: copy.greeting, introduction, fullIntroduction: introduction, cursor: true,
+      greeting: copy.greeting, introduction, fullIntroduction: introduction, cursor: true, activeIndex,
     });
   };
 
-  read(0, "Go!");
-  read(550, "Go!");
-  read(5300, "Up!");
-  read(5327, "In!");
-  read(5327, "Go!");
+  read(0, 0);
+  read(550, 0);
+  read(5300, 1);
+  read(5327, 2);
+  read(5327, 0);
 });

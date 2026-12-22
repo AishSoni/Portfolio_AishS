@@ -2,5 +2,9 @@
   "display-surface": "#202934",
   "display-text": "#f1f3ee",
   "interaction-primary": "#75d5d8",
-  "interaction-secondary": "#98c9f4"
+  "interaction-secondary": "#98c9f4",
+  "poster-surface": "#162e2f",
+  "poster-paper": "#f5dfae",
+  "poster-highlight": "#ffc536",
+  "poster-ink": "#47a89d"
 }

@@ -3,6 +3,9 @@ uniform sampler2D uTrail;
 uniform sampler2D uNatural;
 uniform sampler2D uSolarpunk;
 uniform sampler2D uCopy;
+uniform sampler2D uArtwork;
+uniform float uArtworkOffset;
+uniform float uArtworkForeground;
 uniform vec4 uPortrait;
 uniform vec3 uSurface;
 uniform vec3 uPrimary;
@@ -76,7 +79,9 @@ void main() {
   // The same wake samples both effects. Subject alpha keeps the glass sheen off the figure.
   float film = 0.5 + 0.5 * sin(13.0 * strength + 28.0 * vUv.x + 12.0 * vUv.y);
   vec3 iridescence = mix(uPrimary, uSecondary, film);
-  vec3 glass = uSurface + iridescence * strength * uIridescenceIntensity
+  vec4 artwork = texture2D(uArtwork, vUv + vec2(uArtworkOffset, 0.0));
+  artwork.a *= reveal;
+  vec3 glass = mix(uSurface, artwork.rgb, artwork.a) + iridescence * strength * uIridescenceIntensity
     * (0.065 + 0.22 * uScanlineIntensity * pow(scan, 4.0));
 
   vec2 cells = floor(vec2(312.0, 456.0) / uPixelSize + 0.5);
@@ -105,14 +110,15 @@ void main() {
     baseUv = mix(portraitUv, cellUv, 0.9 * pixelate);
   }
   vec4 base = portraitAt(baseUv, mixInCell);
-  // Let the active figure fade into the glass before the source's lower crop.
-  float subject = base.a * inBounds * smoothstep(0.0, 0.13, vUv.y) * reveal;
+  // The lower ribbon masks the crop; soften only what reaches the very edge of the glass.
+  float subject = base.a * inBounds * smoothstep(0.0, 0.045, vUv.y) * reveal;
   vec2 alternateUv = mix(portraitUv, cellUv, smoothstep(0.035, 0.24, wakeAge) * 0.80);
   vec4 alternate = portraitAt(alternateUv, 1.0 - mixInCell);
   float mosaic = smoothstep(0.025, 0.50, strength) * tile * (1.0 - recede) * alternate.a;
   vec3 figure = mix(base.rgb, alternate.rgb, mosaic);
   figure += vec3(strength * pow(scan, 5.0) * 0.06 * uScanlineIntensity);
-  vec3 color = mix(glass, figure, subject);
+  float foreground = artwork.a * (1.0 - smoothstep(uArtworkForeground - 0.012, uArtworkForeground, vUv.y));
+  vec3 color = mix(glass, figure, subject * (1.0 - foreground));
 
   float textWipe = smoothstep(mix(1.06, -0.10, uBootB.y), mix(1.16, 0.0, uBootB.y), vUv.y);
   vec4 copy = texture2D(uCopy, vUv);
