@@ -345,6 +345,7 @@ export default function PerformanceDashboard({ session, loadCapture }: { session
           saved={savedSettings.attributes}
           update={(change) => update({ attributes: { ...settings.attributes, ...change } })}
           canTune={canUse}
+          onPlayBoot={() => session.replayKioskBoot?.() ?? false}
           save={<PresetSave kind="graphics" name={preset} value={() => toRenderPreset(session.settings)}
             onSaved={setSavedPresets} />}
         />

@@ -174,8 +174,8 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
     },
     get booting() { return bootElapsed >= 0; },
     /** Play the first-arrival power-up once. The settled frame from warm() stays ready underneath. */
-    beginBoot(reducedMotion: boolean) {
-      if (bootElapsed >= 0) return;
+    beginBoot(reducedMotion: boolean, restart = false) {
+      if (bootElapsed >= 0 && !restart) return;
       bootElapsed = 0;
       bootReduced = reducedMotion;
       presentationTime = 0;

@@ -49,6 +49,7 @@ export class PortfolioSession {
   journey?: JourneyHistory;
   onContactBypass?: () => void;
   replayLoader?: () => boolean;
+  replayKioskBoot?: () => boolean;
   // Section runtimes supply their existing hit target here as they are integrated.
   readHitTarget?: () => CursorTarget;
   loadCapture?: {

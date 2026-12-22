@@ -367,6 +367,11 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
     session.discardRailGesture = input.discardRailGesture;
     session.readHitTarget = () => kiosk?.cursor() ?? null;
     session.setKioskVerticalHold = (hold) => kiosk?.setHold(hold);
+    session.replayKioskBoot = () => {
+      if (!display || !session.atKiosk) return false;
+      display.beginBoot(input.reducedMotion(), true);
+      return true;
+    };
     document.addEventListener("visibilitychange", syncVisibility);
     canvas.addEventListener("webglcontextlost", lost);
     canvas.addEventListener("webglcontextrestored", restored);
@@ -385,6 +390,7 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
       session.discardRailGesture = undefined;
       session.readHitTarget = undefined;
       session.setKioskVerticalHold = undefined;
+      session.replayKioskBoot = undefined;
       document.removeEventListener("visibilitychange", syncVisibility);
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", restored);
