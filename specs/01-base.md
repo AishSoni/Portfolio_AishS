@@ -100,6 +100,7 @@ Treat the camera rail as a **spatial path with named stops**. Path progress is d
 | `7` | Contact — booth in view |
 | `8` | Art Gallery — reserve until the separate route is available |
 | `Q` | Test the main loading screen — reserve until the loader is available |
+| `M` | Hide or show the dev menus |
 
 Do not act on these keys while focus is in an editable field or dashboard input. `8` and `Q` must not send users to a missing route or stand-in experience.
 

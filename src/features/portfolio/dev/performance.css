@@ -1,3 +1,6 @@
+.dev-menus-hidden .perf-right,
+.dev-menus-hidden .perf-left,
+.dev-menus-hidden .perf-load { display: none; }
 .perf-right,
 .perf-left {
   position: absolute;

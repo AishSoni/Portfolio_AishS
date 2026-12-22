@@ -55,6 +55,7 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
   const [capture, setCapture] = useState<LoadCapture>();
   const [homeHash, setHomeHash] = useState("");
   const [replay, setReplay] = useState(false);
+  const [devMenusHidden, setDevMenusHidden] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [waitingForCanvasRetry, setWaitingForCanvasRetry] = useState(false);
   const canvasRetries = useRef(0);
@@ -106,6 +107,22 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
     return () => { active = false; };
   }, [attempt, presets, cameraPresets, kioskPresets, session, store]);
   useEffect(() => () => capture?.dispose(), [capture]);
+
+  useEffect(() => {
+    if (!dev) return;
+    function toggleMenus(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.repeat || event.shiftKey || event.ctrlKey || event.altKey ||
+          event.metaKey || event.key.toLowerCase() !== "m") return;
+      const focus = document.activeElement;
+      if (focus instanceof HTMLElement &&
+          (focus.isContentEditable ||
+            focus.closest("input, textarea, select, [data-portfolio-dashboard], [data-portfolio-camera-controls]"))) return;
+      setDevMenusHidden((hidden) => !hidden);
+      event.preventDefault();
+    }
+    window.addEventListener("keydown", toggleMenus);
+    return () => window.removeEventListener("keydown", toggleMenus);
+  }, []);
 
   useEffect(() => {
     if (!session) return;
@@ -180,7 +197,7 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
   const worldActive = visible && !confirmation && !resume && !view && !returning;
   const closeView = () => session?.journey?.close();
   return (
-    <main className="portfolio">
+    <main className={devMenusHidden ? "portfolio dev-menus-hidden" : "portfolio"}>
       <div className="portfolio-world" ref={world} inert={!worldActive}>
         {session && !waitingForCanvasRetry && (
           <PortfolioCanvas key={attempt} attempt={attempt + 1} session={session} world={world}
