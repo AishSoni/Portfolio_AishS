@@ -23,6 +23,7 @@ const portraitBase = -0.035;
 const portraitScale = 1.16;
 const headingFont = 'bold 53px "Atkinson Hyperlegible"';
 const bodyFont = '29px "Atkinson Hyperlegible"';
+const bootStandby = kioskBootState(0);
 
 function copyTexture(copy: KioskCopy) {
   const canvas = document.createElement("canvas");
@@ -107,6 +108,7 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
   let disposed = false;
   // Presentation time drives boot static and freezes once the power-up settles.
   let presentationTime = 0;
+  let bootPending = false;
   let bootElapsed = -1;
   let bootReduced = false;
   void Promise.all([document.fonts.load(headingFont, copy.greeting), document.fonts.load(bodyFont, copy.introduction)])
@@ -128,9 +130,14 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
     count = 0;
   }
 
+  function readBoot() {
+    if (bootPending) return bootStandby;
+    return bootElapsed >= 0 ? kioskBootState(bootElapsed, bootReduced) : undefined;
+  }
+
   function displayPass(copyMix: number, disturbance: number, reducedMotion: boolean) {
     quad.material = shaders.displayMaterial;
-    const boot = bootElapsed >= 0 ? kioskBootState(bootElapsed, bootReduced) : undefined;
+    const boot = readBoot();
     if (boot?.active) {
       display.uBootA.value.set(boot.line, boot.flash, boot.phosphor, boot.static);
       display.uBootB.value.set(boot.reveal, boot.text, 0, 1);
@@ -163,25 +170,27 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
 
   return {
     get glow() {
-      if (bootElapsed >= 0) return kioskBootState(bootElapsed, bootReduced).glow;
+      const boot = readBoot();
+      if (boot) return boot.glow;
       return 0.74 + (remaining > 0 ? 0.10 : 0) + (sweepProgress < 1 ? 0.05 : 0);
     },
     /** Lens powers while the boot timeline owns the indicators; undefined once idle logic can take over. */
     ledPowers(): [number, number, number] | undefined {
-      if (bootElapsed < 0) return undefined;
-      const boot = kioskBootState(bootElapsed, bootReduced);
-      return boot.active ? boot.leds : undefined;
+      const boot = readBoot();
+      return boot?.active ? boot.leds : undefined;
     },
     get booting() { return bootElapsed >= 0; },
-    /** Play the first-arrival power-up once. The settled frame from warm() stays ready underneath. */
+    /** Start the power-up clock after the first visible arrival. */
     beginBoot(reducedMotion: boolean, restart = false) {
       if (bootElapsed >= 0 && !restart) return;
+      bootPending = false;
       bootElapsed = 0;
       bootReduced = reducedMotion;
       presentationTime = 0;
       dirty = true;
     },
-    warm(copyMix: number, hold: number, solarpunk: boolean) {
+    warm(copyMix: number, hold: number, solarpunk: boolean, waitForBoot: boolean) {
+      bootPending = waitForBoot;
       syncScanlines();
       verticalHold = hold * 2 - 1;
       portraitMix = Number(solarpunk);

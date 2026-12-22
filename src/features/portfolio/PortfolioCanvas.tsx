@@ -81,7 +81,7 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
       const { kiosk: bindings, foreground } = session.assets;
       const { kioskVerticalHold, kioskSolarpunk } = store.getState();
       display = createKioskDisplay(gl, bindings, loading.portraits, copy, session.kioskEffect, fx);
-      display.warm(copyMix, kioskVerticalHold, kioskSolarpunk);
+      display.warm(copyMix, kioskVerticalHold, kioskSolarpunk, !bootSeen);
       fx?.setScreenPower(display.glow);
       kiosk = createKioskInteraction(surface!, camera, foreground.map((model) => model.scene), bindings,
         () => session.atKiosk && session.acceptsWorldInput && store.getState().swipeReady && !document.hidden,
@@ -169,7 +169,7 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
         const fxAnimated = !!fx && !reducedMotion;
         // While the loader owns input, keep the last composited image for its fade.
         // Keep advancing texture uploads, but redraw only when something can change.
-        const { loaderCleared, returning } = store.getState();
+        const { status, loaderCleared, returning } = store.getState();
         if (!loaderCleared && !validating && !warm && !kioskError && !lightingFirstUse &&
           !returning && !observer && !session.benchmarking && !fxAnimated && lastTravelProgress === rail.progress &&
           lastDraw?.settings === settings && lastDraw.size === size && lastDraw.dpr === pacing.dpr) return;
@@ -208,6 +208,7 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
           kiosk?.step(elapsedMs / 1000, reducedMotion, display?.ledPowers());
         }
         const frame: { counters?: RenderCounters } = {};
+        let startedBoot = false;
         if (validating) loading.record({ type: "renderer-start", group: "world" });
         renderFrame.current = () => {
           frame.counters = pipeline.render(session.assets.scene, camera, settings, observer?.measure, () => {
@@ -223,15 +224,18 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
                 disposeKiosk();
                 shaderError = false;
               }
-            } else if (atKiosk || leftKiosk || display?.booting) {
-              display?.render(elapsedMs / 1000, copyMix, session.kioskEffect, kioskVerticalHold, kioskSolarpunk,
-                kiosk?.disturbanceProgress ?? 1, atKiosk && worldActive && !reducedMotion, reducedMotion);
             }
-            // The first arrival powers the kiosk up once; later visits and context recovery skip straight to the lit state.
-            if (display && atKiosk && !bootSeen) {
-              display.beginBoot(reducedMotion);
-              bootSeen = true;
-              markKioskBootSeenInSession();
+            if (display) {
+              // Warming makes the display ready for the loader; only the completed handoff starts playback.
+              if (status === "ready" && loaderCleared && atKiosk && !bootSeen) {
+                display.beginBoot(reducedMotion);
+                startedBoot = true;
+              }
+              if (startedBoot || (!warm && (atKiosk || leftKiosk || display.booting))) {
+                display.render(startedBoot ? 0 : elapsedMs / 1000, copyMix, session.kioskEffect,
+                  kioskVerticalHold, kioskSolarpunk, kiosk?.disturbanceProgress ?? 1,
+                  atKiosk && worldActive && !reducedMotion, reducedMotion);
+              }
             }
             fx?.setScreenPower(display?.glow ?? 0.35);
           });
@@ -253,6 +257,10 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
           if (shaderError || error !== context.NO_ERROR) {
             throw new Error(`Frame validation failed (${shaderError ? "shader error, " : ""}GL 0x${error.toString(16)}).`);
           }
+        }
+        if (startedBoot) {
+          bootSeen = true;
+          markKioskBootSeenInSession();
         }
         if (lightingFirstUse) {
           loading.ready("baked-lighting");

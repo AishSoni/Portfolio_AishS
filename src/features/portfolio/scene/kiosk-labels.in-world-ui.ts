@@ -58,5 +58,5 @@ export function mountKioskLabels(index: ReturnType<typeof indexNodes>) {
   const communications = index.names.get("TEXT__KIOSK_ENAMEL_STENCIL_001");
   if (!info || !communications) throw new Error("Missing kiosk header text anchors.");
   mountLabel(info, "Desk Issue #27", 0.317, 0.03, 0.08, "left", palette["display-surface"]);
-  mountLabel(communications, "Communications Array Model 3F", 0.604, 0.042, 0.081, "right", stencilInk);
+  mountLabel(communications, "Communications Array Model 03F", 0.604, 0.042, 0.081, "right", stencilInk);
 }
