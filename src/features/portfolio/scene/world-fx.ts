@@ -156,7 +156,6 @@ export function createWorldFx() {
     uFxScreenColor: { value: new Color(0, 0, 0) },
     uFxScreenPower: { value: 0.35 },
     uFxScreenRadius: { value: settings.screenSpillRadius },
-    uFxPointer: { value: new Vector2() },
     uFxGlassStrength: { value: settings.glassStrength },
     uFxGlassHighlight: { value: settings.glassHighlight },
     uFxGlassEdge: { value: settings.glassEdge },
@@ -167,8 +166,6 @@ export function createWorldFx() {
     uFxPetalColor: { value: new Color("#f4c7d4") },
     uFxPetalAccent: { value: new Color(palette["interaction-primary"]) },
   };
-  const pointerTarget = new Vector2();
-  const pointerValue = uniforms.uFxPointer.value as Vector2;
   let revision = 0;
 
   function orientSun(direction: Vector3) {
@@ -220,26 +217,18 @@ export function createWorldFx() {
     updateColor();
   }
 
-  function setPointer(x: number, y: number) {
-    pointerTarget.set(Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y)));
-  }
-
   function advance(dt: number, reducedMotion: boolean) {
     if (!reducedMotion) uniforms.uFxTime.value += Math.min(dt, 0.1);
-    const response = 1 - Math.exp(-dt * 6);
-    pointerValue.lerp(pointerTarget, response);
   }
 
   function reset() {
     uniforms.uFxTime.value = 0;
-    pointerTarget.set(0, 0);
-    pointerValue.set(0, 0);
   }
 
   updateColor();
   return {
     uniforms, settings, get revision() { return revision; },
-    orientSun, setScreen, apply, setScreenPower, setPointer, advance, reset,
+    orientSun, setScreen, apply, setScreenPower, advance, reset,
   };
 }
 

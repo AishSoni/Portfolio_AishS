@@ -3,7 +3,7 @@ varying vec3 vFxWorldPos;
 varying vec3 vFxWorldNormal;
 uniform vec3 uFxSkyWarm;
 uniform vec3 uFxSkyCool;
-uniform vec2 uFxPointer;
+uniform float uFxTime;
 uniform float uFxGlassStrength;
 uniform float uFxGlassHighlight;
 uniform float uFxGlassEdge;
@@ -18,8 +18,8 @@ void main() {
   // A slight painted bulge bends the two highlight bands without extra geometry.
   vec2 bulgeUv = vUv - 0.5;
   float bulge = 1.0 - dot(bulgeUv, bulgeUv) * 1.7;
-  float sweep = vUv.x * 0.82 + vUv.y * 0.58 + reflected.x * 0.32
-    + uFxPointer.x * 0.20 + uFxPointer.y * 0.10 + bulge * 0.055;
+  float drift = sin(uFxTime * 0.10) * 0.035 + sin(uFxTime * 0.043 + 1.7) * 0.02;
+  float sweep = vUv.x * 0.82 + vUv.y * 0.18 + reflected.x * 0.06 + drift + bulge * 0.055;
   float broadBand = 1.0 - smoothstep(0.025, 0.135, abs(sweep - 0.86));
   float thinBand = 1.0 - smoothstep(0.0, 0.032, abs(sweep - 0.64));
   float highlight = clamp((broadBand * 0.52 + thinBand * 0.24) * uFxGlassHighlight

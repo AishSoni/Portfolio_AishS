@@ -47,14 +47,6 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
     let kiosk: KioskInteraction | undefined;
     let bootSeen = false;
     let wasAtKiosk = session.atKiosk;
-    const pointer = (event: PointerEvent) => fx?.setPointer(
-      event.clientX / Math.max(1, innerWidth) * 2 - 1,
-      1 - event.clientY / Math.max(1, innerHeight) * 2,
-    );
-    const pointerReset = () => fx?.setPointer(0, 0);
-    window.addEventListener("pointermove", pointer, { passive: true });
-    document.documentElement.addEventListener("pointerleave", pointerReset);
-    window.addEventListener("blur", pointerReset);
     let pipeline = createPipeline(gl, session.assets.aoStrength);
     let gpu = true;
     let failed = false;
@@ -385,9 +377,6 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
       input.dispose();
       disposeKiosk();
       pipeline.dispose();
-      window.removeEventListener("pointermove", pointer);
-      document.documentElement.removeEventListener("pointerleave", pointerReset);
-      window.removeEventListener("blur", pointerReset);
       fx?.reset();
       session.syncVisibility = undefined;
       session.resetWorldInput = undefined;

@@ -52,16 +52,16 @@
       }
     },
     "attributes": {
-      "screenSpill": 0.24,
-      "screenSpillRadius": 0.4,
+      "screenSpill": 0.1,
+      "screenSpillRadius": 3,
       "dappleStrength": 0.55,
       "dappleScale": 2.4,
       "dappleRadius": 8.5,
       "foliageTip": 0.65,
       "windStrength": 0.045,
-      "glassStrength": 0.14,
-      "glassHighlight": 0.44,
-      "glassEdge": 0,
+      "glassStrength": 0.16,
+      "glassHighlight": 0.11,
+      "glassEdge": 0.02,
       "petalAmount": 0.8
     }
   },

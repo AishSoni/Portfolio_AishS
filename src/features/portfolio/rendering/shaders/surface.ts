@@ -112,7 +112,11 @@ ${shader.fragmentShader}`
               clamp(uFxDappleStrength, 0.0, 1.0) * fxShadow);
             reflectedLight.indirectDiffuse *= fxDappleShade;
             reflectedLight.indirectDiffuse += diffuseColor.rgb * uFxDappleWarm * fxDapple * 0.14;
-            totalEmissiveRadiance += fxScreenSpill(vFxWorldPos, vFxWorldNormal);
+            #ifdef USE_FX_FOLIAGE
+              totalEmissiveRadiance += fxScreenSpill(vFxWorldPos, vFxWorldNormal) * 0.1;
+            #else
+              totalEmissiveRadiance += fxScreenSpill(vFxWorldPos, vFxWorldNormal);
+            #endif
           #endif
         `);
     }
