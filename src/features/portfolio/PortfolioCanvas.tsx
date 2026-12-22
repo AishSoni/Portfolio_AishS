@@ -79,7 +79,7 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
       if (!loading.portraits) throw new Error("Missing decoded kiosk portraits.");
       const { kiosk: bindings, foreground } = session.assets;
       const { kioskVerticalHold, kioskSolarpunk } = store.getState();
-      display = createKioskDisplay(gl, bindings, loading.portraits, copy, session.kioskEffect);
+      display = createKioskDisplay(gl, bindings, loading.portraits, copy, session.kioskEffect, fx);
       display.warm(copyMix, kioskVerticalHold, kioskSolarpunk);
       fx?.setScreenPower(display.glow);
       kiosk = createKioskInteraction(surface!, camera, foreground.map((model) => model.scene), bindings,

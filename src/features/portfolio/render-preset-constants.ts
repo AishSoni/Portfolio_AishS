@@ -92,6 +92,8 @@ export const worldFxRanges = [
   ["glassStrength", "Glass veil", 0, 1.2, 0.01],
   ["glassHighlight", "Glass highlight", 0, 1.2, 0.01],
   ["glassEdge", "Glass dark edge", 0, 1, 0.01],
+  ["scanlineIntensity", "Scanline intensity", 0, 2, 0.01],
+  ["scanlineDensity", "Scanline density", 0.25, 2, 0.05],
   ["petalAmount", "Drifting petals", 0, 1, 0.01],
 ] as const satisfies readonly TuningRange[];
 
@@ -109,5 +111,7 @@ export const worldFxDefaults: WorldFxSettings = {
   glassStrength: 0.6,
   glassHighlight: 0.5,
   glassEdge: 0.35,
+  scanlineIntensity: 1,
+  scanlineDensity: 1,
   petalAmount: 0.8,
 };

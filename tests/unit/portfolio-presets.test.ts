@@ -140,7 +140,10 @@ test("scene world effects default for older presets and round-trip under attribu
   expect(defaults).toEqual(worldFxDefaults);
   expect(parseRenderPreset(legacy).attributes).toEqual(worldFxDefaults);
 
-  const attributes = { ...worldFxDefaults, screenSpill: 0.9, windStrength: 0.08, petalAmount: 0.25 };
+  const attributes = {
+    ...worldFxDefaults, screenSpill: 0.9, windStrength: 0.08,
+    scanlineIntensity: 0.4, scanlineDensity: 1.5, petalAmount: 0.25,
+  };
   const saved = toRenderPreset({ ...loadRenderSettings(parseRenderPreset(presets.Desktop)), attributes });
   expect(saved.attributes).toEqual(attributes);
   expect(loadRenderSettings(parseRenderPreset(JSON.parse(JSON.stringify(saved)))).attributes).toEqual(attributes);
@@ -150,6 +153,10 @@ test("scene world effects default for older presets and round-trip under attribu
     .toThrow("attributes.screenSpill");
   expect(() => parseRenderPreset({ ...legacy, attributes: { ...worldFxDefaults, windStrength: "strong" } }))
     .toThrow("attributes.windStrength");
+  expect(() => parseRenderPreset({ ...legacy, attributes: { ...worldFxDefaults, scanlineIntensity: -0.1 } }))
+    .toThrow("attributes.scanlineIntensity");
+  expect(() => parseRenderPreset({ ...legacy, attributes: { ...worldFxDefaults, scanlineDensity: 0.1 } }))
+    .toThrow("attributes.scanlineDensity");
   expect(() => parseRenderPreset({ ...legacy, attributes: "bright" })).toThrow("attributes must be an object");
 
   const directory = await mkdtemp(join(tmpdir(), "graphics-attributes-"));

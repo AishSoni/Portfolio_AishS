@@ -14,6 +14,8 @@ uniform float uDisplayAspect;
 uniform vec2 uSweep;
 uniform vec2 uSyncGlitch;
 uniform vec3 uRaster;
+uniform float uScanlineIntensity;
+uniform float uScanlineDensity;
 uniform float uIridescenceIntensity;
 uniform float uPixelSize;
 uniform float uPixelScatter;
@@ -63,7 +65,7 @@ void main() {
   // Wider bands stay visible when the display is projected at mobile size.
   // A slow sync band bends the raster without shifting the underlying image.
   float roll = 1.0 - smoothstep(0.0, 0.15, abs(vUv.y - uRaster.y));
-  float beam = vUv.y * 54.0 + uRaster.x + roll * (0.25 + 0.8 * uRaster.z);
+  float beam = vUv.y * 54.0 * uScanlineDensity + uRaster.x + roll * (0.25 + 0.8 * uRaster.z);
   if (uSyncGlitch.y > 0.0) {
     float band = (1.0 - smoothstep(0.025, 0.24, abs(vUv.y - uSyncGlitch.x))) * uSyncGlitch.y;
     float jitter = hashCell(vec2(floor(vUv.y * 108.0), 19.0)) - 0.5;
@@ -74,7 +76,8 @@ void main() {
   // The same wake samples both effects. Subject alpha keeps the glass sheen off the figure.
   float film = 0.5 + 0.5 * sin(13.0 * strength + 28.0 * vUv.x + 12.0 * vUv.y);
   vec3 iridescence = mix(uPrimary, uSecondary, film);
-  vec3 glass = uSurface + iridescence * strength * uIridescenceIntensity * (0.065 + 0.22 * pow(scan, 4.0));
+  vec3 glass = uSurface + iridescence * strength * uIridescenceIntensity
+    * (0.065 + 0.22 * uScanlineIntensity * pow(scan, 4.0));
 
   vec2 cells = floor(vec2(312.0, 456.0) / uPixelSize + 0.5);
   bool swapping = uPortraitMix > 0.0 && uPortraitMix < 1.0;
@@ -108,7 +111,7 @@ void main() {
   vec4 alternate = portraitAt(alternateUv, 1.0 - mixInCell);
   float mosaic = smoothstep(0.025, 0.50, strength) * tile * (1.0 - recede) * alternate.a;
   vec3 figure = mix(base.rgb, alternate.rgb, mosaic);
-  figure += vec3(strength * pow(scan, 5.0) * 0.06);
+  figure += vec3(strength * pow(scan, 5.0) * 0.06 * uScanlineIntensity);
   vec3 color = mix(glass, figure, subject);
 
   float textWipe = smoothstep(mix(1.06, -0.10, uBootB.y), mix(1.16, 0.0, uBootB.y), vUv.y);
@@ -117,7 +120,8 @@ void main() {
   float reflection = 1.0 - smoothstep(0.015, 0.25, abs(vUv.y - (0.86 - vUv.x * 0.26)));
   color += vec3(reflection * 0.012);
   vec2 corner = abs(vUv - 0.5) * 2.0;
-  color = color * mix(0.68, 1.0, scan) + vec3((0.006 + 0.009 * roll) * scan);
+  float scanShade = mix(1.0, mix(0.68, 1.0, scan), uScanlineIntensity);
+  color = color * scanShade + vec3((0.006 + 0.009 * roll) * scan * uScanlineIntensity);
   color *= 1.0 - 0.15 * smoothstep(0.45, 1.85, dot(corner, corner));
 
   if (bootActive > 0.5) {

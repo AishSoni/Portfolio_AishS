@@ -6,6 +6,7 @@ import palette from "../../../../palettes/in-world.json";
 import type { KioskEffect } from "../../kiosk-presets";
 import type { KioskCopy } from "../../portfolio-copy";
 import type { KioskBindings } from "../../scene/kiosk-bindings";
+import type { WorldFx } from "../../scene/world-fx";
 import { kioskBootState } from "../kiosk-boot";
 import { kioskSegmentLimit, kioskShaders } from "../shaders/kiosk-display";
 import { createKioskTargets, kioskDisplayHeight, kioskDisplayWidth, withKioskTargets } from "../webgl/kiosk-targets";
@@ -59,6 +60,7 @@ function copyTexture(copy: KioskCopy) {
 
 export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
   portraits: { natural: Texture; solarpunk: Texture }, copy: KioskCopy, initialEffect: KioskEffect,
+  fx?: WorldFx,
 ) {
   const text = copyTexture(copy);
   let targets: ReturnType<typeof createKioskTargets>;
@@ -73,6 +75,9 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
   const shaders = kioskShaders(portraits.natural, portraits.solarpunk, text.texture, targets.display.texture,
     read.width, read.height, targets.byte, effect);
   const { trailUniforms: trail, displayUniforms: display } = shaders;
+  const syncScanlines = () => Boolean(
+    fx && shaders.setScanlines(fx.settings.scanlineIntensity, fx.settings.scanlineDensity));
+  syncScanlines();
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
   const quad = new Mesh(geometry, shaders.trailMaterial);
@@ -177,6 +182,7 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
       dirty = true;
     },
     warm(copyMix: number, hold: number, solarpunk: boolean) {
+      syncScanlines();
       verticalHold = hold * 2 - 1;
       portraitMix = Number(solarpunk);
       withKioskTargets(gl, () => {
@@ -243,6 +249,7 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
     ) {
       const targetHold = hold * 2 - 1;
       const rasterChanged = animateRaster !== rasterMoving || (!animateRaster && targetHold !== verticalHold);
+      const scanlinesChanged = syncScanlines();
       rasterMoving = animateRaster;
       if (rasterMoving) {
         // The dial moves immediately; the raster settles toward it over several frames.
@@ -288,9 +295,9 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
         bootEnded = !kioskBootState(bootElapsed, bootReduced).active;
       }
 
-      if (!resetPending && !trailDue && !dirty && !rasterChanged && !sweepActive && !glitchNeedsDraw &&
-        !bootWasActive && rasterElapsed < idleRasterInterval && display.uCopyMix.value === copyMix &&
-        display.uPortraitMix.value === portraitMix) return;
+      if (!resetPending && !trailDue && !dirty && !rasterChanged && !scanlinesChanged && !sweepActive &&
+        !glitchNeedsDraw && !bootWasActive && rasterElapsed < idleRasterInterval &&
+        display.uCopyMix.value === copyMix && display.uPortraitMix.value === portraitMix) return;
       withKioskTargets(gl, () => {
         // A reset from leaving the stop runs before any samples from the next visit.
         if (resetPending) {

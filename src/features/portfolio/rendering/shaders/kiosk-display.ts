@@ -46,6 +46,8 @@ export function kioskShaders(natural: Texture, solarpunk: Texture, copy: Texture
     uSweep: { value: new Vector2() },
     uSyncGlitch: { value: new Vector2() },
     uRaster: { value: new Vector3() },
+    uScanlineIntensity: { value: 1 },
+    uScanlineDensity: { value: 1 },
     uIridescenceIntensity: { value: effect.iridescenceIntensity },
     uPixelSize: { value: effect.pixelSize },
     uPixelScatter: { value: effect.pixelScatter },
@@ -65,6 +67,13 @@ export function kioskShaders(natural: Texture, solarpunk: Texture, copy: Texture
       displayUniforms.uPixelSize.value = next.pixelSize;
       displayUniforms.uPixelScatter.value = next.pixelScatter;
       displayUniforms.uPixelSubdivision.value = next.pixelSubdivision;
+    },
+    setScanlines(intensity: number, density: number) {
+      if (displayUniforms.uScanlineIntensity.value === intensity &&
+        displayUniforms.uScanlineDensity.value === density) return false;
+      displayUniforms.uScanlineIntensity.value = intensity;
+      displayUniforms.uScanlineDensity.value = density;
+      return true;
     },
   };
 }
