@@ -25,5 +25,10 @@ export function getPublishedWriteUp(id: string): PublishedEntry | undefined {
 export function getPortfolioCopy(): PortfolioCopy {
   const contact = copy.find((entry) => entry.id === "contact");
   if (!contact) throw new Error("Published contact copy is missing.");
-  return { email: contact.fields.email, contactTitle: contact.title, contactPrompt: contact.fields.prompt };
+  const kiosk = copy.find((entry) => entry.id === "kiosk");
+  if (!kiosk?.fields.introduction) throw new Error("Published kiosk copy is missing.");
+  return {
+    email: contact.fields.email, contactTitle: contact.title, contactPrompt: contact.fields.prompt,
+    kiosk: { greeting: kiosk.title, introduction: kiosk.fields.introduction },
+  };
 }

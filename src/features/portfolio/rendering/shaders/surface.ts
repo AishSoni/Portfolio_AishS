@@ -12,7 +12,8 @@ export type BakedSurface = {
 
 export function prepareSurface(material: Material, aoStrength: { value: number }, baked?: BakedSurface) {
   const standard = material instanceof MeshStandardMaterial;
-  material.customProgramCacheKey = () => `cel-surface:${baked?.uv ?? "live"}`;
+  const display = material.userData.kioskDisplay === true;
+  material.customProgramCacheKey = () => `cel-surface:${display ? "kiosk" : baked?.uv ?? "live"}`;
   material.onBeforeCompile = (shader) => {
     if (standard) {
       // GLTFLoader supplies the exact UV channel and transform as vAoMapUv.
@@ -52,7 +53,7 @@ export function prepareSurface(material: Material, aoStrength: { value: number }
     const emission = standard ? "min(1.0, dot(totalEmissiveRadiance, vec3(0.2126, 0.7152, 0.0722)))" : "0.0";
     shader.fragmentShader = `${surfaceSource}\n${shader.fragmentShader}`.replace(
       "#include <opaque_fragment>",
-      `#include <opaque_fragment>\nsurface = vec4(${normal}, ${emission}, gl_FragColor.a);`,
+      `#include <opaque_fragment>\nsurface = vec4(${normal}, ${emission}, ${display ? "0.0" : "gl_FragColor.a"});`,
     );
   };
 }

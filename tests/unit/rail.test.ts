@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { PerspectiveCamera, Quaternion, Vector3 } from "three";
+import { Box3, PerspectiveCamera, Quaternion, Vector3 } from "three";
 import { RailController } from "../../src/features/portfolio/rail/controller";
 import { defaultRailSnapMargins } from "../../src/features/portfolio/rail/rail-constants";
 import { buildRail, sampleRail, travelToward, type RailPose } from "../../src/features/portfolio/rail/rail";
@@ -38,6 +38,44 @@ const scrollRail = {
   ),
   near: 0.1, far: 100,
 };
+
+test("returns from the mobile close-up before applying the same queued scroll to the rail", () => {
+  const controller = new RailController(scrollRail);
+  const camera = new PerspectiveCamera();
+  const bounds = new Box3(new Vector3(-0.75, -0.5, -2), new Vector3(0.75, 0.4, -1.8));
+  const apply = () => controller.apply(camera, [], 9 / 16, bounds);
+  apply();
+  const openingPosition = camera.position.clone();
+  const openingFov = camera.fov;
+
+  controller.openKiosk(false);
+  expect(controller.stepKiosk(0.48, false)).toBe(true);
+  apply();
+  expect(camera.position.z).toBeLessThan(openingPosition.z);
+  expect(controller.kioskHandoff).toBe(1);
+  expect(controller.progress).toBe(0);
+
+  controller.scroll(5000, false, 0, 4);
+  expect(controller.stepKiosk(0.28, false)).toBe(true);
+  apply();
+  expect(camera.position).toEqual(openingPosition);
+  expect(camera.fov).toBe(openingFov);
+  expect(controller.progress).toBe(0);
+  expect(controller.stepKiosk(1 / 60, false)).toBe(false);
+  controller.step(1 / 60, 4);
+  expect(controller.progress).toBeGreaterThan(0);
+  expect(controller.progress * scrollRail.length).toBeLessThanOrEqual(4 / 60);
+});
+
+test("reduced motion hands off the kiosk copy immediately and scroll moves to the next stop", () => {
+  const controller = new RailController(scrollRail);
+  controller.openKiosk(true);
+  expect(controller.kioskHandoff).toBe(1);
+  expect(controller.stepKiosk(1 / 60, true)).toBe(false);
+  controller.scroll(100, true, 0, 4);
+  expect(controller.kioskHandoff).toBe(0);
+  expect(controller.section).toBe("philosophy");
+});
 
 test("eases FoV by distance in either direction and falls back to the exported lens outside the keys", () => {
   const controller = new RailController(scrollRail);

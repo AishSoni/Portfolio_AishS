@@ -1,0 +1,100 @@
+.kiosk-section {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--in-site-text-inverse);
+  font-family: var(--site-numerals);
+  z-index: 1;
+}
+
+.kiosk-greeting,
+.kiosk-intro,
+.kiosk-keyboard:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.kiosk-keyboard:focus-within {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  align-items: center;
+  max-width: min(22rem, calc(100% - 6rem));
+  padding: .7rem;
+  background: var(--in-site-surface-inverse);
+  pointer-events: auto;
+}
+
+.kiosk-keyboard label {
+  display: flex;
+  gap: .7rem;
+  align-items: center;
+}
+
+.kiosk-lock { display: none; }
+
+@media (max-width: 767px) {
+  .kiosk-greeting,
+  .kiosk-intro {
+    left: 50%;
+    width: max-content;
+    height: auto;
+    max-width: min(21rem, calc(100% - 3rem));
+    margin: 0;
+    padding: .3em .56em;
+    box-sizing: border-box;
+    background: var(--in-site-surface-inverse);
+    text-align: center;
+    transform: translateX(-50%);
+    line-height: 1.2;
+    clip-path: none;
+    transition: opacity 280ms ease;
+  }
+
+  .kiosk-greeting {
+    bottom: 67%;
+    font-size: clamp(1.55rem, 6vw, 2.2rem);
+  }
+
+  .kiosk-intro {
+    top: 66%;
+    font-size: clamp(.95rem, 4vw, 1.1rem);
+  }
+
+  .kiosk-section[data-text-on-glass="true"] :is(.kiosk-greeting, .kiosk-intro) {
+    opacity: 0;
+    transition-duration: 400ms;
+  }
+
+  .kiosk-lock {
+    position: absolute;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: var(--in-site-surface-inverse);
+    color: var(--in-site-text-inverse);
+    pointer-events: auto;
+  }
+
+  .kiosk-lock[aria-pressed="true"] {
+    background: var(--in-site-surface-highlight);
+    color: var(--in-site-text-primary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kiosk-section :is(.kiosk-greeting, .kiosk-intro) { transition: none; }
+}

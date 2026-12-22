@@ -2,10 +2,11 @@
 
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { Scene, Texture } from "three";
+import { Box3, Mesh, MeshBasicMaterial, Object3D, Quaternion, Scene, Texture, Vector3 } from "three";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import savedCameraPresets from "../../config/camera-preset.json";
 import savedPresets from "../../config/graphics-preset.json";
+import kioskPresets from "../../config/kiosk-preset.json";
 import PortfolioClient from "../../src/features/portfolio/PortfolioClient";
 import { createPortfolioStore } from "../../src/features/portfolio/portfolio-store";
 import { PortfolioLoading } from "../../src/features/portfolio/loading/portfolio-loading";
@@ -19,6 +20,7 @@ import { parseRenderPreset } from "../../src/server/portfolio-presets";
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
 vi.mock("../../src/features/portfolio/scene/load-scene", () => ({ loadPortfolio: vi.fn() }));
 vi.mock("../../src/features/portfolio/rendering/pipeline", () => ({ createPipeline: vi.fn() }));
+vi.mock("../../src/features/portfolio/rendering/passes/kiosk-display", () => ({ createKioskDisplay: vi.fn() }));
 vi.mock("../../src/features/portfolio/loading/portraits", () => ({ loadPortraits: vi.fn() }));
 
 const presets = {
@@ -35,7 +37,10 @@ const cameraPresets = {
   Desktop: parseCameraPreset(savedCameraPresets.Desktop),
   Mobile: parseCameraPreset(savedCameraPresets.Mobile),
 };
-const copy = { email: "test@example.com", contactTitle: "Go to Contact?", contactPrompt: "Skip the remaining stops?" };
+const copy = {
+  email: "test@example.com", contactTitle: "Go to Contact?", contactPrompt: "Skip the remaining stops?",
+  kiosk: { greeting: "Hello", introduction: "Welcome." },
+};
 const failsafe = ".portfolio-failsafe";
 
 let container: HTMLDivElement;
@@ -54,6 +59,11 @@ beforeEach(() => {
     bindings: new Map(),
     aoStrength: { value: 1 },
     foreground: [],
+    kiosk: {
+      screen: new Mesh(), standby: new MeshBasicMaterial(), display: new MeshBasicMaterial(),
+      bounds: new Box3(), glassCenter: new Vector3(), keys: [], lenses: [],
+      knob: { object: new Object3D(), rest: new Quaternion(), axis: new Vector3(0, 0, 1) },
+    },
     rail: { near: 0.1, far: 100, length: 1, track: [],
       stops: [{ id: "kiosk", u: 0, frame: 0 }, { id: "crossroads", u: 1, frame: 1 }] },
   });
@@ -72,7 +82,7 @@ afterEach(async () => {
 
 it("does not report WebGL failure when React mounts the canvas fallback before renderer startup", async () => {
   const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
-  await act(() => root.render(createElement(PortfolioClient, { presets, cameraPresets, copy })));
+  await act(() => root.render(createElement(PortfolioClient, { presets, cameraPresets, kioskPresets, copy })));
 
   // Real R3F mounts the fallback inside <canvas> even while waiting for layout.
   // A failure callback in that fallback's mount effect used to show Retry here.
@@ -88,7 +98,7 @@ it("retries a rejected WebGL2 startup three times, 500 ms apart, before showing 
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   vi.spyOn(console, "error").mockImplementation(() => {});
-  await act(() => root.render(createElement(PortfolioClient, { presets, cameraPresets, copy })));
+  await act(() => root.render(createElement(PortfolioClient, { presets, cameraPresets, kioskPresets, copy })));
 
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect")
     .mockReturnValue(new DOMRect(0, 0, 640, 480));
@@ -137,7 +147,7 @@ async function readySession() {
   const assets = await loading.loadEntry();
   const store = createPortfolioStore();
   store.setState({ status: "ready", loaderCleared: true, selection: "origin-object" });
-  const session = new PortfolioSession(assets, store, presets, cameraPresets, "Desktop", loading);
+  const session = new PortfolioSession(assets, store, presets, cameraPresets, kioskPresets, "Desktop", loading);
   session.rail.restore(0.42);
   return session;
 }

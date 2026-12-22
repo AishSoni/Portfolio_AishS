@@ -1,0 +1,62 @@
+import { Color, NoBlending, ShaderMaterial, Vector2, Vector3, Vector4, type Texture } from "three";
+import palette from "../../../../palettes/in-world.json";
+import type { KioskEffect } from "../../kiosk-presets";
+import vertexShader from "../glsl/fullscreen.vert.glsl";
+import trailSource from "../glsl/kiosk-trail.frag.glsl";
+import displaySource from "../glsl/kiosk-display.frag.glsl";
+
+export const kioskSegmentLimit = 12;
+
+function material(fragmentShader: string, uniforms: ShaderMaterial["uniforms"]) {
+  return new ShaderMaterial({
+    vertexShader, fragmentShader, uniforms, depthTest: false, depthWrite: false,
+    blending: NoBlending, toneMapped: false,
+  });
+}
+
+export function kioskShaders(natural: Texture, solarpunk: Texture, copy: Texture, trail: Texture,
+  width: number, height: number, byte: boolean, effect: KioskEffect,
+) {
+  const trailUniforms = {
+    uTrail: { value: trail },
+    uTexel: { value: new Vector2(1 / width, 1 / height) },
+    uDelta: { value: 0 },
+    uReset: { value: false },
+    uByte: { value: byte },
+    uPersistence: { value: effect.persistence },
+    uInertia: { value: effect.inertia },
+    uCount: { value: 0 },
+    uSegments: { value: Array.from({ length: kioskSegmentLimit }, () => new Vector4()) },
+    uMotion: { value: Array.from({ length: kioskSegmentLimit }, () => new Vector4()) },
+  };
+  const displayUniforms = {
+    uTrail: { value: trail },
+    uNatural: { value: natural },
+    uSolarpunk: { value: solarpunk },
+    uCopy: { value: copy },
+    uPortrait: { value: new Vector4() },
+    uSurface: { value: new Color(palette["display-surface"]) },
+    uPrimary: { value: new Color(palette["interaction-primary"]) },
+    uSecondary: { value: new Color(palette["interaction-secondary"]) },
+    uWake: { value: 0 },
+    uCopyMix: { value: 0 },
+    uResponse: { value: new Vector3() },
+    uIridescenceIntensity: { value: effect.iridescenceIntensity },
+    uPixelSize: { value: effect.pixelSize },
+    uPixelScatter: { value: effect.pixelScatter },
+    uPixelSubdivision: { value: effect.pixelSubdivision },
+  };
+  return {
+    trailUniforms, displayUniforms,
+    trailMaterial: material(trailSource, trailUniforms),
+    displayMaterial: material(displaySource, displayUniforms),
+    setEffect(next: KioskEffect) {
+      trailUniforms.uPersistence.value = next.persistence;
+      trailUniforms.uInertia.value = next.inertia;
+      displayUniforms.uIridescenceIntensity.value = next.iridescenceIntensity;
+      displayUniforms.uPixelSize.value = next.pixelSize;
+      displayUniforms.uPixelScatter.value = next.pixelScatter;
+      displayUniforms.uPixelSubdivision.value = next.pixelSubdivision;
+    },
+  };
+}

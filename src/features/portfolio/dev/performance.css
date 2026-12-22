@@ -62,6 +62,7 @@
 .perf-camera input[type="number"] { width: 6em; }
 .perf-camera fieldset { min-width: 0; margin: 0.65rem 0 0; padding: 0.35rem 0 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--in-site-detail-muted) 42%, var(--in-site-surface-inverse)); }
 .perf-camera legend { font-weight: 700; }
+.perf-kiosk fieldset { min-width: 0; margin: 0.25rem 0 0; padding: 0; border: 0; }
 .perf-fov .perf-actions + .perf-actions { margin-top: 0.4rem; }
 .perf-dashboard dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.6rem; }
 .perf-dashboard dd { margin: 0; }

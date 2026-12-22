@@ -14,8 +14,7 @@ export class PortfolioLoading extends LoadCoordinator {
   lighting?: ReturnType<typeof bindBakedLighting>;
   private portraitUploads = 0;
   private lightmapUploads = 0;
-  // Spec 04 changes this when the real kiosk transition replaces the temporary pose.
-  readonly requiresSwipeReady = false;
+  get requiresSwipeReady() { return this.destination === "kiosk"; }
 
   constructor(readonly destination: EntryStop, readonly initialBaked: boolean,
     readonly strategy: LoadingStrategy = defaultLoadingStrategy, private readonly fixtures = false,
@@ -41,7 +40,10 @@ export class PortfolioLoading extends LoadCoordinator {
   }
 
   requestPortraits() {
-    return this.run("kiosk-portraits", async () => this.portraits = await loadPortraits(this, this.fixtures));
+    return this.run("kiosk-portraits", async () => {
+      this.portraitUploads = 0;
+      return this.portraits = await loadPortraits(this, this.fixtures);
+    });
   }
 
   private request(group: MainGroup) {
@@ -90,18 +92,16 @@ export class PortfolioLoading extends LoadCoordinator {
   }
 
   preparePortraits(gl: WebGLRenderer) {
-    if (!this.portraits || this.status("kiosk-portraits") !== "prepared") return;
+    if (!this.portraits || this.status("kiosk-portraits") !== "prepared") return false;
+    if (this.portraitUploads === portraitNames.length) return true;
     const asset = portraitNames[this.portraitUploads];
     this.record({ type: "renderer-start", group: "kiosk-portraits", asset });
-    try {
-      gl.initTexture(this.portraits[asset]);
-    } catch (error) {
-      this.portraitUploads = 0;
-      this.failed("kiosk-portraits");
-      throw error;
-    }
+    gl.initTexture(this.portraits[asset]);
+    const context = gl.getContext();
+    const error = context.getError();
+    if (error !== context.NO_ERROR) throw new Error(`Kiosk portrait upload failed (GL 0x${error.toString(16)}).`);
     this.record({ type: "renderer-end", group: "kiosk-portraits", asset });
     this.portraitUploads++;
-    if (this.portraitUploads === portraitNames.length) this.ready("kiosk-portraits");
+    return this.portraitUploads === portraitNames.length;
   }
 }

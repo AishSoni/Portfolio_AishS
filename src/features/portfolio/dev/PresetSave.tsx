@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { cameraPresetFile, graphicsPresetFile, presetSaveEndpoint } from "../portfolio-constants";
+import { cameraPresetFile, graphicsPresetFile, kioskPresetFile, presetSaveEndpoint } from "../portfolio-constants";
 import type { PresetName } from "../render-presets";
 
+const presetFiles = { graphics: graphicsPresetFile, camera: cameraPresetFile, kiosk: kioskPresetFile };
+
 export default function PresetSave<T>({ kind, name, value, onSaved }: {
-  kind: "graphics" | "camera";
+  kind: keyof typeof presetFiles;
   name: PresetName;
   value: () => T;
   onSaved: (presets: Record<PresetName, T>) => void;
@@ -26,8 +28,7 @@ export default function PresetSave<T>({ kind, name, value, onSaved }: {
         throw new Error(body.error ?? `Could not save ${name} ${kind} preset (HTTP ${response.status}).`);
       }
       onSaved(await response.json() as Record<PresetName, T>);
-      const file = kind === "camera" ? cameraPresetFile : graphicsPresetFile;
-      setMessage({ name, text: `Saved ${name} to ${file}.` });
+      setMessage({ name, text: `Saved ${name} to ${presetFiles[kind]}.` });
     } catch (error) {
       setMessage({ name, text: error instanceof Error ? error.message : `Could not save ${name} ${kind} preset.` });
     } finally {

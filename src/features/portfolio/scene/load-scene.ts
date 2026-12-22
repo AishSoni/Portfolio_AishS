@@ -9,8 +9,9 @@ import type { LoadCoordinator } from "../loading/load-coordinator";
 import { parseRail, type RailExport } from "../rail/rail";
 
 import { addLandscapeHaze, makeSky, skylineMaterial } from "../rendering/shaders/backdrop";
-import { prepareForeground } from "../rendering/shaders/surface";
+import { prepareForeground, prepareSurface } from "../rendering/shaders/surface";
 import { indexNodes, resolveBindings } from "./bindings";
+import { bindKiosk } from "./kiosk-bindings";
 import { assetBase, foregroundModels, sceneLighting, sceneModels } from "./scene-constants";
 import type { BackdropExport, BindingExport, LightingExport, SkylineLayer } from "./scene-metadata";
 
@@ -86,8 +87,10 @@ export async function loadPortfolio(load: LoadCoordinator) {
   }
   const rail = parseRail(csv, metadata);
   const foreground = loadedModels.slice(0, foregroundModels.length);
+  const kiosk = bindKiosk(index, bindings);
   const aoStrength = prepareForeground(foreground.map((model) => model.scene));
-  return { scene, rail, bindings, aoStrength, foreground };
+  prepareSurface(kiosk.display, aoStrength);
+  return { scene, rail, bindings, aoStrength, foreground, kiosk };
 }
 
 export type PortfolioAssets = Awaited<ReturnType<typeof loadPortfolio>>;

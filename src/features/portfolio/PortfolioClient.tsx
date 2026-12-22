@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 import type { PortfolioCopy } from "./portfolio-copy";
 import type { CameraPresets } from "./camera-presets";
+import type { KioskPresets } from "./kiosk-presets";
 import PortfolioCanvas from "./PortfolioCanvas";
 import { canvasRetryDelayMs, canvasRetryLimit } from "./canvas-constants";
 import { mobilePresetQuery } from "./portfolio-constants";
@@ -25,6 +26,7 @@ import WriteUpView from "./ui/WriteUpView";
 import WorldCursor from "./ui/WorldCursor";
 import TravelLoadStatus from "./ui/TravelLoadStatus";
 import RecoveryStatus from "./ui/RecoveryStatus";
+import KioskSection from "./sections/KioskSection";
 import "./ui/portfolio-ui.css";
 
 const dev = process.env.NEXT_PUBLIC_PORTFOLIO_DEV === "1";
@@ -37,13 +39,17 @@ const LoadDashboard = dev
 
 type Boot = { loading: PortfolioLoading; capture?: LoadCapture; startSession: () => Promise<PortfolioSession> };
 
-export default function PortfolioClient({ presets, cameraPresets, copy }: {
+export default function PortfolioClient({ presets, cameraPresets, kioskPresets, copy }: {
   presets: RenderPresets;
   cameraPresets: CameraPresets;
+  kioskPresets: KioskPresets;
   copy: PortfolioCopy;
 }) {
   const [store] = useState(createPortfolioStore);
-  const { status, message, section, contextVersion, loaderCleared, swipeReady, confirmation, resume, view, returning } = useStore(store);
+  const {
+    status, message, section, contextVersion, loaderCleared, swipeReady, confirmation, resume, view, returning,
+    kioskActive, kioskTextOnGlass, kioskScrollLocked, kioskReach,
+  } = useStore(store);
   const [session, setSession] = useState<PortfolioSession>();
   const [loading, setLoading] = useState<PortfolioLoading>();
   const [capture, setCapture] = useState<LoadCapture>();
@@ -80,7 +86,8 @@ export default function PortfolioClient({ presets, cameraPresets, copy }: {
         capture,
         async startSession() {
           const assets = await loading.loadEntry();
-          return new PortfolioSession(assets, store, presets, cameraPresets, defaultPreset, loading, preset, settings, camera);
+          return new PortfolioSession(assets, store, presets, cameraPresets, kioskPresets, defaultPreset,
+            loading, preset, settings, camera);
         },
       };
     }
@@ -97,7 +104,7 @@ export default function PortfolioClient({ presets, cameraPresets, copy }: {
       store.setState({ status: "failed", message: "The portfolio could not load. Check your connection and retry." });
     });
     return () => { active = false; };
-  }, [attempt, presets, cameraPresets, session, store]);
+  }, [attempt, presets, cameraPresets, kioskPresets, session, store]);
   useEffect(() => () => capture?.dispose(), [capture]);
 
   useEffect(() => {
@@ -121,6 +128,7 @@ export default function PortfolioClient({ presets, cameraPresets, copy }: {
   const finishLoader = useCallback(() => {
     const state = store.getState();
     if (!session || state.loaderCleared || state.status !== "ready") return;
+    if (!replay && session.loading.requiresSwipeReady && !state.swipeReady) return;
     store.setState({ loaderCleared: true });
     setReplay(false);
     if (!dev) session.journey?.setExitGuard(true);
@@ -129,7 +137,7 @@ export default function PortfolioClient({ presets, cameraPresets, copy }: {
     session.loading.record({ type: "loader-cleared" });
     session.loading.record({ type: "revealed" });
     session.loading.loadBackground();
-  }, [session, store]);
+  }, [session, store, replay]);
 
   const readNavMark = useCallback(() => navMark.current?.getBoundingClientRect() ?? null, []);
   const readCursorTarget = useCallback(() => session?.readHitTarget?.() ?? null, [session]);
@@ -176,10 +184,14 @@ export default function PortfolioClient({ presets, cameraPresets, copy }: {
       <div className="portfolio-world" ref={world} inert={!worldActive}>
         {session && !waitingForCanvasRetry && (
           <PortfolioCanvas key={attempt} attempt={attempt + 1} session={session} world={world}
-            failStartup={failCanvasStartup} />
+            failStartup={failCanvasStartup} copy={copy.kiosk} />
         )}
       </div>
       <WorldCursor world={world} section={section} active={worldActive} readTarget={readCursorTarget} />
+      {worldActive && swipeReady && kioskActive && session && (
+        <KioskSection copy={copy.kiosk} session={session} textOnGlass={kioskTextOnGlass}
+          locked={kioskScrollLocked} reach={kioskReach} />
+      )}
       {status === "failed" && <StartupFailure message={message} email={copy.email} retry={retry} />}
       {status === "recovering" && loaderCleared && !view && !resume && <RecoveryStatus message={message} />}
       {status !== "failed" && !loaderCleared && <PortfolioLoadingScreen key={contextVersion} loading={loading}

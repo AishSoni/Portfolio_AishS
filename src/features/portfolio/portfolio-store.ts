@@ -21,6 +21,10 @@ export interface PortfolioState {
   bakedLighting: "off" | "loading" | "on" | "failed";
   loaderCleared: boolean;
   swipeReady: boolean;
+  kioskActive: boolean;
+  kioskTextOnGlass: boolean;
+  kioskScrollLocked: boolean;
+  kioskReach: number;
   selection: string | null;
   view: PortfolioView | null;
   returnSnapshot: ReturnSnapshot | null;
@@ -38,6 +42,10 @@ export function createPortfolioStore() {
     bakedLighting: "off",
     loaderCleared: false,
     swipeReady: false,
+    kioskActive: false,
+    kioskTextOnGlass: false,
+    kioskScrollLocked: false,
+    kioskReach: 0.5,
     selection: null,
     view: null,
     returnSnapshot: null,

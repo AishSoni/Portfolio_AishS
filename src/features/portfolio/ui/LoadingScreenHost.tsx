@@ -29,7 +29,7 @@ export function PortfolioLoadingScreen({ loading, rendered, swipeReady, replay, 
   useSyncExternalStore(loading?.subscribe ?? noSubscription, loading?.getVersion ?? idle, idle);
   const groups = loading?.groups.entry ?? [];
   const progress = groups.reduce((sum, group) => sum + progressByStatus[loading!.status(group)], 0) / (groups.length || 1);
-  const waitForSwipe = loading?.requiresSwipeReady && !loading.directEntry;
+  const waitForSwipe = loading?.requiresSwipeReady;
   const ready = rendered && (replay || !waitForSwipe || swipeReady);
   return <PortfolioLoader progress={ready ? 1 : Math.min(progress, 0.93)}
     ready={ready} direct={loading?.directEntry && !replay} target={target} onFinished={onCleared} />;

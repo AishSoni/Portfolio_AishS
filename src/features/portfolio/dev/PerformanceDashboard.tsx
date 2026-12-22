@@ -17,6 +17,7 @@ import type { PassName } from "../rendering/pipeline";
 import BenchmarkResults from "./BenchmarkResults";
 import CameraControls from "./CameraControls";
 import FrameTimeGraph from "./FrameTimeGraph";
+import KioskControls from "./KioskControls";
 import PresetSave from "./PresetSave";
 import SettingRow from "./SettingRow";
 import ShaderControls from "./ShaderControls";
@@ -324,7 +325,7 @@ export default function PerformanceDashboard({ session, loadCapture }: { session
   );
   return (
     <>
-      <aside className="perf-left" aria-label="Shader and camera controls">
+      <aside className="perf-left" aria-label="Shader, camera, and kiosk controls">
         <ShaderControls settings={settings} saved={savedSettings} lighting={lighting} update={update} />
         <CameraControls rail={session.rail} progress={last?.u ?? session.rail.progress} camera={camera}
           saved={savedCameraPresets[cameraPreset]} preset={cameraPreset} update={updateCamera} canPreview={canUse}
@@ -337,6 +338,7 @@ export default function PerformanceDashboard({ session, loadCapture }: { session
             </SettingRow>
           )}
           save={<PresetSave kind="camera" name={cameraPreset} value={() => session.camera} onSaved={setSavedCameraPresets} />} />
+        <KioskControls session={session} canTune={canUse} />
       </aside>
       <aside className="perf-right" aria-label="Portfolio performance tools">
         <FrameTimeGraph samples={samples} fps={targetFps} running={status === "ready"} />

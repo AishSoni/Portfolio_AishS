@@ -1,4 +1,4 @@
-import type { PerspectiveCamera } from "three";
+import { Vector3, type Box3, type PerspectiveCamera } from "three";
 import type { FovKey } from "../camera-presets";
 import { sampleFov } from "./fov";
 import { sampleRail, travelToward, type Rail, type StopId } from "./rail";
@@ -29,6 +29,10 @@ export class RailController {
   private snap: "scroll" | "preview" | null = null;
   private pendingJump: number | undefined;
   private lastReducedEvent = -Infinity;
+  private kioskTarget = 0;
+  private kioskAmount = 0;
+  private readonly viewCorner = new Vector3();
+  private readonly viewCenter = new Vector3();
   settled = true;
   readonly crossroads: number;
 
@@ -49,6 +53,28 @@ export class RailController {
     return this.rail.stops.findLast((stop) => stop.u <= this.progress)?.id ?? "kiosk";
   }
 
+  get kioskCloseup() { return this.kioskTarget === 1 || this.kioskAmount > 0; }
+  get kioskTextOnGlass() { return this.kioskTarget === 1; }
+  get kioskHandoff() { return this.kioskAmount ** 2 * (3 - 2 * this.kioskAmount); }
+
+  openKiosk(reducedMotion: boolean) {
+    this.clearInput();
+    this.kioskTarget = 1;
+    if (reducedMotion) this.kioskAmount = 1;
+  }
+
+  resetKiosk() {
+    this.kioskAmount = this.kioskTarget = 0;
+  }
+
+  stepKiosk(seconds: number, reducedMotion: boolean) {
+    if (this.kioskAmount === this.kioskTarget) return false;
+    const returning = this.kioskTarget === 0;
+    const step = reducedMotion ? 1 : seconds / (returning ? 0.28 : 0.48);
+    this.kioskAmount = returning ? Math.max(0, this.kioskAmount - step) : Math.min(1, this.kioskAmount + step);
+    return true;
+  }
+
   clearInput() {
     this.target = this.progress;
     this.direction = 0;
@@ -60,11 +86,13 @@ export class RailController {
 
   seek(u: number) {
     this.clearInput();
+    this.resetKiosk();
     this.jumpTo(Math.max(0, Math.min(1, u)));
   }
 
   restore(progress: number) {
     // The origin was already rendered and its scene resources were retained.
+    if (progress !== this.progress) this.resetKiosk();
     this.progress = progress;
     this.clearInput();
   }
@@ -89,6 +117,8 @@ export class RailController {
     const direction = Math.sign(pixels);
     if (!Number.isFinite(pixels) || direction === 0) return;
     if (direction > 0 && this.progress >= this.crossroads) return;
+    this.kioskTarget = 0;
+    if (reducedMotion) this.kioskAmount = 0;
     if (reducedMotion) {
       this.snap = null;
       this.target = this.progress;
@@ -163,14 +193,19 @@ export class RailController {
 
   driveTo(u: number) {
     this.clearInput();
+    this.resetKiosk();
     this.target = u;
     this.settled = this.progress === u;
   }
 
-  apply(camera: PerspectiveCamera, fovKeys: readonly FovKey[], aspect: number) {
+  apply(camera: PerspectiveCamera, fovKeys: readonly FovKey[], aspect: number, kioskBounds?: Box3) {
     const exportedFov = sampleRail(this.rail, this.progress, camera.position, camera.quaternion);
     const { near, far } = this.rail;
-    const lens = sampleFov(fovKeys, this.progress, exportedFov);
+    let lens = sampleFov(fovKeys, this.progress, exportedFov);
+    if (kioskBounds) {
+      const coverage = 1 - Math.min(1, (this.progress - this.stopProgress("kiosk")) / defaultRailSnapMargins.kiosk.after);
+      if (coverage > 0) lens = this.frameKiosk(camera, kioskBounds, lens, aspect, coverage);
+    }
     if (camera.fov !== lens || camera.aspect !== aspect || camera.near !== near || camera.far !== far) {
       camera.fov = lens;
       camera.aspect = aspect;
@@ -179,5 +214,36 @@ export class RailController {
       camera.updateProjectionMatrix();
     }
     camera.updateMatrixWorld();
+  }
+
+  private frameKiosk(camera: PerspectiveCamera, bounds: Box3, lens: number, aspect: number, coverage: number) {
+    const mix = this.kioskHandoff;
+    const fitAspect = Math.min(9 / 16, aspect);
+    const tangent = Math.tan(lens * Math.PI / 360);
+    bounds.getCenter(this.viewCenter);
+    camera.updateMatrixWorld(true);
+    this.viewCenter.applyMatrix4(camera.matrixWorldInverse);
+    let setback = 0;
+    let closeTangent = tangent;
+    const push = 0.92;
+    const { min, max } = bounds;
+    for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) {
+      this.viewCorner.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
+      const horizontal = Math.abs(this.viewCorner.x - this.viewCenter.x) / fitAspect;
+      const vertical = Math.abs(this.viewCorner.y - this.viewCenter.y);
+      const distance = Math.max(horizontal / 0.83, vertical / 0.50) / tangent;
+      setback = Math.max(setback, distance + this.viewCorner.z);
+      if (mix) {
+        // The second calculation can use the largest required opening distance.
+        closeTangent = Math.max(closeTangent, horizontal / 0.96, vertical / 0.76);
+      }
+    }
+    const blend = (coverage ** 2 * (3 - 2 * coverage)) * (1 - mix) + mix;
+    camera.translateX(this.viewCenter.x * blend);
+    camera.translateY(this.viewCenter.y * blend);
+    camera.translateZ((setback - push * mix) * blend);
+    const closest = this.viewCenter.z + bounds.max.z - (bounds.min.z + bounds.max.z) / 2;
+    const closeLens = Math.atan(Math.max(tangent, closeTangent / Math.max(0.3, setback - push - closest))) * 360 / Math.PI;
+    return lens + (closeLens - lens) * mix;
   }
 }

@@ -10,16 +10,21 @@ import type { PortfolioSession } from "./session";
 import { connectRailInput } from "./rail/input";
 import { createFrameLoop } from "./rendering/frame-loop";
 import { createPipeline, type RenderCounters } from "./rendering/pipeline";
+import { createKioskDisplay, type KioskDisplay } from "./rendering/passes/kiosk-display";
 import { createGpuBacklogProbe } from "./rendering/webgl/backlog";
+import { createKioskInteraction, type KioskInteraction } from "./sections/kiosk/kiosk-interaction";
+import type { KioskCopy } from "./portfolio-copy";
 
 const diagnostics = process.env.NEXT_PUBLIC_PORTFOLIO_DEV === "1";
+const mobileKioskQuery = "(max-width: 767px)";
 const Inspection = diagnostics
   ? dynamic(() => import("./dev/PerformanceInspection"), { ssr: false })
   : null;
 
-function WorldRuntime({ session, world, attempt, failStartup }: {
+function WorldRuntime({ session, world, attempt, failStartup, copy }: {
   session: PortfolioSession; world: RefObject<HTMLDivElement | null>; attempt: number;
   failStartup: (message?: string) => void;
+  copy: KioskCopy;
 }) {
   // A positive priority hands ownership of rendering to the manual pipeline.
   const renderFrame = useRef<(() => void) | undefined>(undefined);
@@ -27,12 +32,19 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
   const root = useThree((state) => state.get);
 
   useEffect(() => {
-    const { gl, advance, camera } = root();
-    if (!(camera instanceof PerspectiveCamera) || !world.current) return;
+    const { gl, advance, camera: activeCamera } = root();
+    const surface = world.current;
+    if (!(activeCamera instanceof PerspectiveCamera) || !surface) return;
+    const camera = activeCamera;
+    const mobile = matchMedia(mobileKioskQuery);
     const canvas = gl.domElement;
     const context = gl.getContext();
     const { rail, store, loading } = session;
     loading.invalidateRenderer();
+    store.setState({ swipeReady: false });
+    let display: KioskDisplay | undefined;
+    let kiosk: KioskInteraction | undefined;
+    let wasAtKiosk = session.atKiosk;
     let pipeline = createPipeline(gl, session.assets.aoStrength);
     let gpu = true;
     let failed = false;
@@ -45,10 +57,35 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
     let disconnect = connected?.connect(gl);
 
     const input = connectRailInput(
-      world.current, rail,
+      surface, rail,
       () => !document.hidden && session.acceptsWorldInput,
       () => session.camera.speed,
+      () => kiosk,
+      () => mobile.matches && session.atKiosk && store.getState().kioskScrollLocked,
     );
+
+    function disposeKiosk() {
+      kiosk?.reset();
+      kiosk = undefined;
+      display?.dispose();
+      display = undefined;
+    }
+
+    function warmKiosk(copyMix: number) {
+      if (!loading.portraits) throw new Error("Missing decoded kiosk portraits.");
+      const { kiosk: bindings, foreground } = session.assets;
+      display = createKioskDisplay(gl, bindings, loading.portraits, copy, session.kioskEffect);
+      display.warm(copyMix);
+      kiosk = createKioskInteraction(surface!, camera, foreground.map((model) => model.scene), bindings,
+        () => session.atKiosk && session.acceptsWorldInput && store.getState().swipeReady && !document.hidden,
+        () => display,
+        () => {
+          if (mobile.matches && !rail.kioskCloseup && session.atKiosk) rail.openKiosk(input.reducedMotion());
+        },
+        store.getState().kioskReach,
+        (kioskReach) => store.setState({ kioskReach }),
+      );
+    }
 
     function fail(message: string) {
       failed = true;
@@ -79,9 +116,10 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
       if (size.width < 1 || size.height < 1) return;
       const start = observer ? performance.now() : 0;
       const validating = needsValidation;
+      const preparingKiosk = !display && loading.status("kiosk-portraits") === "prepared";
       let shaderError = false;
       const original = gl.debug.onShaderError;
-      if (validating) {
+      if (validating || preparingKiosk) {
         gl.debug.onShaderError = (...args) => {
           shaderError = true;
           if (original) original(...args);
@@ -100,34 +138,75 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
           loading.lighting.lampGain.value = settings.bakedLightingTuning.lampGain;
           loading.lighting.apply(usingBaked);
         }
-        try {
-          loading.preparePortraits(gl);
-        } catch (error) {
-          if (context.isContextLost()) return;
-          if (validating && session.atKiosk) {
-            store.setState({ status: "failed", message: "The kiosk portraits could not be prepared. Retry to open the portfolio." });
-            return;
+        let warm = false;
+        let kioskError: unknown;
+        if (preparingKiosk) {
+          try {
+            warm = loading.preparePortraits(gl);
+          } catch (error) {
+            kioskError = error;
           }
-          console.error("[Portfolio] Could not prepare kiosk portraits.", error);
         }
-        if (validating && session.atKiosk && loading.status("kiosk-portraits") !== "ready") return;
-        if (loading.status("kiosk-portraits") === "ready") session.releaseHold();
         if (!validating) observer?.beforeFrame();
+        if (!mobile.matches && rail.kioskCloseup) rail.resetKiosk();
         if (!validating && (session.acceptsWorldInput || session.benchmarking)) {
           const { speed, snapMargins } = session.camera;
-          rail.step(elapsedMs / 1000, session.benchmarking ? Math.min(speed, benchmarkMaxSpeed) : speed, snapMargins);
+          if (!rail.stepKiosk(elapsedMs / 1000, input.reducedMotion())) {
+            rail.step(elapsedMs / 1000, session.benchmarking ? Math.min(speed, benchmarkMaxSpeed) : speed, snapMargins);
+          }
         }
-        rail.apply(camera, session.camera.fovKeys, size.width / size.height);
+        const atKiosk = session.atKiosk;
+        const leftKiosk = wasAtKiosk && !atKiosk;
+        if (leftKiosk) {
+          input.resetKiosk();
+          rail.resetKiosk();
+        }
+        wasAtKiosk = atKiosk;
+        const { kioskActive, kioskTextOnGlass, kioskScrollLocked } = store.getState();
+        const textOnGlass = mobile.matches && rail.kioskTextOnGlass;
+        if (kioskActive !== atKiosk || kioskTextOnGlass !== textOnGlass ||
+          (kioskScrollLocked && (!atKiosk || !mobile.matches))) {
+          store.setState({ kioskActive: atKiosk, kioskTextOnGlass: textOnGlass,
+            kioskScrollLocked: kioskScrollLocked && atKiosk && mobile.matches });
+        }
+        rail.apply(camera, session.camera.fovKeys, size.width / size.height,
+          mobile.matches && atKiosk ? session.assets.kiosk.bounds : undefined);
+        const copyMix = mobile.matches ? rail.kioskHandoff : 1;
+        if (atKiosk && session.acceptsWorldInput) kiosk?.step(elapsedMs / 1000);
         const frame: { counters?: RenderCounters } = {};
         const lightingFirstUse = usingBaked && loading.status("baked-lighting") === "prepared";
         if (validating) loading.record({ type: "renderer-start", group: "world" });
         renderFrame.current = () => {
-          frame.counters = pipeline.render(session.assets.scene, camera, settings, observer?.measure);
+          frame.counters = pipeline.render(session.assets.scene, camera, settings, observer?.measure, () => {
+            if (warm) {
+              try {
+                warmKiosk(copyMix);
+                const error = context.getError();
+                if (shaderError || error !== context.NO_ERROR) {
+                  throw new Error(`Kiosk pass validation failed (GL 0x${error.toString(16)}).`);
+                }
+              } catch (error) {
+                kioskError = error;
+                disposeKiosk();
+                shaderError = false;
+              }
+            } else if (atKiosk || leftKiosk) {
+              display?.render(elapsedMs / 1000, copyMix, session.kioskEffect);
+            }
+          });
         };
         advance(now / 1000, !!observer);
         const { counters } = frame;
         if (context.isContextLost()) return;
-        if (validating || lightingFirstUse) {
+        if (kioskError) {
+          console.error("[Portfolio] Could not prepare the kiosk.", kioskError);
+          loading.failed("kiosk-portraits");
+          if (atKiosk || (!store.getState().loaderCleared && loading.requiresSwipeReady)) {
+            store.setState({ status: "failed", message: "The kiosk could not be prepared. Retry to open the portfolio." });
+            return;
+          }
+        }
+        if (validating || lightingFirstUse || warm) {
           const error = context.getError();
           if (shaderError || error !== context.NO_ERROR) {
             throw new Error(`Frame validation failed (${shaderError ? "shader error, " : ""}GL 0x${error.toString(16)}).`);
@@ -137,7 +216,13 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
           loading.ready("baked-lighting");
           store.setState({ bakedLighting: "on" });
         }
+        if (warm && display && kiosk) {
+          loading.ready("kiosk-portraits");
+          session.markSwipeReady();
+          session.releaseHold();
+        }
         if (validating) {
+          if (store.getState().status === "recovering" && atKiosk && !display) return;
           needsValidation = false;
           hasValidatedFrame = true;
           if (diagnostics) console.info(`[Portfolio WebGL #${attempt}] Validated ${
@@ -209,8 +294,10 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
       session.observer?.paused("The WebGL context was lost.");
       session.loadCapture?.interrupt("The WebGL context was lost.");
       loading.invalidateRenderer();
+      store.setState({ swipeReady: false });
       disconnect?.();
       disconnect = connected = undefined;
+      disposeKiosk();
       pipeline.dispose();
       store.setState(({ contextVersion }) => ({
         status: "recovering", message: "Restoring the portfolio…", contextVersion: contextVersion + 1,
@@ -234,6 +321,10 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
 
     session.syncVisibility = syncVisibility;
     session.resetWorldInput = input.reset;
+    session.discardRailGesture = input.discardRailGesture;
+    session.readHitTarget = () => kiosk?.cursor() ?? null;
+    session.pressKioskKey = (key) => kiosk?.press(key);
+    session.setKioskReach = (reach) => kiosk?.setReach(reach);
     document.addEventListener("visibilitychange", syncVisibility);
     canvas.addEventListener("webglcontextlost", lost);
     canvas.addEventListener("webglcontextrestored", restored);
@@ -244,14 +335,19 @@ function WorldRuntime({ session, world, attempt, failStartup }: {
       clearTimeout(timeout);
       disconnect?.();
       input.dispose();
+      disposeKiosk();
       pipeline.dispose();
       session.syncVisibility = undefined;
       session.resetWorldInput = undefined;
+      session.discardRailGesture = undefined;
+      session.readHitTarget = undefined;
+      session.pressKioskKey = undefined;
+      session.setKioskReach = undefined;
       document.removeEventListener("visibilitychange", syncVisibility);
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", restored);
     };
-  }, [session, world, root, attempt, failStartup]);
+  }, [session, world, root, attempt, failStartup, copy]);
   return null;
 }
 
@@ -270,10 +366,11 @@ class CanvasErrorBoundary extends Component<{ fail: () => void; attempt: number;
 }
 
 export default function PortfolioCanvas({
-  session, world, failStartup, attempt,
+  session, world, failStartup, attempt, copy,
 }: {
   session: PortfolioSession; world: RefObject<HTMLDivElement | null>; attempt: number;
   failStartup: (message?: string) => void;
+  copy: KioskCopy;
 }) {
   const stage = useRef("waiting for canvas bounds");
   const { store } = session;
@@ -352,7 +449,7 @@ export default function PortfolioCanvas({
         scene={session.assets.scene}
         fallback={<p>This browser does not support HTML canvas.</p>}
       >
-        <WorldRuntime session={session} world={world} attempt={attempt} failStartup={failStartup} />
+        <WorldRuntime session={session} world={world} attempt={attempt} failStartup={failStartup} copy={copy} />
         {Inspection && <Inspection store={session.store} />}
       </Canvas>
     </CanvasErrorBoundary>

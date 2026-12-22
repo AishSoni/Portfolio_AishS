@@ -4,19 +4,22 @@ import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import cameraPresets from "../../config/camera-preset.json";
 import presets from "../../config/graphics-preset.json";
+import kioskPresets from "../../config/kiosk-preset.json";
 import { POST } from "../../src/app/api/dev/portfolio-presets/route";
 import { defaultRailSnapMargins } from "../../src/features/portfolio/rail/rail-constants";
 import { defaultOrtonTuning, defaultVignetteTuning } from "../../src/features/portfolio/render-preset-constants";
 import { activePostEffects, loadRenderSettings, toRenderPreset } from "../../src/features/portfolio/render-presets";
 import { parseCameraPreset, readCameraPresets } from "../../src/server/camera-presets";
+import { readKioskPresets } from "../../src/server/kiosk-presets";
 import { parseRenderPreset, readPortfolioPresets, savePortfolioPreset } from "../../src/server/portfolio-presets";
 
-const fixture = vi.hoisted(() => ({ graphicsPath: "", cameraPath: "" }));
+const fixture = vi.hoisted(() => ({ graphicsPath: "", cameraPath: "", kioskPath: "" }));
 
 vi.mock(import("../../src/server/preset-constants"), async (importOriginal) => ({
   ...await importOriginal(),
   get graphicsPresetPath() { return fixture.graphicsPath; },
   get cameraPresetPath() { return fixture.cameraPath; },
+  get kioskPresetPath() { return fixture.kioskPath; },
 }));
 
 test("saves and reloads Auto independently for both presets", async () => {
@@ -72,10 +75,11 @@ test("rejects out-of-range and duplicate FoV keys", () => {
     .toThrow("unique positions");
 });
 
-test("the dev save route keeps camera and graphics presets independent", async () => {
+test("the dev save route keeps camera, graphics, and kiosk presets independent", async () => {
   const directory = await mkdtemp(join(tmpdir(), "preset-split-"));
   fixture.cameraPath = join(directory, "camera-preset.json");
   fixture.graphicsPath = join(directory, "graphics-preset.json");
+  fixture.kioskPath = join(directory, "kiosk-preset.json");
   vi.stubEnv("NODE_ENV", "development");
   vi.stubEnv("NEXT_PUBLIC_PORTFOLIO_DEV", "1");
   const url = "http://localhost:3000/api/dev/portfolio-presets";
@@ -91,6 +95,7 @@ test("the dev save route keeps camera and graphics presets independent", async (
     await Promise.all([
       writeFile(fixture.cameraPath, JSON.stringify(cameraPresets)),
       writeFile(fixture.graphicsPath, graphics),
+      writeFile(fixture.kioskPath, JSON.stringify(kioskPresets)),
     ]);
     const fovKeys = [{ u: 0.6, fov: null }, { u: 0.2, fov: 60 }];
     const response = await save("camera", "Mobile", { ...cameraPresets.Mobile, speed: 5, fovKeys });
@@ -105,6 +110,22 @@ test("the dev save route keeps camera and graphics presets independent", async (
     expect(graphicsResponse.status).toBe(200);
     expect((await readPortfolioPresets()).Desktop.rendering).toEqual({ fps: 72, dpr: 1 });
     expect(await readCameraPresets()).toEqual(savedCamera);
+    expect(await readKioskPresets()).toEqual(kioskPresets);
+
+    const graphicsAfterSave = await readFile(fixture.graphicsPath, "utf8");
+    const cameraAfterSave = await readFile(fixture.cameraPath, "utf8");
+    const mobileKiosk = { ...kioskPresets.Mobile, persistence: 1.8, pixelSubdivision: 0.4 };
+    const kioskResponse = await save("kiosk", "Mobile", mobileKiosk);
+    expect(kioskResponse.status).toBe(200);
+    expect(await kioskResponse.json()).toEqual({ ...kioskPresets, Mobile: mobileKiosk });
+    const desktopKiosk = { ...kioskPresets.Desktop, pixelSize: 20 };
+    expect((await save("kiosk", "Desktop", desktopKiosk)).status).toBe(200);
+    const invalidKiosk = await save("kiosk", "Desktop", { ...desktopKiosk, persistence: 0 });
+    expect(invalidKiosk.status).toBe(400);
+    expect(await invalidKiosk.json()).toEqual({ error: "persistence must be a number from 0.2 to 3." });
+    expect(await readKioskPresets()).toEqual({ Desktop: desktopKiosk, Mobile: mobileKiosk });
+    expect(await readFile(fixture.graphicsPath, "utf8")).toBe(graphicsAfterSave);
+    expect(await readFile(fixture.cameraPath, "utf8")).toBe(cameraAfterSave);
   } finally {
     vi.unstubAllEnvs();
     await rm(directory, { recursive: true, force: true });

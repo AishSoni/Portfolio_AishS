@@ -1,5 +1,6 @@
 import type { WebGLRenderer } from "three";
 import type { CameraPreset, CameraPresets } from "./camera-presets";
+import type { KioskEffect, KioskPresets } from "./kiosk-presets";
 import type { PortfolioStore, PortfolioView } from "./portfolio-store";
 import type { PortfolioLoading } from "./loading/portfolio-loading";
 import type { JourneyHistory } from "./navigation/journey-history";
@@ -35,12 +36,16 @@ export class PortfolioSession {
   readonly rail: RailController;
   settings: RenderSettings;
   camera: CameraPreset;
+  kioskEffect: KioskEffect;
   preset: PresetName;
   observer?: FrameObserver;
   benchmarking = false;
   worldSuspended = false;
   syncVisibility?: () => void;
   resetWorldInput?: () => void;
+  discardRailGesture?: () => void;
+  pressKioskKey?: (key: number) => void;
+  setKioskReach?: (reach: number) => void;
   journey?: JourneyHistory;
   onContactBypass?: () => void;
   replayLoader?: () => boolean;
@@ -56,7 +61,8 @@ export class PortfolioSession {
 
   constructor(
     readonly assets: PortfolioAssets, readonly store: PortfolioStore,
-    readonly presets: RenderPresets, readonly cameraPresets: CameraPresets, readonly defaultPreset: PresetName,
+    readonly presets: RenderPresets, readonly cameraPresets: CameraPresets, readonly kioskPresets: KioskPresets,
+    readonly defaultPreset: PresetName,
     readonly loading: PortfolioLoading, preset: PresetName = defaultPreset,
     settings = loadRenderSettings(presets[preset]), camera = cameraPresets[preset],
   ) {
@@ -73,6 +79,7 @@ export class PortfolioSession {
     this.preset = preset;
     this.settings = settings;
     this.camera = camera;
+    this.kioskEffect = kioskPresets[defaultPreset];
   }
 
   get atKiosk() {
@@ -88,6 +95,16 @@ export class PortfolioSession {
   holdInput() {
     this.rail.clearInput();
     this.resetWorldInput?.();
+  }
+
+  toggleKioskLock() {
+    if (!this.atKiosk || !this.acceptsWorldInput) return;
+    const locked = !this.store.getState().kioskScrollLocked;
+    if (locked) {
+      this.rail.clearInput();
+      this.discardRailGesture?.();
+    }
+    this.store.setState({ kioskScrollLocked: locked });
   }
 
   confirmContact(confirmed: boolean) {
@@ -145,7 +162,6 @@ export class PortfolioSession {
     if (this.store.getState().resume === "mobile") this.suspendWorld(true);
   }
 
-  /** Spec 04 calls this once the complete first swipe has been prepared. */
   markSwipeReady() {
     if (this.store.getState().swipeReady) return;
     this.store.setState({ swipeReady: true });

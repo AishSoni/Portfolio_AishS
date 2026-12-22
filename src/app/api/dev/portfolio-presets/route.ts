@@ -1,7 +1,8 @@
 import { isIP } from "node:net";
-import { cameraPresetFile, graphicsPresetFile } from "../../../../features/portfolio/portfolio-constants";
+import { cameraPresetFile, graphicsPresetFile, kioskPresetFile } from "../../../../features/portfolio/portfolio-constants";
 import { presetNames } from "../../../../features/portfolio/render-preset-constants";
 import { parseCameraPreset, saveCameraPreset } from "../../../../server/camera-presets";
+import { parseKioskPreset, saveKioskPreset } from "../../../../server/kiosk-presets";
 import { parseRenderPreset, savePortfolioPreset } from "../../../../server/portfolio-presets";
 import { localIpv4Pattern, maxPresetBodyLength } from "../../../../server/preset-constants";
 
@@ -41,11 +42,15 @@ export async function POST(request: Request) {
       file = cameraPresetFile;
       const preset = parseCameraPreset(data.preset);
       save = () => saveCameraPreset(name, preset);
+    } else if (data.kind === "kiosk") {
+      file = kioskPresetFile;
+      const preset = parseKioskPreset(data.preset);
+      save = () => saveKioskPreset(name, preset);
     } else if (data.kind === "graphics" || data.kind === undefined) {
       const preset = parseRenderPreset(data.preset);
       save = () => savePortfolioPreset(name, preset);
     } else {
-      throw new Error("Choose a camera or graphics preset.");
+      throw new Error("Choose a camera, graphics, or kiosk preset.");
     }
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : "Invalid preset." }, { status: 400 });

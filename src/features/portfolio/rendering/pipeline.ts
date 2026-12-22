@@ -26,7 +26,9 @@ export function createPipeline(gl: WebGLRenderer, aoStrength: { value: number })
   const buffer = new Vector2();
 
   return {
-    render(scene: Scene, camera: PerspectiveCamera, settings: RenderSettings, measure?: MeasurePass): RenderCounters | undefined {
+    render(scene: Scene, camera: PerspectiveCamera, settings: RenderSettings,
+      measure?: MeasurePass, beforeWorld?: () => void,
+    ): RenderCounters | undefined {
       const collect = !!measure;
       gl.info.autoReset = !collect;
       if (collect) gl.info.reset();
@@ -41,11 +43,14 @@ export function createPipeline(gl: WebGLRenderer, aoStrength: { value: number })
         targets.resize(buffer.x, buffer.y, bloom);
       }
       const worldTarget = settings.cel ? targets!.world : null;
+      beforeWorld?.();
+      const priorDraws = collect ? gl.info.render.calls : 0;
+      const priorTriangles = collect ? gl.info.render.triangles : 0;
       if (measure) measure("World", scene, () => drawWorld(gl, scene, camera, worldTarget));
       else drawWorld(gl, scene, camera, worldTarget);
 
-      const worldDraws = collect ? gl.info.render.calls - skyDrawCalls : 0;
-      const worldTriangles = collect ? gl.info.render.triangles - skyTriangles : 0;
+      const worldDraws = collect ? gl.info.render.calls - priorDraws - skyDrawCalls : 0;
+      const worldTriangles = collect ? gl.info.render.triangles - priorTriangles - skyTriangles : 0;
       if (settings.cel && post) {
         const passes = post;
         passes.tune(settings.celTuning, settings.bloomTuning);
