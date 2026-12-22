@@ -1,5 +1,5 @@
 import {
-  BufferGeometry, Camera, CanvasTexture, Float32BufferAttribute, Mesh, Scene, SRGBColorSpace, Vector2, Vector3,
+  BufferGeometry, Camera, CanvasTexture, Float32BufferAttribute, Mesh, Scene, SRGBColorSpace, Vector2,
   type Texture, type WebGLRenderer,
 } from "three";
 import palette from "../../../../palettes/in-world.json";
@@ -12,6 +12,10 @@ import { createKioskTargets, kioskDisplayHeight, kioskDisplayWidth, withKioskTar
 const wakeLifetime = 1.5;
 const strokeGapMs = 140;
 const byteTrailStep = 1 / 60;
+const idleRasterInterval = 1 / 30;
+const verticalHoldResponseSeconds = 0.22;
+const sweepSeconds = 1.05;
+const portraitSwapSeconds = 0.68;
 const displayAspect = kioskDisplayWidth / kioskDisplayHeight;
 const portraitBase = -0.035;
 const portraitScale = 1.16;
@@ -84,9 +88,16 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
   let count = 0;
   let remaining = 0;
   let byteTrailElapsed = 0;
+  let rasterElapsed = 0;
+  let scanDrift = 0;
+  let rollProgress = 0.2;
+  let rasterMoving = false;
+  let verticalHold = 0;
   let resetPending = true;
   let dirty = true;
-  const response = new Vector3();
+  let sweepProgress = 1;
+  let portraitMix = 0;
+  let settlePortrait = false;
   let disposed = false;
   void Promise.all([document.fonts.load(headingFont, copy.greeting), document.fonts.load(bodyFont, copy.introduction)])
     .then(() => {
@@ -107,12 +118,23 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
     count = 0;
   }
 
-  function displayPass(copyMix: number) {
+  function displayPass(copyMix: number, disturbance: number, reducedMotion: boolean) {
     quad.material = shaders.displayMaterial;
     display.uTrail.value = read.texture;
     display.uWake.value = Number(remaining > 0);
     display.uCopyMix.value = copyMix;
-    display.uResponse.value.copy(response);
+    display.uPortraitMix.value = portraitMix;
+    const sweepStrength = reducedMotion
+      ? 0.34 * (1 - sweepProgress)
+      : Math.min(1, (1 - sweepProgress) / 0.12);
+    display.uSweep.value.set(reducedMotion ? -1 : sweepProgress, sweepStrength);
+    const glitchFade = Math.min(1, (1 - disturbance) / 0.22);
+    const glitchSurge = 0.78 + 0.22 * Math.cos(disturbance * 34);
+    display.uSyncGlitch.value.set(reducedMotion ? 0.56 : 0.10 + 0.85 * disturbance,
+      glitchFade * (reducedMotion ? 0.55 : glitchSurge));
+    const scanPhase = verticalHold * 2.25 + (rasterMoving ? scanDrift : 0);
+    const rollCenter = rasterMoving ? 1.16 - 1.32 * ((rollProgress + 1 + verticalHold * 0.22) % 1) : -1;
+    display.uRaster.value.set(scanPhase, rollCenter, verticalHold);
     const center = 0.5 - 0.22 * copyMix;
     display.uPortrait.value.set(center - portraitWidth / 2, portraitBase, portraitWidth, portraitHeight);
     gl.setRenderTarget(targets.display);
@@ -121,7 +143,9 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
   }
 
   return {
-    warm(copyMix: number) {
+    warm(copyMix: number, hold: number, solarpunk: boolean) {
+      verticalHold = hold * 2 - 1;
+      portraitMix = Number(solarpunk);
       withKioskTargets(gl, () => {
         trailPass(true, 0);
         trail.uSegments.value[0].set(0.48, 0.5, 0.53, 0.5);
@@ -129,17 +153,17 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
         count = 1;
         trailPass(false, 1 / 60);
         remaining = wakeLifetime;
-        displayPass(copyMix);
+        displayPass(copyMix, 1, false);
         trailPass(true, 0);
         remaining = 0;
-        displayPass(copyMix);
+        displayPass(copyMix, 1, false);
       });
       resetPending = false;
       bindings.display.map = targets.display.texture;
       bindings.display.needsUpdate = true;
       bindings.screen.material = bindings.display;
     },
-    sample(uv: Vector2, now: number, reach: number) {
+    sample(uv: Vector2, now: number) {
       const elapsed = now - previousTime;
       if (elapsed >= 0 && elapsed < strokeGapMs) {
         const dx = (uv.x - previous.x) * displayAspect;
@@ -147,7 +171,7 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
         const distance = Math.hypot(dx, dy);
         if (distance > 0.00025) {
           const speed = Math.min(1, distance / Math.max(4, elapsed) * 92);
-          const radius = (0.014 + 0.052 * speed) * (0.65 + 0.7 * reach) * effect.aoeRadius;
+          const radius = (0.014 + 0.052 * speed) * effect.aoeRadius;
           if (count === kioskSegmentLimit) {
             // Keep the most recent segments, without joining separate strokes.
             for (let i = 1; i < count; i++) {
@@ -165,21 +189,38 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
       previousTime = now;
     },
     breakStroke() { previousTime = -Infinity; },
-    pulse(key: number) {
-      response.setComponent(key, 1);
+    sweep() {
+      sweepProgress = 0;
+      dirty = true;
     },
     reset() {
       previousTime = -Infinity;
       count = 0;
       byteTrailElapsed = 0;
-      response.setScalar(0);
-      if (remaining || display.uResponse.value.lengthSq()) {
+      if (remaining || sweepProgress < 1) {
         dirty = true;
         resetPending ||= remaining > 0;
       }
       remaining = 0;
+      sweepProgress = 1;
+      settlePortrait = true;
     },
-    render(elapsed: number, copyMix: number, next: KioskEffect) {
+    render(elapsed: number, copyMix: number, next: KioskEffect, hold: number, solarpunk: boolean,
+      disturbance: number, animateRaster: boolean, reducedMotion: boolean,
+    ) {
+      const targetHold = hold * 2 - 1;
+      const rasterChanged = animateRaster !== rasterMoving || (!animateRaster && targetHold !== verticalHold);
+      rasterMoving = animateRaster;
+      if (rasterMoving) {
+        // The dial moves immediately; the raster settles toward it over several frames.
+        verticalHold += (targetHold - verticalHold) * -Math.expm1(-elapsed / verticalHoldResponseSeconds);
+        scanDrift = (scanDrift + elapsed * (1.4 + 2.4 * verticalHold)) % 1;
+        rollProgress = (rollProgress + elapsed * (0.16 + 0.07 * verticalHold)) % 1;
+        rasterElapsed += elapsed;
+      } else {
+        verticalHold = targetHold;
+        rasterElapsed = 0;
+      }
       if (effect !== next) {
         remaining *= next.persistence / effect.persistence;
         effect = next;
@@ -188,16 +229,25 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
       }
       const wasLive = remaining > 0;
       remaining = count ? wakeLifetime * effect.persistence : Math.max(0, remaining - elapsed);
-      const fade = elapsed * 2.4;
-      response.set(Math.max(0, response.x - fade), Math.max(0, response.y - fade), Math.max(0, response.z - fade));
+      const portraitTarget = Number(solarpunk);
+      if (settlePortrait) {
+        portraitMix = portraitTarget;
+        settlePortrait = false;
+      } else if (portraitMix !== portraitTarget) {
+        const step = elapsed / (reducedMotion ? 0.3 : portraitSwapSeconds);
+        portraitMix = solarpunk ? Math.min(1, portraitMix + step) : Math.max(0, portraitMix - step);
+      }
+      const sweepActive = sweepProgress < 1;
+      const glitchNeedsDraw = disturbance < 1 || display.uSyncGlitch.value.y > 0;
       if (!remaining && wasLive) {
         resetPending = true;
         byteTrailElapsed = 0;
       }
       if (remaining && targets.byte) byteTrailElapsed += elapsed;
       const trailDue = remaining > 0 && (!targets.byte || count > 0 || byteTrailElapsed >= byteTrailStep);
-      if (!resetPending && !trailDue && !dirty && display.uCopyMix.value === copyMix &&
-        display.uResponse.value.equals(response)) return;
+      if (!resetPending && !trailDue && !dirty && !rasterChanged && !sweepActive && !glitchNeedsDraw &&
+        rasterElapsed < idleRasterInterval && display.uCopyMix.value === copyMix &&
+        display.uPortraitMix.value === portraitMix) return;
       withKioskTargets(gl, () => {
         // A reset from leaving the stop runs before any samples from the next visit.
         if (resetPending) {
@@ -219,7 +269,12 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
         } else if (trailDue) {
           trailPass(false, elapsed);
         }
-        displayPass(copyMix);
+        displayPass(copyMix, disturbance, reducedMotion);
+        sweepProgress = Math.min(1, sweepProgress + elapsed / sweepSeconds);
+        // Redraw once with the sweep cleared when it ends.
+        dirty = sweepActive && sweepProgress === 1;
+        // Cap CRT-only updates; active input still draws on the normal frame cadence.
+        rasterElapsed %= idleRasterInterval;
       });
     },
     dispose() {

@@ -48,7 +48,7 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
   const [store] = useState(createPortfolioStore);
   const {
     status, message, section, contextVersion, loaderCleared, swipeReady, confirmation, resume, view, returning,
-    kioskActive, kioskTextOnGlass, kioskScrollLocked, kioskReach,
+    kioskActive, kioskTextOnGlass, kioskScrollLocked, kioskVerticalHold,
   } = useStore(store);
   const [session, setSession] = useState<PortfolioSession>();
   const [loading, setLoading] = useState<PortfolioLoading>();
@@ -190,7 +190,7 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
       <WorldCursor world={world} section={section} active={worldActive} readTarget={readCursorTarget} />
       {worldActive && swipeReady && kioskActive && session && (
         <KioskSection copy={copy.kiosk} session={session} textOnGlass={kioskTextOnGlass}
-          locked={kioskScrollLocked} reach={kioskReach} />
+          locked={kioskScrollLocked} verticalHold={kioskVerticalHold} />
       )}
       {status === "failed" && <StartupFailure message={message} email={copy.email} retry={retry} />}
       {status === "recovering" && loaderCleared && !view && !resume && <RecoveryStatus message={message} />}

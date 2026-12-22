@@ -39,7 +39,12 @@
         "after": 0
       }
     },
-    "fovKeys": []
+    "fovKeys": [
+      {
+        "u": 0,
+        "fov": 36
+      }
+    ]
   },
   "Mobile": {
     "speed": 9,

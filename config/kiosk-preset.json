@@ -1,12 +1,12 @@
 {
   "Desktop": {
     "iridescenceIntensity": 1,
-    "aoeRadius": 1,
-    "persistence": 1,
+    "aoeRadius": 4,
+    "persistence": 3,
     "inertia": 0.55,
     "pixelSize": 12,
     "pixelScatter": 1,
-    "pixelSubdivision": 0
+    "pixelSubdivision": 0.85
   },
   "Mobile": {
     "iridescenceIntensity": 1,

@@ -2,25 +2,22 @@ import type { KioskCopy } from "../portfolio-copy";
 import type { PortfolioSession } from "../session";
 import "./kiosk-section.css";
 
-export default function KioskSection({ copy, session, textOnGlass, locked, reach }: {
+export default function KioskSection({ copy, session, textOnGlass, locked, verticalHold }: {
   copy: KioskCopy;
   session: PortfolioSession;
   textOnGlass: boolean;
   locked: boolean;
-  reach: number;
+  verticalHold: number;
 }) {
   return (
     <section className="kiosk-section" aria-label="Kiosk" data-text-on-glass={textOnGlass}>
       <h1 className="kiosk-greeting">{copy.greeting}</h1>
       <p className="kiosk-intro">{copy.introduction}</p>
       <div className="kiosk-keyboard" role="group" aria-label="Kiosk controls">
-        {["Left", "Centre", "Right"].map((key, index) => (
-          <button type="button" key={key} onClick={() => session.pressKioskKey?.(index)}>{key} key</button>
-        ))}
         <label>
-          Wake reach
-          <input type="range" min={0} max={100} value={Math.round(reach * 100)}
-            onChange={(event) => session.setKioskReach?.(event.currentTarget.valueAsNumber / 100)} />
+          CRT vertical hold
+          <input type="range" min={0} max={100} value={Math.round(verticalHold * 100)}
+            onChange={(event) => session.setKioskVerticalHold?.(event.currentTarget.valueAsNumber / 100)} />
         </label>
       </div>
       <button className="kiosk-lock" type="button" aria-label="Lock journey scrolling" aria-pressed={locked}

@@ -76,16 +76,18 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
     function warmKiosk(copyMix: number) {
       if (!loading.portraits) throw new Error("Missing decoded kiosk portraits.");
       const { kiosk: bindings, foreground } = session.assets;
+      const { kioskVerticalHold, kioskSolarpunk } = store.getState();
       display = createKioskDisplay(gl, bindings, loading.portraits, copy, session.kioskEffect);
-      display.warm(copyMix);
+      display.warm(copyMix, kioskVerticalHold, kioskSolarpunk);
       kiosk = createKioskInteraction(surface!, camera, foreground.map((model) => model.scene), bindings,
         () => session.atKiosk && session.acceptsWorldInput && store.getState().swipeReady && !document.hidden,
         () => display,
         () => {
           if (mobile.matches && !rail.kioskCloseup && session.atKiosk) rail.openKiosk(input.reducedMotion());
         },
-        store.getState().kioskReach,
-        (kioskReach) => store.setState({ kioskReach }),
+        kioskVerticalHold,
+        (hold) => store.setState({ kioskVerticalHold: hold }),
+        () => store.setState((state) => ({ kioskSolarpunk: !state.kioskSolarpunk })),
       );
     }
 
@@ -170,9 +172,11 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
         }
         if (!validating) observer?.beforeFrame();
         if (!mobile.matches && rail.kioskCloseup) rail.resetKiosk();
-        if (!validating && (session.acceptsWorldInput || session.benchmarking)) {
+        const worldActive = session.acceptsWorldInput || session.benchmarking;
+        const reducedMotion = input.reducedMotion();
+        if (!validating && worldActive) {
           const { speed, snapMargins } = session.camera;
-          if (!rail.stepKiosk(elapsedMs / 1000, input.reducedMotion())) {
+          if (!rail.stepKiosk(elapsedMs / 1000, reducedMotion)) {
             rail.step(elapsedMs / 1000, session.benchmarking ? Math.min(speed, benchmarkMaxSpeed) : speed, snapMargins);
           }
         }
@@ -183,7 +187,7 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
           rail.resetKiosk();
         }
         wasAtKiosk = atKiosk;
-        const { kioskActive, kioskTextOnGlass, kioskScrollLocked } = store.getState();
+        const { kioskActive, kioskTextOnGlass, kioskScrollLocked, kioskVerticalHold, kioskSolarpunk } = store.getState();
         const textOnGlass = mobile.matches && rail.kioskTextOnGlass;
         if (kioskActive !== atKiosk || kioskTextOnGlass !== textOnGlass ||
           (kioskScrollLocked && (!atKiosk || !mobile.matches))) {
@@ -193,7 +197,7 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
         rail.apply(camera, session.camera.fovKeys, size.width / size.height,
           mobile.matches && atKiosk ? session.assets.kiosk.bounds : undefined);
         const copyMix = mobile.matches ? rail.kioskHandoff : 1;
-        if (atKiosk && session.acceptsWorldInput) kiosk?.step(elapsedMs / 1000);
+        if (atKiosk && session.acceptsWorldInput) kiosk?.step(elapsedMs / 1000, reducedMotion);
         const frame: { counters?: RenderCounters } = {};
         if (validating) loading.record({ type: "renderer-start", group: "world" });
         renderFrame.current = () => {
@@ -211,7 +215,8 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
                 shaderError = false;
               }
             } else if (atKiosk || leftKiosk) {
-              display?.render(elapsedMs / 1000, copyMix, session.kioskEffect);
+              display?.render(elapsedMs / 1000, copyMix, session.kioskEffect, kioskVerticalHold, kioskSolarpunk,
+                kiosk?.disturbanceProgress ?? 1, atKiosk && worldActive && !reducedMotion, reducedMotion);
             }
           });
         };
@@ -345,8 +350,7 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
     session.resetWorldInput = input.reset;
     session.discardRailGesture = input.discardRailGesture;
     session.readHitTarget = () => kiosk?.cursor() ?? null;
-    session.pressKioskKey = (key) => kiosk?.press(key);
-    session.setKioskReach = (reach) => kiosk?.setReach(reach);
+    session.setKioskVerticalHold = (hold) => kiosk?.setHold(hold);
     document.addEventListener("visibilitychange", syncVisibility);
     canvas.addEventListener("webglcontextlost", lost);
     canvas.addEventListener("webglcontextrestored", restored);
@@ -363,8 +367,7 @@ function WorldRuntime({ session, world, attempt, failStartup, copy }: {
       session.resetWorldInput = undefined;
       session.discardRailGesture = undefined;
       session.readHitTarget = undefined;
-      session.pressKioskKey = undefined;
-      session.setKioskReach = undefined;
+      session.setKioskVerticalHold = undefined;
       document.removeEventListener("visibilitychange", syncVisibility);
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", restored);

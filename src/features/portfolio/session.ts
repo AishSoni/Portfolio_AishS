@@ -44,8 +44,7 @@ export class PortfolioSession {
   syncVisibility?: () => void;
   resetWorldInput?: () => void;
   discardRailGesture?: () => void;
-  pressKioskKey?: (key: number) => void;
-  setKioskReach?: (reach: number) => void;
+  setKioskVerticalHold?: (hold: number) => void;
   journey?: JourneyHistory;
   onContactBypass?: () => void;
   replayLoader?: () => boolean;

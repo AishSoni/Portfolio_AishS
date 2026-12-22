@@ -1,6 +1,7 @@
 import { Color, NoBlending, ShaderMaterial, Vector2, Vector3, Vector4, type Texture } from "three";
 import palette from "../../../../palettes/in-world.json";
 import type { KioskEffect } from "../../kiosk-presets";
+import { kioskDisplayHeight, kioskDisplayWidth } from "../webgl/kiosk-targets";
 import vertexShader from "../glsl/fullscreen.vert.glsl";
 import trailSource from "../glsl/kiosk-trail.frag.glsl";
 import displaySource from "../glsl/kiosk-display.frag.glsl";
@@ -40,7 +41,11 @@ export function kioskShaders(natural: Texture, solarpunk: Texture, copy: Texture
     uSecondary: { value: new Color(palette["interaction-secondary"]) },
     uWake: { value: 0 },
     uCopyMix: { value: 0 },
-    uResponse: { value: new Vector3() },
+    uPortraitMix: { value: 0 },
+    uDisplayAspect: { value: kioskDisplayWidth / kioskDisplayHeight },
+    uSweep: { value: new Vector2() },
+    uSyncGlitch: { value: new Vector2() },
+    uRaster: { value: new Vector3() },
     uIridescenceIntensity: { value: effect.iridescenceIntensity },
     uPixelSize: { value: effect.pixelSize },
     uPixelScatter: { value: effect.pixelScatter },

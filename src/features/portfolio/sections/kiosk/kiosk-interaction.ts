@@ -5,12 +5,13 @@ import type { CursorTarget } from "../../ui/WorldCursor";
 
 type Target = "screen" | "knob" | number;
 const tapSlop = 9;
-export const kioskDefaultReach = 0.5;
+const neutralHold = 0.5;
+const disturbanceSeconds = 2.5;
 
 export function createKioskInteraction(
   world: HTMLElement, camera: PerspectiveCamera, roots: Object3D[], bindings: KioskBindings,
   enabled: () => boolean, display: () => KioskDisplay | undefined, open: () => void,
-  initialReach: number, onReach: (reach: number) => void,
+  initialHold: number, onHold: (hold: number) => void, swapPortrait: () => void,
 ) {
   const ray = new Raycaster();
   const ndc = new Vector2();
@@ -25,11 +26,13 @@ export function createKioskInteraction(
     if (object instanceof Mesh && !targets.has(object)) occluders.push(object);
   });
   let hovered: Target | undefined;
-  let gesture: { target: Target; x: number; y: number; dragged: boolean; reach: number } | undefined;
+  let gesture: { target: Target; x: number; y: number; dragged: boolean; hold: number } | undefined;
   const punches = bindings.keys.map(() => 0);
   const depths = bindings.keys.map(() => 0);
   const changedLenses = new Map<(typeof bindings.lenses)[number]["object"]["material"], number>();
-  let reach = initialReach;
+  const blinks = bindings.lenses.map(() => ({ start: 0, length: 0 }));
+  let disturbanceAge = disturbanceSeconds;
+  let hold = initialHold;
   let glowAge = 0;
   let glowLength = 0;
   let nextGlow = 0.35;
@@ -61,25 +64,33 @@ export function createKioskInteraction(
     return true;
   }
 
-  function setReach(value: number) {
+  function setHold(value: number) {
     if (!enabled() || !Number.isFinite(value)) return;
     const next = Math.max(0, Math.min(1, value));
-    if (next === reach) return;
-    reach = next;
+    if (next === hold) return;
+    hold = next;
     applyKnobRotation();
-    onReach(reach);
+    onHold(hold);
   }
 
   function applyKnobRotation() {
     bindings.knob.object.quaternion.copy(bindings.knob.rest)
-      .multiply(rotation.setFromAxisAngle(bindings.knob.axis, (reach - kioskDefaultReach) * Math.PI * 1.5));
+      .multiply(rotation.setFromAxisAngle(bindings.knob.axis, (hold - neutralHold) * Math.PI * 1.5));
     bindings.knob.object.updateMatrixWorld(true);
   }
 
   function press(key: number) {
     if (!enabled() || !bindings.keys[key]) return;
     punches[key] = 0.14;
-    display()?.pulse(key);
+    if (key === 0) swapPortrait();
+    else if (key === 1) {
+      disturbanceAge = 0;
+      blinks.forEach((blink) => {
+        blink.start = Math.random() * 0.28;
+        blink.length = 0.17 + Math.random() * 0.07;
+      });
+    }
+    else if (key === 2) display()?.sweep();
   }
 
   function endStroke() { display()?.breakStroke(); }
@@ -89,8 +100,16 @@ export function createKioskInteraction(
     changedLenses.clear();
   }
 
+  function glowLens(index: number, boost: number) {
+    const { object, rest } = bindings.lenses[index];
+    const material = object.material;
+    changedLenses.set(material, rest);
+    material.emissiveIntensity = rest + boost;
+  }
+
   return {
-    press, setReach,
+    setHold,
+    get disturbanceProgress() { return disturbanceAge / disturbanceSeconds; },
     cursor(): CursorTarget {
       if (hovered === undefined) return null;
       return hovered === "screen" ? "device" : "object";
@@ -101,8 +120,8 @@ export function createKioskInteraction(
       endStroke();
       if (!sample) return false;
       const { target, uv } = sample;
-      gesture = { target, x: event.clientX, y: event.clientY, dragged: false, reach };
-      if (target === "screen" && uv) display()?.sample(uv, event.timeStamp, reach);
+      gesture = { target, x: event.clientX, y: event.clientY, dragged: false, hold };
+      if (target === "screen" && uv) display()?.sample(uv, event.timeStamp);
       return true;
     },
     move(event: PointerEvent) {
@@ -111,7 +130,7 @@ export function createKioskInteraction(
         const y = event.clientY - gesture.y;
         gesture.dragged ||= Math.hypot(x, y) > tapSlop;
         if (gesture.target === "knob") {
-          setReach(gesture.reach + (x - y) / 180);
+          setHold(gesture.hold + (x - y) / 180);
           return;
         }
       }
@@ -119,7 +138,7 @@ export function createKioskInteraction(
       hovered = sample?.target;
       if (sample?.target === "screen" && sample.uv &&
         (gesture?.target === "screen" || (!gesture && event.pointerType !== "touch" && event.buttons === 0))) {
-        display()?.sample(sample.uv, event.timeStamp, reach);
+        display()?.sample(sample.uv, event.timeStamp);
       } else {
         endStroke();
       }
@@ -149,6 +168,7 @@ export function createKioskInteraction(
       hovered = undefined;
       display()?.reset();
       clearGlow();
+      disturbanceAge = disturbanceSeconds;
       lensIndex = -1;
       glowAge = 0;
       nextGlow = 0.35;
@@ -157,7 +177,7 @@ export function createKioskInteraction(
         object.position.copy(rest);
       });
     },
-    step(seconds: number) {
+    step(seconds: number, reducedMotion: boolean) {
       bindings.keys.forEach(({ object, rest, axis, travel }, i) => {
         if (!punches[i] && !depths[i]) return;
         punches[i] = Math.max(0, punches[i] - seconds);
@@ -166,6 +186,24 @@ export function createKioskInteraction(
         object.position.copy(rest).addScaledVector(axis, travel * depths[i]);
       });
       clearGlow(); // A baked lighting swap can change the material attached to a lens.
+      disturbanceAge = Math.min(disturbanceSeconds, disturbanceAge + seconds);
+      if (disturbanceAge < disturbanceSeconds) {
+        const fade = Math.min(1, (disturbanceSeconds - disturbanceAge) / 0.42);
+        const pace = reducedMotion ? 1.85 : 1;
+        const brightness = reducedMotion ? 0.66 : 1.15;
+        blinks.forEach((blink, index) => {
+          const age = disturbanceAge - blink.start;
+          if (age < 0) return;
+          const duration = blink.length * pace;
+          if (age >= duration) {
+            blink.start = disturbanceAge + (0.17 + Math.random() * 0.29) * pace;
+            blink.length = 0.17 + Math.random() * 0.07;
+            return;
+          }
+          glowLens(index, Math.sin(Math.PI * age / duration) * brightness * fade);
+        });
+        return;
+      }
       nextGlow -= seconds;
       if (nextGlow <= 0) {
         lensIndex = (lensIndex + 1 + Math.floor(Math.random() * (bindings.lenses.length - 1))) % bindings.lenses.length;
@@ -175,10 +213,7 @@ export function createKioskInteraction(
       }
       if (lensIndex < 0 || glowAge >= glowLength) return;
       glowAge += seconds;
-      const { object, rest } = bindings.lenses[lensIndex];
-      const material = object.material;
-      changedLenses.set(material, rest);
-      material.emissiveIntensity = rest + Math.sin(Math.PI * Math.min(1, glowAge / glowLength)) * 0.75;
+      glowLens(lensIndex, Math.sin(Math.PI * Math.min(1, glowAge / glowLength)) * 0.75);
     },
   };
 }
