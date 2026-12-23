@@ -426,7 +426,7 @@
   border-radius: .45rem;
   background: transparent;
 }
-.portfolio-printer-trigger[aria-disabled="true"] { cursor: default; }
+.portfolio-printer-trigger[aria-disabled="true"] { cursor: inherit; }
 /* Tracks the settled sheet pose in ResumePrinterModel. */
 .portfolio-printer-paper {
   position: absolute;
@@ -696,14 +696,22 @@
 }
 
 @media (any-hover: hover) {
+  .portfolio-menu,
+  .portfolio-menu::backdrop,
   .portfolio-world[data-cursor-pointer="custom"][data-cursor-target="terrain"] canvas {
     cursor: url("/cursors/fern.svg") 2 1, auto;
   }
+  .portfolio-confirmation-prompt,
+  .portfolio-resume-footer > p {
+    cursor: text;
+  }
   .portfolio-nav-mark, .portfolio-nav-actions button,
+  .portfolio-menu :is(button:enabled, a[href]):not([aria-disabled="true"]),
   .portfolio-world[data-cursor-target="object"] canvas {
     cursor: url("/cursors/hand.svg") 13 1, pointer;
   }
   .portfolio-nav-mark:active, .portfolio-nav-actions button:active,
+  .portfolio-menu :is(button:enabled, a[href]):not([aria-disabled="true"]):active,
   .portfolio-world[data-cursor-target="object"][data-cursor-pressed="true"] canvas {
     cursor: url("/cursors/hand-press.svg") 13 1, pointer;
   }
