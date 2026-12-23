@@ -4,7 +4,6 @@ import { reducedMotionQuery } from "../rail/rail-constants";
 import { spawnCursorBurst } from "./cursor-burst";
 
 export type CursorTarget = "object" | "device" | "device-action" | null;
-const gloveCursorSelector = ".portfolio-nav-mark, .portfolio-nav-actions button";
 
 export default function WorldCursor({ world, active, section, readTarget, custom = true }: {
   world: RefObject<HTMLDivElement | null>;
@@ -41,27 +40,17 @@ export default function WorldCursor({ world, active, section, readTarget, custom
       if (!event.composedPath().includes(surface!)) clear();
     }
 
-    function gloveCursorActive(event: PointerEvent) {
-      if (!surface) return false;
+    function press(event: PointerEvent) {
+      update(event);
       const target = event.target;
-      if (!(target instanceof Element)) return false;
-      if (surface.contains(target)) {
-        return target.closest("canvas") !== null && surface.dataset.cursorTarget === "object";
-      }
-      const nav = target.closest(".portfolio-nav");
-      if (!nav || nav.hasAttribute("inert") || nav.getAttribute("aria-hidden") === "true") return false;
-      return target.closest(gloveCursorSelector) !== null;
-    }
-
-    function burst(event: PointerEvent) {
       if (!hover.matches || reducedMotion.matches || event.button !== 0 || event.isPrimary === false ||
-        event.pointerType === "touch" || !gloveCursorActive(event)) return;
+        event.pointerType === "touch" || surface?.dataset.cursorTarget !== "object" ||
+        !(target instanceof HTMLCanvasElement)) return;
       spawnCursorBurst(event.clientX, event.clientY);
     }
 
-    window.addEventListener("pointerdown", burst);
     surface.addEventListener("pointermove", update);
-    surface.addEventListener("pointerdown", update);
+    surface.addEventListener("pointerdown", press);
     window.addEventListener("pointerup", releaseOutside);
     surface.addEventListener("pointerup", update);
     surface.addEventListener("pointerleave", clear);
@@ -70,9 +59,8 @@ export default function WorldCursor({ world, active, section, readTarget, custom
     hover.addEventListener("change", clear);
     return () => {
       clear();
-      window.removeEventListener("pointerdown", burst);
       surface.removeEventListener("pointermove", update);
-      surface.removeEventListener("pointerdown", update);
+      surface.removeEventListener("pointerdown", press);
       window.removeEventListener("pointerup", releaseOutside);
       surface.removeEventListener("pointerup", update);
       surface.removeEventListener("pointerleave", clear);

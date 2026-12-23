@@ -173,7 +173,7 @@ it("removes the burst once every stroke reports its animation end", () => {
   expect(document.querySelector(".portfolio-cursor-burst")).toBeNull();
 });
 
-it("only bursts for glove-cursor presses in the world or navbar", async () => {
+it("only bursts for glove-cursor presses on in-world targets", async () => {
   let target: CursorTarget = null;
   await renderCursor({ target: () => target });
 
@@ -187,7 +187,6 @@ it("only bursts for glove-cursor presses in the world or navbar", async () => {
   expect(document.querySelectorAll(".portfolio-cursor-burst")).toHaveLength(0);
 
   target = "object";
-  canvas.dispatchEvent(pointer("pointermove", { clientX: 210, clientY: 130 }));
   canvas.dispatchEvent(pointer("pointerdown", { clientX: 210, clientY: 130 }));
   expect(document.querySelectorAll(".portfolio-cursor-burst")).toHaveLength(1);
 
@@ -200,13 +199,13 @@ it("only bursts for glove-cursor presses in the world or navbar", async () => {
   expect(document.querySelectorAll(".portfolio-cursor-burst")).toHaveLength(1);
 
   mark.dispatchEvent(pointer("pointerdown", { clientX: 30, clientY: 30 }));
-  expect(document.querySelectorAll(".portfolio-cursor-burst")).toHaveLength(2);
+  expect(document.querySelectorAll(".portfolio-cursor-burst")).toHaveLength(1);
 
   action.dispatchEvent(pointer("pointerdown", { clientX: 40, clientY: 40 }));
-  expect(document.querySelectorAll(".portfolio-cursor-burst")).toHaveLength(3);
+  expect(document.querySelectorAll(".portfolio-cursor-burst")).toHaveLength(1);
 
-  mark.dispatchEvent(pointer("pointerdown", { clientX: 30, clientY: 30 }, "touch"));
-  expect(document.querySelectorAll(".portfolio-cursor-burst")).toHaveLength(3);
+  canvas.dispatchEvent(pointer("pointerdown", { clientX: 210, clientY: 130 }, "touch"));
+  expect(document.querySelectorAll(".portfolio-cursor-burst")).toHaveLength(1);
 
   vi.advanceTimersByTime(500);
   expect(document.querySelectorAll(".portfolio-cursor-burst")).toHaveLength(0);

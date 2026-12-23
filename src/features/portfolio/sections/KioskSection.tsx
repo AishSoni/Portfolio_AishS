@@ -16,11 +16,11 @@ function Introduction({ playback }: { playback: KioskIntroductionPlayback }) {
       </div>
       <p className="kiosk-greeting" aria-hidden="true">
         <span>{greeting}</span>
-        <span className={cursor ? undefined : "kiosk-untyped"}>|</span>
         <span className="kiosk-untyped">{fullGreeting.slice(greeting.length)}</span>
       </p>
       <p className="kiosk-intro" aria-hidden="true" data-empty={!introduction}>
         <span>{introduction}</span>
+        {cursor && <span className="kiosk-intro-cursor">|</span>}
         <span className="kiosk-untyped">{fullIntroduction.slice(introduction.length)}</span>
       </p>
     </>

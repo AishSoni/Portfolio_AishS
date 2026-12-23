@@ -14,6 +14,12 @@ const fontFamily = '"Plus Jakarta Sans"';
 const textLeft = 519;
 const textWidth = 320;
 const bodyRows = 4;
+const meters = [
+  { midpoint: 266, color: teal },
+  { midpoint: 207, color: mustard },
+  { midpoint: 123, color: teal },
+];
+const jumbleGlyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&";
 
 function posterCanvas() {
   const canvas = document.createElement("canvas");
@@ -72,11 +78,12 @@ export function kioskPosterArtwork() {
 }
 
 function wrap(context: CanvasRenderingContext2D, text: string) {
+  const lineWidth = textWidth - context.measureText("|").width;
   const lines: string[] = [];
   let line = "";
   for (const word of text.split(" ")) {
     const next = line ? `${line} ${word}` : word;
-    if (line && context.measureText(next).width > textWidth) {
+    if (line && context.measureText(next).width > lineWidth) {
       lines.push(line);
       line = word;
     } else {
@@ -89,7 +96,7 @@ function wrap(context: CanvasRenderingContext2D, text: string) {
     const previous = lines.length - 2;
     const words = lines[previous].split(" ");
     const lastLine = [...words.slice(-2), line].join(" ");
-    if (words.length > 3 && context.measureText(lastLine).width <= textWidth) {
+    if (words.length > 3 && context.measureText(lastLine).width <= lineWidth) {
       lines[previous] = words.slice(0, -2).join(" ");
       lines[previous + 1] = lastLine;
     }
@@ -104,6 +111,14 @@ function bar(context: CanvasRenderingContext2D, y: number, width: number, color:
   context.fill();
 }
 
+function jumble(text: string, frame: number | undefined) {
+  if (frame === undefined) return text;
+  return text.replace(/[\p{L}\p{N}]/gu, (character, offset: number) => {
+    const seed = offset * 13 + character.charCodeAt(0) + frame * 7;
+    return seed % 5 < 3 ? jumbleGlyphs[seed % jumbleGlyphs.length] : character;
+  });
+}
+
 export function kioskPosterCopy(copy: KioskCopy) {
   const { canvas, context } = posterCanvas();
   const texture = new CanvasTexture(canvas);
@@ -115,6 +130,8 @@ export function kioskPosterCopy(copy: KioskCopy) {
   let size = 25;
   let lines: string[][] | undefined;
   let drawn: KioskIntroductionFrame | undefined;
+  let drawnHold: number | undefined;
+  let drawnJumble: number | undefined;
 
   return {
     texture,
@@ -130,17 +147,21 @@ export function kioskPosterCopy(copy: KioskCopy) {
         // The initial render already uses the fallback face.
       }
     },
-    draw(frame: KioskIntroductionFrame) {
-      if (drawn?.greeting === frame.greeting && drawn.introduction === frame.introduction &&
-          drawn.activeIndex === frame.activeIndex) return false;
+    draw(frame: KioskIntroductionFrame, hold: number, jumbleFrame?: number) {
+      // Quantize the meter so tiny changes while settling don't keep uploading the texture.
+      const meterHold = Math.round(hold * 200) / 200;
+      if (drawn?.greeting === frame.greeting && drawn.introduction === frame.introduction && drawn.cursor === frame.cursor &&
+          drawn.activeIndex === frame.activeIndex && drawnHold === meterHold && drawnJumble === jumbleFrame) return false;
       drawn = frame;
+      drawnHold = meterHold;
+      drawnJumble = jumbleFrame;
       context.clearRect(0, 0, canvas.width, canvas.height);
       context.font = leadFont;
       context.fillStyle = cream;
-      context.fillText(frame.greeting.slice(0, titleBreak).trimEnd(), textLeft, 87, textWidth);
+      context.fillText(jumble(frame.greeting.slice(0, titleBreak).trimEnd(), jumbleFrame), textLeft, 87, textWidth);
       context.font = nameFont;
       context.fillStyle = mustard;
-      context.fillText(frame.greeting.slice(titleBreak), textLeft - 4, 188, textWidth + 4);
+      context.fillText(jumble(frame.greeting.slice(titleBreak), jumbleFrame), textLeft - 4, 188, textWidth + 4);
 
       if (!lines) {
         // Fit against every complete variant once so switching or typing never reflows the layout.
@@ -158,19 +179,20 @@ export function kioskPosterCopy(copy: KioskCopy) {
       let y = 225;
       for (const line of lines[frame.activeIndex]) {
         if (remaining <= 0) break;
-        context.fillText(line.slice(0, remaining), textLeft, y, textWidth);
+        const visibleLine = jumble(line.slice(0, remaining), jumbleFrame);
+        const cursor = frame.cursor && remaining <= line.length + 1 ? "|" : "";
+        context.fillText(visibleLine + cursor, textLeft, y, textWidth);
         remaining -= line.length + 1;
         y += 27;
       }
 
-      const fills = [266, 207, 123];
-      for (const [index, fill] of fills.entries()) {
+      for (const [index, { midpoint, color }] of meters.entries()) {
         const trackY = 322 + 30 * index;
-        const active = index === frame.activeIndex;
-        context.globalAlpha = active ? 1 : 0.79;
+        const fill = meterHold <= 0.5
+          ? midpoint * 2 * meterHold
+          : midpoint + (textWidth - midpoint) * (2 * meterHold - 1);
         bar(context, trackY, textWidth, cream);
-        context.globalAlpha = 1;
-        bar(context, trackY, fill, active ? mustard : teal);
+        if (fill > 0) bar(context, trackY, fill, color);
       }
       texture.needsUpdate = true;
       return true;

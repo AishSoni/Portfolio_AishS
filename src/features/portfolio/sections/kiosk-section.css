@@ -19,6 +19,7 @@
 }
 
 .kiosk-untyped { visibility: hidden; }
+.kiosk-intro-cursor { position: absolute; }
 
 .kiosk-keyboard:focus-within {
   position: absolute;

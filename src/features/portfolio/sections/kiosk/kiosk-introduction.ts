@@ -4,9 +4,9 @@ const titleKeystroke = 75;
 const bodyKeystroke = 42;
 const titlePause = 300;
 const readTime = 4800;
-const backspace = 27;
+const backspace = 7;
 const emptyPause = 320;
-const cursorHalfPeriod = 500;
+const cursorHalfPeriod = 350;
 
 export interface KioskIntroductionFrame {
   greeting: string;
@@ -32,7 +32,6 @@ export function createKioskIntroduction(copy: KioskCopy) {
   let frame = initial;
   let leadIn = 0;
   let bodyClock = 0;
-  let cursorClock = 0;
   let previousTitleLength = 0;
   let previousBodyLength = 0;
   const listeners = new Set<() => void>();
@@ -49,7 +48,6 @@ export function createKioskIntroduction(copy: KioskCopy) {
       const leadInStep = Math.min(elapsedMs, leadInDuration - leadIn);
       leadIn += leadInStep;
       bodyClock = (bodyClock + elapsedMs - leadInStep) % loopDuration;
-      cursorClock = (cursorClock + elapsedMs) % (2 * cursorHalfPeriod);
       let time = bodyClock;
       let index = 0;
       while (time >= versions[index].duration) {
@@ -66,7 +64,9 @@ export function createKioskIntroduction(copy: KioskCopy) {
           bodyLength = Math.max(0, body.length - Math.floor((time - eraseStart) / backspace));
         }
       }
-      const cursor = reducedMotion || cursorClock < cursorHalfPeriod;
+      // Start the blink lit when erasure begins, even if the cursor went dark while reading.
+      const cursorTime = time >= eraseStart ? time - eraseStart : time;
+      const cursor = bodyLength > 0 && (reducedMotion || cursorTime % (2 * cursorHalfPeriod) < cursorHalfPeriod);
       if (frame.activeIndex === index && previousTitleLength === titleLength &&
           previousBodyLength === bodyLength && frame.cursor === cursor) return;
       previousTitleLength = titleLength;

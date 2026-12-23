@@ -85,6 +85,7 @@ export function createKioskInteraction(
     if (key === 0) swapPortrait();
     else if (key === 1) {
       disturbanceAge = 0;
+      display()?.jumbleText();
       blinks.forEach((blink) => {
         blink.start = Math.random() * 0.28;
         blink.length = 0.17 + Math.random() * 0.07;

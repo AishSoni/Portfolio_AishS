@@ -17,6 +17,8 @@ const byteTrailStep = 1 / 60;
 const idleRasterInterval = 1 / 30;
 const verticalHoldResponseSeconds = 0.22;
 const sweepSeconds = 1.05;
+const textJumbleSeconds = 0.75;
+const textJumbleFrameSeconds = 0.09;
 const portraitSwapSeconds = 0.68;
 const displayAspect = kioskDisplayWidth / kioskDisplayHeight;
 const portraitBase = -0.035;
@@ -71,6 +73,7 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
   let resetPending = true;
   let dirty = true;
   let sweepProgress = 1;
+  let textJumbleAge = textJumbleSeconds;
   let portraitMix = 0;
   let settlePortrait = false;
   // Presentation time drives boot static and freezes once the power-up settles.
@@ -157,7 +160,7 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
     warm(copyMix: number, hold: number, solarpunk: boolean, waitForBoot: boolean) {
       bootPending = waitForBoot;
       syncScanlines();
-      if (copyMix > 0) text.draw(introduction.getSnapshot());
+      if (copyMix > 0) text.draw(introduction.getSnapshot(), hold);
       verticalHold = hold * 2 - 1;
       portraitMix = Number(solarpunk);
       withKioskTargets(gl, () => {
@@ -207,6 +210,9 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
       sweepProgress = 0;
       dirty = true;
     },
+    jumbleText() {
+      textJumbleAge = 0;
+    },
     reset() {
       previousTime = -Infinity;
       count = 0;
@@ -217,13 +223,13 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
       }
       remaining = 0;
       sweepProgress = 1;
+      textJumbleAge = textJumbleSeconds;
       settlePortrait = true;
     },
     render(elapsed: number, copyMix: number, next: KioskEffect, hold: number, solarpunk: boolean,
       disturbance: number, animateRaster: boolean, reducedMotion: boolean,
     ) {
       const targetHold = hold * 2 - 1;
-      if (copyMix > 0 && text.draw(introduction.getSnapshot())) dirty = true;
       const rasterChanged = animateRaster !== rasterMoving || (!animateRaster && targetHold !== verticalHold);
       const scanlinesChanged = syncScanlines();
       rasterMoving = animateRaster;
@@ -237,6 +243,12 @@ export function createKioskDisplay(gl: WebGLRenderer, bindings: KioskBindings,
         verticalHold = targetHold;
         rasterElapsed = 0;
       }
+      textJumbleAge = Math.min(textJumbleSeconds, textJumbleAge + elapsed);
+      let jumbleFrame: number | undefined;
+      if (textJumbleAge < textJumbleSeconds) {
+        jumbleFrame = reducedMotion ? 0 : Math.floor(textJumbleAge / textJumbleFrameSeconds);
+      }
+      if (copyMix > 0 && text.draw(introduction.getSnapshot(), (verticalHold + 1) / 2, jumbleFrame)) dirty = true;
       if (effect !== next) {
         remaining *= next.persistence / effect.persistence;
         effect = next;
