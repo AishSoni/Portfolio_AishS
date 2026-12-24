@@ -133,7 +133,7 @@ The renderer applies screen spill, dapple, foliage tips and sway by patching the
 
 Start the FPS cap at the SLO's 60 fps aim for both presets. Leave the production DPR, camera speed, and any mobile FoV override to the Base comparison rather than assigning untested values here.
 
-Auto is saveable per preset. Using the observed browser animation cadence, it chooses the fastest even interval in the Desktop 45–72 FPS or Mobile 30–60 FPS range. If no even interval fits, Auto uses the range ceiling as an average cap. Sustained misses can lower Auto's target to another even interval, then lower effective DPR; recovery waits for sustained headroom. These ranges govern Auto's targets, not the machine's delivered FPS. Show the effective target, browser cadence, DPR, and raw frame times in the dashboard.
+Auto is saveable per preset. Using the observed browser animation cadence, it chooses the fastest even interval in the Desktop 45–72 FPS or Mobile 30–60 FPS range. If no even interval fits, Auto uses the range ceiling as an average cap. Sustained misses can lower Auto's target to another even interval in range; recovery waits for sustained headroom. Auto always uses the configured DPR. These ranges govern Auto's targets, not the machine's delivered FPS. Show the effective target, browser cadence, DPR, and raw frame times in the dashboard.
 
 ### Frame loop
 
@@ -149,7 +149,7 @@ If restoration does not arrive within a bounded wait or rebuilding fails, report
 
 ## 4. Performance dashboard
 
-Gate the dashboard, shortcuts, `r3f-perf`, and Spector.js integration behind an explicit dev-mode environment flag. When the flag is off or unset, show the public view even locally: no dashboard, shortcut handlers, debug instrumentation, or requests for debug tooling. The production presets still apply.
+Gate the dashboard, shortcuts, and Spector.js integration behind an explicit dev-mode environment flag. When the flag is off or unset, show the public view even locally: no dashboard, shortcut handlers, debug instrumentation, or requests for debug tooling. The production presets still apply.
 
 | Readout | What to report |
 | --- | --- |
@@ -158,7 +158,7 @@ Gate the dashboard, shortcuts, `r3f-perf`, and Spector.js integration behind an 
 | **Scene counters** | Draw calls and triangles for world geometry and for the entire frame separately, plus peak draws and their rail location. Aggregate all active render passes for the total. Report geometry and texture counts as resource counts, not GPU memory bytes. |
 | **Comparison context** | Active preset, selected FPS cap, viewport and buffer sizes, effective DPR and vertical FoV, path progress, and current stop. |
 
-Use `r3f-perf` for live inspection and Spector.js for individual frame captures. Keep any dashboard summaries consistent with the frame interval and draw definitions in the [SLO](../performance-slo.md); its targets are soft. The separate load-time dashboard and lazy-loading controls belong to Spec 02.
+Use the dashboard's bounded frame samples for live inspection and Spector.js for individual frame captures. Keep any dashboard summaries consistent with the frame interval and draw definitions in the [SLO](../performance-slo.md); its targets are soft. The separate load-time dashboard and lazy-loading controls belong to Spec 02.
 
 ### Repeatable render benchmark
 

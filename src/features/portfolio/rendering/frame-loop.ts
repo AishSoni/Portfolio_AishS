@@ -37,12 +37,11 @@ export function createFrameLoop(
     const period = cadence.period;
     const browserHz = period === undefined ? undefined : 1000 / period;
     if (settings !== previousSettings || preset !== previousPreset || period !== previousPeriod) {
-      const startDpr = settings === previousSettings && preset === previousPreset ? auto?.target.dpr : undefined;
       if (settings.fps === "auto") {
-        auto = createAutoFramePacing(preset, browserHz, settings.dpr, startDpr);
+        auto = createAutoFramePacing(preset, browserHz);
       } else {
         auto = undefined;
-        manual = { ...manualTarget(settings.fps, browserHz), browserHz, dpr: settings.dpr };
+        manual = { ...manualTarget(settings.fps, browserHz), browserHz };
       }
       previousSettings = settings;
       previousPreset = preset;

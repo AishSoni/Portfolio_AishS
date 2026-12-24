@@ -19,7 +19,6 @@ vi.mock("../../src/features/portfolio/rendering/passes/world", () => ({
 
 vi.mock("../../src/features/portfolio/rendering/passes/post", () => ({
   createPostPasses: () => ({
-    scene: {},
     tune: () => state.calls.push("tune"),
     bloom: () => state.calls.push("Bloom"),
     composite: (...args: unknown[]) => {
@@ -60,7 +59,7 @@ test("Vignette runs last, after Orton Effect, and is measured as its own pass", 
   const settings = loadRenderSettings(parseRenderPreset(savedPresets.Desktop));
   const measured: string[] = [];
   const pipeline = createPipeline(fakeRenderer(), { value: 1 });
-  pipeline.render({} as Scene, {} as PerspectiveCamera, settings, (name, _scene, draw) => {
+  pipeline.render({} as Scene, {} as PerspectiveCamera, settings, (name, draw) => {
     measured.push(name);
     draw();
   });

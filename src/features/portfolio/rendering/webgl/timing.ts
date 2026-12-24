@@ -1,4 +1,3 @@
-import type { Scene } from "three";
 import { gpuPendingQueryLimit, gpuSampleEveryFrames } from "../../dev/performance-constants";
 import type { MeasurePass, PassName } from "../pipeline";
 
@@ -19,25 +18,7 @@ export function createGpuTiming(gl: WebGL2RenderingContext) {
     pending.length = 0;
   }
 
-  function drawWithoutPerf(scene: Scene, draw: () => void) {
-    // Override the profiler's scene hooks to avoid nesting elapsed queries.
-    const before = Object.getOwnPropertyDescriptor(scene, "onBeforeRender");
-    const after = Object.getOwnPropertyDescriptor(scene, "onAfterRender");
-    Object.defineProperties(scene, {
-      onBeforeRender: { value: () => {}, configurable: true },
-      onAfterRender: { value: () => {}, configurable: true },
-    });
-    try {
-      draw();
-    } finally {
-      if (before) Object.defineProperty(scene, "onBeforeRender", before);
-      else Reflect.deleteProperty(scene, "onBeforeRender");
-      if (after) Object.defineProperty(scene, "onAfterRender", after);
-      else Reflect.deleteProperty(scene, "onAfterRender");
-    }
-  }
-
-  const measure: MeasurePass = (name, scene, draw) => {
+  const measure: MeasurePass = (name, draw) => {
     if (!sample || !extension) {
       draw();
       return;
@@ -49,8 +30,7 @@ export function createGpuTiming(gl: WebGL2RenderingContext) {
     }
     gl.beginQuery(extension.TIME_ELAPSED_EXT, query);
     try {
-      if (name === "World") drawWithoutPerf(scene, draw);
-      else draw();
+      draw();
     } finally {
       gl.endQuery(extension.TIME_ELAPSED_EXT);
       pending.push({ name, query });

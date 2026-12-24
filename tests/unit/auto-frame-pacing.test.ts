@@ -15,7 +15,7 @@ test.each<[PresetName, number, number, number | undefined]>([
   ["Mobile", 120, 60, 2],
   ["Mobile", 144, 48, 3],
 ])("Auto %s at %i Hz selects %s FPS", (preset, hz, fps, stride) => {
-  const { target } = createAutoFramePacing(preset, hz, 2);
+  const { target } = createAutoFramePacing(preset, hz);
   expect(target.fps).toBe(fps);
   expect(target.stride).toBe(stride);
 });
@@ -58,8 +58,8 @@ test("holds a stable refresh estimate through isolated gaps and relearns a diffe
   expect(cadence.period).toBeCloseTo(1000 / 60);
 });
 
-test("Auto waits for sustained misses, lowers cadence first, then lowers DPR and recovers slowly", () => {
-  const auto = createAutoFramePacing("Desktop", 144, 2);
+test("Auto waits for sustained misses, holds the slowest cadence under load, and recovers slowly", () => {
+  const auto = createAutoFramePacing("Desktop", 144);
   let now = 0;
   function run(duration: number, lateEvery: number) {
     for (let frame = 1, end = now + duration; now < end; frame++) {
@@ -68,36 +68,40 @@ test("Auto waits for sustained misses, lowers cadence first, then lowers DPR and
     }
   }
   run(1300, 90);
-  expect(auto.target).toMatchObject({ fps: 72, dpr: 2 });
+  expect(auto.target.fps).toBe(72);
   run(1300, 4);
-  expect(auto.target).toMatchObject({ fps: 48, dpr: 2 });
-  run(1300, 4);
-  expect(auto.target).toMatchObject({ fps: 48, dpr: 1.7 });
+  expect(auto.target.fps).toBe(48);
+  const slowest = auto.target;
+  run(12_000, 4);
+  expect(auto.target).toBe(slowest);
   run(4000, Infinity);
-  expect(auto.target).toMatchObject({ fps: 48, dpr: 1.7 });
+  expect(auto.target).toBe(slowest);
   run(6000, Infinity);
-  expect(auto.target).toMatchObject({ fps: 48, dpr: 2 });
-  run(10_000, Infinity);
-  expect(auto.target).toMatchObject({ fps: 72, dpr: 2 });
+  expect(auto.target.fps).toBe(72);
 });
 
-test("GPU backlog reduces quality when no slower even desktop rate is in range", () => {
-  const auto = createAutoFramePacing("Desktop", 120, 2);
+test("GPU backlog leaves the target unchanged when no slower even desktop rate is in range", () => {
+  const auto = createAutoFramePacing("Desktop", 120);
+  const target = auto.target;
   for (let i = 0; i < 80; i++) auto.report(i * 1000 / 60, 2, false, i % 8 === 0);
-  expect(auto.target).toMatchObject({ fps: 60, stride: 2, dpr: 1.7 });
+  expect(target).toMatchObject({ fps: 60, stride: 2 });
+  expect(auto.target).toBe(target);
 });
 
-test("sustained overload at 120 Hz uses the mobile pacing range before reducing DPR", () => {
-  const auto = createAutoFramePacing("Mobile", 120, 1.5);
+test("sustained overload at 120 Hz stops at the mobile pacing floor", () => {
+  const auto = createAutoFramePacing("Mobile", 120);
   let now = 0;
-  for (const fps of [40, 30, 30]) {
-    const start = auto.target;
-    while (auto.target === start && now < 5000) {
-      now += 1000 / start.fps;
+  for (const fps of [40, 30]) {
+    for (const end = now + 1300; now < end;) {
+      now += 1000 / auto.target.fps;
       auto.report(now, 40, true, false);
     }
     expect(auto.target.fps).toBe(fps);
-    if (start.fps !== fps) expect(auto.target.dpr).toBe(1.5);
   }
-  expect(auto.target.dpr).toBeLessThan(1.5);
+  const slowest = auto.target;
+  for (let i = 0; i < 300; i++) {
+    now += 1000 / slowest.fps;
+    auto.report(now, 40, true, false);
+  }
+  expect(auto.target).toBe(slowest);
 });

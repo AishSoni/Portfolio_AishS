@@ -52,7 +52,6 @@ export function createPostPasses(targets: ReturnType<typeof createTargets>) {
   }
 
   return {
-    scene,
     tune(cel: CelTuning, glow: BloomTuning) {
       const u = composite.uniforms;
       if (cel !== lastCel) {

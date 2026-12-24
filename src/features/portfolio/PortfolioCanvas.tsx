@@ -1,7 +1,6 @@
 "use client";
 
 import { Canvas, useFrame, useThree, type RootState } from "@react-three/fiber";
-import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { PerspectiveCamera, WebGLRenderer, type WebGLRendererParameters } from "three";
 import { canvasRecoveryTimeoutMs, canvasRendererOptions, canvasStartupTimeoutMs } from "./canvas-constants";
@@ -18,9 +17,6 @@ import type { KioskIntroductionPlayback } from "./sections/kiosk/kiosk-introduct
 
 const diagnostics = process.env.NEXT_PUBLIC_PORTFOLIO_DEV === "1";
 const mobileKioskQuery = "(max-width: 767px)";
-const Inspection = diagnostics
-  ? dynamic(() => import("./dev/PerformanceInspection"), { ssr: false })
-  : null;
 
 function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
   session: PortfolioSession; world: RefObject<HTMLDivElement | null>; attempt: number;
@@ -54,7 +50,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
     let needsValidation = true;
     let hasValidatedFrame = false;
     let compilation: { cel: boolean; baked: boolean; finished: boolean } | undefined;
-    let lastDraw: { settings: typeof session.settings; size: RootState["size"]; dpr: number } | undefined;
+    let lastDraw: { settings: typeof session.settings; size: RootState["size"] } | undefined;
     let lastTravelProgress = rail.progress;
     let travelPending = false;
     let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -139,7 +135,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
         };
       }
       try {
-        if (viewport.dpr !== pacing.dpr) setDpr(pacing.dpr);
+        if (viewport.dpr !== settings.dpr) setDpr(settings.dpr);
         const usingBaked = settings.bakedLighting && loading.prepareLighting(gl);
         if (validating && settings.bakedLighting && loading.initialBaked && !usingBaked) return;
         if (validating && gl.extensions.has("KHR_parallel_shader_compile")) {
@@ -172,7 +168,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
         const { status, loaderCleared, returning } = store.getState();
         if (!loaderCleared && !validating && !warm && !kioskError && !lightingFirstUse &&
           !returning && !observer && !session.benchmarking && !fxAnimated && lastTravelProgress === rail.progress &&
-          lastDraw?.settings === settings && lastDraw.size === size && lastDraw.dpr === pacing.dpr) return;
+          lastDraw?.settings === settings && lastDraw.size === size) return;
         fx?.advance(elapsedMs / 1000, reducedMotion);
         if (loading.lighting) {
           loading.lighting.lampGain.value = settings.bakedLightingTuning.lampGain;
@@ -246,7 +242,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
         advance(now / 1000, !!observer);
         const { counters } = frame;
         if (context.isContextLost()) return;
-        lastDraw = { settings, size, dpr: pacing.dpr };
+        lastDraw = { settings, size };
         if (kioskError) {
           console.error("[Portfolio] Could not prepare the kiosk.", kioskError);
           loading.failed("kiosk-portraits");
@@ -280,7 +276,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
           hasValidatedFrame = true;
           if (diagnostics) console.info(`[Portfolio WebGL #${attempt}] Validated ${
             store.getState().status === "recovering" ? "restored" : "first"
-          } frame.`, { buffer: [context.drawingBufferWidth, context.drawingBufferHeight], dpr: pacing.dpr });
+          } frame.`, { buffer: [context.drawingBufferWidth, context.drawingBufferHeight], dpr: settings.dpr });
           loading.record({ type: "renderer-end", group: "world" });
           loading.ready("world");
           loading.record({ type: "first-view" });
@@ -313,7 +309,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
       } catch (error) {
         console.error(`[Portfolio WebGL #${attempt}] ${validating ? "First frame" : "Render"} failed.`, {
           status: store.getState().status,
-          viewport: [size.width, size.height], dpr: pacing.dpr, cel: settings.cel, bloom: settings.bloom, error,
+          viewport: [size.width, size.height], dpr: settings.dpr, cel: settings.cel, bloom: settings.bloom, error,
         });
         fail("The portfolio could not render. Retry to reopen this view.");
       } finally {
@@ -501,7 +497,7 @@ export default function PortfolioCanvas({
       <Canvas
         aria-label="Portfolio"
         frameloop="never"
-        dpr={1}
+        dpr={session.settings.dpr}
         flat
         gl={createRenderer}
         onCreated={onCreated}
@@ -509,7 +505,6 @@ export default function PortfolioCanvas({
         fallback={<p>This browser does not support HTML canvas.</p>}
       >
         <WorldRuntime session={session} world={world} attempt={attempt} failStartup={failStartup} introduction={introduction} />
-        {Inspection && <Inspection store={session.store} />}
       </Canvas>
     </CanvasErrorBoundary>
   );

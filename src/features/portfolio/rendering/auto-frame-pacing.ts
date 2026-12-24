@@ -1,8 +1,8 @@
-import { autoFpsRange, presetLimits } from "../render-preset-constants";
+import { autoFpsRange } from "../render-preset-constants";
 import type { PresetName } from "../render-presets";
 
 export type FrameTarget = { fps: number; stride?: number };
-export type FramePacing = FrameTarget & { browserHz?: number; dpr: number };
+export type FramePacing = FrameTarget & { browserHz?: number };
 
 // Match nominal rates despite fractional clocks and a small measurement error.
 const nominalTolerance = 0.005;
@@ -16,7 +16,7 @@ export function manualTarget(fps: number, browserHz: number | undefined): FrameT
   return { fps };
 }
 
-function autoLevels(preset: PresetName, browserHz: number | undefined, dpr: number) {
+function autoLevels(preset: PresetName, browserHz: number | undefined) {
   const { min, max } = autoFpsRange[preset];
   const levels: FramePacing[] = [];
   if (browserHz !== undefined) {
@@ -24,22 +24,16 @@ function autoLevels(preset: PresetName, browserHz: number | undefined, dpr: numb
     const last = Math.floor(browserHz / (min * (1 - nominalTolerance)));
     for (let stride = first; stride <= last; stride++) {
       const fps = Math.max(min, Math.min(max, browserHz / stride));
-      levels.push({ fps, stride, browserHz, dpr });
+      levels.push({ fps, stride, browserHz });
     }
   }
-  if (!levels.length) levels.push({ fps: max, browserHz, dpr });
-  const slowest = levels[levels.length - 1];
-  // Reduce pixel work only once the evenly spaced FPS choices are exhausted.
-  while (dpr > presetLimits.dpr.min) {
-    dpr = Math.max(presetLimits.dpr.min, Math.round(dpr * 0.85 * 100) / 100);
-    levels.push({ ...slowest, dpr });
-  }
+  if (!levels.length) levels.push({ fps: max, browserHz });
   return levels;
 }
 
-export function createAutoFramePacing(preset: PresetName, browserHz: number | undefined, dpr: number, startDpr = dpr) {
-  const levels = autoLevels(preset, browserHz, dpr);
-  let index = Math.max(0, levels.findIndex((level) => startDpr < dpr && level.dpr <= startDpr));
+export function createAutoFramePacing(preset: PresetName, browserHz: number | undefined) {
+  const levels = autoLevels(preset, browserHz);
+  let index = 0;
   let windowStart: number | undefined;
   let frames = 0;
   let lateFrames = 0;

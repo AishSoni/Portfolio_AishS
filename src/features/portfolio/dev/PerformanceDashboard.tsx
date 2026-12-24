@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { usePerf } from "r3f-perf";
 import type { WebGLRenderer } from "three";
 import { useStore } from "zustand";
 import type { CameraPreset } from "../camera-presets";
@@ -64,7 +63,6 @@ export default function PerformanceDashboard({ session, loadCapture }: { session
   const [captureMessage, setCaptureMessage] = useState("");
   const status = useStore(session.store, (state) => state.status);
   const lighting = useStore(session.store, (state) => state.bakedLighting);
-  const perf = usePerf((state) => state.log);
   const renderer = useRef<WebGLRenderer>(null);
   const spector = useRef<InstanceType<typeof import("spectorjs").Spector>>(null);
   const runner = useRef<ReturnType<typeof createBenchmark>>(null);
@@ -94,8 +92,8 @@ export default function PerformanceDashboard({ session, loadCapture }: { session
       beforeFrame() {
         timing?.nextFrame();
       },
-      measure(name, scene, draw) {
-        if (timing) timing.measure(name, scene, draw);
+      measure(name, draw) {
+        if (timing) timing.measure(name, draw);
         else draw();
       },
       afterFrame(frame) {
@@ -268,7 +266,6 @@ export default function PerformanceDashboard({ session, loadCapture }: { session
         <dt>Triangles: world / total</dt><dd>{frame ? `${frame.worldTriangles.toLocaleString()} / ${frame.totalTriangles.toLocaleString()}` : "—"}</dd>
         <dt>Peak total draws</dt><dd>{snapshot ? `${snapshot.peak.draws} at ${place(snapshot.peak)}` : "—"}</dd>
         <dt>Geometries / textures</dt><dd>{frame ? `${frame.geometries} / ${frame.textures}` : "—"}</dd>
-        <dt>r3f-perf live FPS</dt><dd>{perf?.fps ? perf.fps.toFixed(1) : "—"}</dd>
       </dl>
       {!!recentSpikes.length && <p>Recent spikes: {recentSpikes.map((sample) =>
         `${sample.ms.toFixed(1)} ms at ${place(sample)}`).join("; ")}</p>}

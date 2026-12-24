@@ -6,7 +6,7 @@ import { drawWorld } from "./passes/world";
 import { createTargets } from "./webgl/targets";
 
 export type PassName = "World" | "Bloom" | "Cel composite" | "Orton Effect" | "Vignette";
-export type MeasurePass = (name: PassName, scene: Scene, draw: () => void) => void;
+export type MeasurePass = (name: PassName, draw: () => void) => void;
 
 export interface RenderCounters {
   worldDraws: number;
@@ -58,7 +58,7 @@ export function createPipeline(gl: WebGLRenderer, aoStrength: { value: number })
       beforeWorld?.();
       const priorDraws = collect ? gl.info.render.calls : 0;
       const priorTriangles = collect ? gl.info.render.triangles : 0;
-      if (measure) measure("World", scene, () => drawWorld(gl, scene, camera, worldTarget));
+      if (measure) measure("World", () => drawWorld(gl, scene, camera, worldTarget));
       else drawWorld(gl, scene, camera, worldTarget);
 
       const worldDraws = collect ? gl.info.render.calls - priorDraws - skyDrawCalls : 0;
@@ -67,21 +67,21 @@ export function createPipeline(gl: WebGLRenderer, aoStrength: { value: number })
         const passes = post;
         passes.tune(settings.celTuning, settings.bloomTuning);
         if (bloom) {
-          if (measure) measure("Bloom", passes.scene, () => passes.bloom(gl, settings.bloomTuning.size));
+          if (measure) measure("Bloom", () => passes.bloom(gl, settings.bloomTuning.size));
           else passes.bloom(gl, settings.bloomTuning.size);
         }
         if (measure) {
-          measure("Cel composite", passes.scene,
+          measure("Cel composite",
             () => passes.composite(gl, camera, buffer.x, buffer.y, bloom, !!orton, !!vignette));
         } else {
           passes.composite(gl, camera, buffer.x, buffer.y, bloom, !!orton, !!vignette);
         }
         if (orton) {
-          if (measure) measure("Orton Effect", passes.scene, () => passes.orton(gl, orton, !!vignette));
+          if (measure) measure("Orton Effect", () => passes.orton(gl, orton, !!vignette));
           else passes.orton(gl, orton, !!vignette);
         }
         if (vignette) {
-          if (measure) measure("Vignette", passes.scene, () => passes.vignette(gl, vignette));
+          if (measure) measure("Vignette", () => passes.vignette(gl, vignette));
           else passes.vignette(gl, vignette);
         }
       }
