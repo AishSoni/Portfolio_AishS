@@ -149,7 +149,11 @@ If restoration does not arrive within a bounded wait or rebuilding fails, report
 
 ## 4. Performance dashboard
 
-Gate the dashboard, shortcuts, and Spector.js integration behind an explicit dev-mode environment flag. When the flag is off or unset, show the public view even locally: no dashboard, shortcut handlers, debug instrumentation, or requests for debug tooling. The production presets still apply.
+Set `DEV_MODE=1` (or `true`) in `.env` to enable the dashboards, profiling, shortcuts, and preset tuning. Spector.js loads only when a developer requests a frame capture. Set `DEV_MODE=0` for the public view, including when running locally: no dashboards, shortcut handlers, debug instrumentation, or requests for dev tooling. Saved graphics, camera, and kiosk presets still apply. Preset writes still require the local development server.
+
+Deploy production with `DEV_MODE=0` and `TEST_MODE=0`. `TEST_MODE` is reserved for explicit test-only exceptions: if a test needs a developer utility with `DEV_MODE` off, gate only that utility behind `TEST_MODE`. It must never enable the full developer UI or change behavior when `DEV_MODE` is on. There are no test-only exceptions currently. With both flags off, no developer utilities load.
+
+Restart the dev server or rebuild after changing `DEV_MODE`; it is fixed at build time. For existing local setups, `NEXT_PUBLIC_PORTFOLIO_DEV=1` is still honored by `next dev` if `DEV_MODE` is unset. Production builds do not use that fallback.
 
 | Readout | What to report |
 | --- | --- |

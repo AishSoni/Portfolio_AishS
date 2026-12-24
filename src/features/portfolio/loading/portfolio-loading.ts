@@ -79,7 +79,7 @@ export class PortfolioLoading extends LoadCoordinator {
     const textures = this.lighting?.textures;
     if (!textures) return false;
     if (this.lightmapUploads === textures.length) return true;
-    if (!this.lightmapUploads) this.record({ type: "renderer-start", group: "baked-lighting" });
+    if (!this.lightmapUploads) this.record?.({ type: "renderer-start", group: "baked-lighting" });
     // No more than two EXR uploads in a frame. Binding the batch is atomic.
     const end = Math.min(this.lightmapUploads + 2, textures.length);
     while (this.lightmapUploads < end) {
@@ -87,7 +87,7 @@ export class PortfolioLoading extends LoadCoordinator {
       this.lightmapUploads++;
     }
     if (this.lightmapUploads !== textures.length) return false;
-    this.record({ type: "renderer-end", group: "baked-lighting" });
+    this.record?.({ type: "renderer-end", group: "baked-lighting" });
     return true;
   }
 
@@ -95,12 +95,12 @@ export class PortfolioLoading extends LoadCoordinator {
     if (!this.portraits || this.status("kiosk-portraits") !== "prepared") return false;
     if (this.portraitUploads === portraitNames.length) return true;
     const asset = portraitNames[this.portraitUploads];
-    this.record({ type: "renderer-start", group: "kiosk-portraits", asset });
+    this.record?.({ type: "renderer-start", group: "kiosk-portraits", asset });
     gl.initTexture(this.portraits[asset]);
     const context = gl.getContext();
     const error = context.getError();
     if (error !== context.NO_ERROR) throw new Error(`Kiosk portrait upload failed (GL 0x${error.toString(16)}).`);
-    this.record({ type: "renderer-end", group: "kiosk-portraits", asset });
+    this.record?.({ type: "renderer-end", group: "kiosk-portraits", asset });
     this.portraitUploads++;
     return this.portraitUploads === portraitNames.length;
   }

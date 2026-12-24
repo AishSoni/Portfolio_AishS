@@ -4,7 +4,6 @@ import { Canvas, useFrame, useThree, type RootState } from "@react-three/fiber";
 import { Component, useCallback, useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { PerspectiveCamera, WebGLRenderer, type WebGLRendererParameters } from "three";
 import { canvasRecoveryTimeoutMs, canvasRendererOptions, canvasStartupTimeoutMs } from "./canvas-constants";
-import { benchmarkMaxSpeed } from "./dev/performance-constants";
 import type { PortfolioSession } from "./session";
 import { connectRailInput } from "./rail/input";
 import { createFrameLoop } from "./rendering/frame-loop";
@@ -15,7 +14,7 @@ import { createGpuBacklogProbe } from "./rendering/webgl/backlog";
 import { createKioskInteraction, type KioskInteraction } from "./sections/kiosk/kiosk-interaction";
 import type { KioskIntroductionPlayback } from "./sections/kiosk/kiosk-introduction";
 
-const diagnostics = process.env.NEXT_PUBLIC_PORTFOLIO_DEV === "1";
+const diagnostics = process.env.PORTFOLIO_DEV_ENABLED === "1";
 const mobileKioskQuery = "(max-width: 767px)";
 
 function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
@@ -180,7 +179,8 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
         if (!validating && worldActive) {
           const { speed, snapMargins } = session.camera;
           if (!rail.stepKiosk(elapsedMs / 1000, reducedMotion)) {
-            rail.step(elapsedMs / 1000, session.benchmarking ? Math.min(speed, benchmarkMaxSpeed) : speed, snapMargins);
+            const speedLimit = session.benchmarkSpeedLimit;
+            rail.step(elapsedMs / 1000, speedLimit === undefined ? speed : Math.min(speed, speedLimit), snapMargins);
           }
         }
         const atKiosk = session.atKiosk;
@@ -205,7 +205,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
         }
         const frame: { counters?: RenderCounters } = {};
         let startedBoot = false;
-        if (validating) loading.record({ type: "renderer-start", group: "world" });
+        if (validating) loading.record?.({ type: "renderer-start", group: "world" });
         renderFrame.current = () => {
           frame.counters = pipeline.render(session.assets.scene, camera, settings, observer?.measure, () => {
             if (warm) {
@@ -277,11 +277,11 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
           if (diagnostics) console.info(`[Portfolio WebGL #${attempt}] Validated ${
             store.getState().status === "recovering" ? "restored" : "first"
           } frame.`, { buffer: [context.drawingBufferWidth, context.drawingBufferHeight], dpr: settings.dpr });
-          loading.record({ type: "renderer-end", group: "world" });
+          loading.record?.({ type: "renderer-end", group: "world" });
           loading.ready("world");
-          loading.record({ type: "first-view" });
+          loading.record?.({ type: "first-view" });
           store.setState({ status: "ready", message: "", section: rail.section });
-          loading.record({ type: "controls-enabled" });
+          loading.record?.({ type: "controls-enabled" });
           if (session.worldSuspended) loop.stop();
         } else if (store.getState().section !== rail.section) {
           store.setState({ section: rail.section });

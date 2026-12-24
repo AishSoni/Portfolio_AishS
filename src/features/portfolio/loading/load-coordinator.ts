@@ -15,7 +15,7 @@ export class LoadCoordinator {
   private readonly listeners = new Set<() => void>();
   private readonly states = new Map<MainGroup, GroupStatus>();
   private version = 0;
-  onEvent?: (event: LoadEvent) => void;
+  record?: (event: LoadEvent) => void;
 
   status(group: MainGroup) {
     return this.states.get(group) ?? "pending";
@@ -34,17 +34,13 @@ export class LoadCoordinator {
     for (const listener of this.listeners) listener();
   }
 
-  record(event: LoadEvent) {
-    this.onEvent?.(event);
-  }
-
   run<T>(group: MainGroup, load: () => Promise<T>): Promise<T> {
     const existing = this.jobs.get(group);
     if (existing) return existing as Promise<T>;
     const retry = this.status(group) === "failed";
     const work = Promise.resolve().then(load).then((value) => {
       this.update(group, "prepared");
-      this.record({ type: "prepared", group });
+      this.record?.({ type: "prepared", group });
       return value;
     }).catch((error: unknown) => {
       this.failed(group);
@@ -52,21 +48,21 @@ export class LoadCoordinator {
     });
     this.jobs.set(group, work);
     this.update(group, "loading");
-    if (retry) this.record({ type: "retry", group });
-    this.record({ type: "requested", group });
+    if (retry) this.record?.({ type: "retry", group });
+    this.record?.({ type: "requested", group });
     return work;
   }
 
   failed(group: MainGroup) {
     this.jobs.delete(group);
     this.update(group, "failed");
-    this.record({ type: "failed", group });
+    this.record?.({ type: "failed", group });
   }
 
   ready(group: MainGroup) {
     if (this.status(group) !== "prepared") return;
     this.update(group, "ready");
-    this.record({ type: "ready", group });
+    this.record?.({ type: "ready", group });
   }
 
   invalidateRenderer() {
@@ -80,11 +76,11 @@ export class LoadCoordinator {
     if (existing) {
       if (!existing.groups.has(group)) {
         existing.groups.add(group);
-        this.record({ type: "request", group, url });
+        this.record?.({ type: "request", group, url });
       }
       return existing.work as Promise<T>;
     }
-    this.record({ type: "request", group, url });
+    this.record?.({ type: "request", group, url });
     const work = Promise.resolve().then(load).catch((error: unknown) => {
       this.requests.delete(url);
       throw error;
@@ -98,9 +94,9 @@ export class LoadCoordinator {
   }
 
   async decode<T>(group: MainGroup, url: string, parse: () => T | Promise<T>) {
-    this.record({ type: "decode-start", group, url });
+    this.record?.({ type: "decode-start", group, url });
     const value = await parse();
-    this.record({ type: "decode-end", group, url });
+    this.record?.({ type: "decode-end", group, url });
     return value;
   }
 }

@@ -77,13 +77,29 @@ test("rejects out-of-range and duplicate FoV keys", () => {
     .toThrow("unique positions");
 });
 
+test.each([
+  ["development", "0", "0"],
+  ["development", "0", "1"],
+  ["production", "1", "0"],
+])("preset writes stay unavailable in %s with developer=%s and test=%s", async (environment, dev, testMode) => {
+  vi.stubEnv("NODE_ENV", environment);
+  vi.stubEnv("PORTFOLIO_DEV_ENABLED", dev);
+  vi.stubEnv("TEST_MODE", testMode);
+  try {
+    const response = await POST(new Request("http://localhost:3000/api/dev/portfolio-presets", { method: "POST" }));
+    expect(response.status).toBe(404);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
 test("the dev save route keeps camera, graphics, and kiosk presets independent", async () => {
   const directory = await mkdtemp(join(tmpdir(), "preset-split-"));
   fixture.cameraPath = join(directory, "camera-preset.json");
   fixture.graphicsPath = join(directory, "graphics-preset.json");
   fixture.kioskPath = join(directory, "kiosk-preset.json");
   vi.stubEnv("NODE_ENV", "development");
-  vi.stubEnv("NEXT_PUBLIC_PORTFOLIO_DEV", "1");
+  vi.stubEnv("PORTFOLIO_DEV_ENABLED", "1");
   const url = "http://localhost:3000/api/dev/portfolio-presets";
   function save(kind: string, name: string, preset: unknown) {
     return POST(new Request(url, {
@@ -162,7 +178,7 @@ test("scene world effects default for older presets and round-trip under attribu
   const directory = await mkdtemp(join(tmpdir(), "graphics-attributes-"));
   fixture.graphicsPath = join(directory, "graphics-preset.json");
   vi.stubEnv("NODE_ENV", "development");
-  vi.stubEnv("NEXT_PUBLIC_PORTFOLIO_DEV", "1");
+  vi.stubEnv("PORTFOLIO_DEV_ENABLED", "1");
   try {
     await writeFile(fixture.graphicsPath, JSON.stringify(presets));
     const response = await POST(new Request("http://localhost:3000/api/dev/portfolio-presets", {

@@ -36,14 +36,14 @@ export function createBenchmark(session: PortfolioSession, publish: (value: Benc
     start(capture: CaptureSettings) {
       if (run || session.store.getState().status !== "ready" || document.hidden || session.worldSuspended) return;
       run = { capture };
-      session.benchmarking = true;
+      session.benchmarkSpeedLimit = benchmarkMaxSpeed;
       session.rail.seek(session.rail.stopProgress("kiosk"));
       publish({ status: "warming" });
     },
     invalidate(reason: string) {
       if (!run) return;
       run = undefined;
-      session.benchmarking = false;
+      session.benchmarkSpeedLimit = undefined;
       session.rail.clearInput();
       publish({ status: "invalid", reason });
     },
@@ -77,7 +77,7 @@ export function createBenchmark(session: PortfolioSession, publish: (value: Benc
       const { intervals } = run;
       const summary = summarizeFrameIntervals(intervals)!;
       run = undefined;
-      session.benchmarking = false;
+      session.benchmarkSpeedLimit = undefined;
       session.rail.seek(contact);
       publish({
         status: "complete",

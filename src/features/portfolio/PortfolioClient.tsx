@@ -15,7 +15,7 @@ import { PortfolioLoading } from "./loading/portfolio-loading";
 import { explicitSectionEntry, resolveSectionEntry } from "./navigation/section-entry";
 import { JourneyHistory } from "./navigation/journey-history";
 import { PortfolioSession } from "./session";
-import { createLoadCapture, selectedLoadingStrategy, takeLoadBenchmark, type LoadCapture } from "./dev/load-benchmark";
+import type { LoadCapture } from "./dev/load-benchmark";
 import { PortfolioLoadingScreen } from "./ui/LoadingScreenHost";
 import StartupFailure from "./ui/StartupFailure";
 import Navbar from "./ui/Navbar";
@@ -30,7 +30,7 @@ import KioskSection from "./sections/KioskSection";
 import { createKioskIntroduction } from "./sections/kiosk/kiosk-introduction";
 import "./ui/portfolio-ui.css";
 
-const dev = process.env.NEXT_PUBLIC_PORTFOLIO_DEV === "1";
+const dev = process.env.PORTFOLIO_DEV_ENABLED === "1";
 const Dashboard = dev
   ? dynamic(() => import("./dev/PerformanceDashboard"), { ssr: false })
   : null;
@@ -70,38 +70,42 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
   useEffect(() => {
     if (session) return;
     let active = true;
-    if (!boot.current) {
-      const start = dev ? performance.now() : 0;
-      const destination = resolveSectionEntry(location.hash);
-      const defaultPreset = matchMedia(mobilePresetQuery).matches ? "Mobile" : "Desktop";
-      const run = dev ? takeLoadBenchmark(destination) : undefined;
-      const preset = run?.preset ?? defaultPreset;
-      const settings = run?.settings ?? loadRenderSettings(presets[preset]);
-      const cameraPreset = run?.cameraPreset ?? defaultPreset;
-      const camera = run?.camera ?? cameraPresets[cameraPreset];
-      const fixtures = dev && process.env.NEXT_PUBLIC_PORTFOLIO_PORTRAIT_FIXTURES === "1";
-      const strategy = dev ? (run?.strategy ?? selectedLoadingStrategy()) : undefined;
-      const loading = new PortfolioLoading(destination, settings.bakedLighting, strategy, fixtures,
-        explicitSectionEntry(location.hash) !== undefined);
-      const capture = dev ? createLoadCapture(loading, store, { start, preset, settings, cameraPreset, camera, fixtures, run }) : undefined;
-      boot.current = {
-        loading,
-        capture,
-        async startSession() {
-          const assets = await loading.loadEntry();
-          return new PortfolioSession(assets, store, presets, cameraPresets, kioskPresets, defaultPreset,
-            loading, preset, settings, camera);
-        },
-      };
-    }
-    const { startSession, capture, loading } = boot.current;
-    setLoading(loading);
-    if (capture) setCapture(capture);
-    startSession().then((started) => {
+    async function startPortfolio() {
+      if (!boot.current) {
+        const start = dev ? performance.now() : 0;
+        const benchmark = dev ? await import("./dev/load-benchmark") : undefined;
+        if (!active) return;
+        const destination = resolveSectionEntry(location.hash);
+        const defaultPreset = matchMedia(mobilePresetQuery).matches ? "Mobile" : "Desktop";
+        const run = benchmark?.takeLoadBenchmark(destination);
+        const preset = run?.preset ?? defaultPreset;
+        const settings = run?.settings ?? loadRenderSettings(presets[preset]);
+        const cameraPreset = run?.cameraPreset ?? defaultPreset;
+        const camera = run?.camera ?? cameraPresets[cameraPreset];
+        const fixtures = dev && process.env.NEXT_PUBLIC_PORTFOLIO_PORTRAIT_FIXTURES === "1";
+        const strategy = run?.strategy ?? benchmark?.selectedLoadingStrategy();
+        const loading = new PortfolioLoading(destination, settings.bakedLighting, strategy, fixtures,
+          explicitSectionEntry(location.hash) !== undefined);
+        const capture = benchmark?.createLoadCapture(loading, store, { start, preset, settings, cameraPreset, camera, fixtures, run });
+        boot.current = {
+          loading,
+          capture,
+          async startSession() {
+            const assets = await loading.loadEntry();
+            return new PortfolioSession(assets, store, presets, cameraPresets, kioskPresets, defaultPreset,
+              loading, preset, settings, camera);
+          },
+        };
+      }
+      const { startSession, capture, loading } = boot.current;
+      setLoading(loading);
+      if (capture) setCapture(capture);
+      const started = await startSession();
       if (!active) return;
       capture?.attach(started);
       setSession(started);
-    }).catch((error: unknown) => {
+    }
+    void startPortfolio().catch((error: unknown) => {
       if (!active) return;
       console.error(error);
       store.setState({ status: "failed", message: "The portfolio could not load. Check your connection and retry." });
@@ -153,8 +157,8 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
     if (!dev) session.journey?.setExitGuard(true);
     if (firstReveal.current) return;
     firstReveal.current = true;
-    session.loading.record({ type: "loader-cleared" });
-    session.loading.record({ type: "revealed" });
+    session.loading.record?.({ type: "loader-cleared" });
+    session.loading.record?.({ type: "revealed" });
     session.loading.loadBackground();
   }, [session, store, replay]);
 

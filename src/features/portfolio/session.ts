@@ -40,7 +40,7 @@ export class PortfolioSession {
   kioskEffect: KioskEffect;
   preset: PresetName;
   observer?: FrameObserver;
-  benchmarking = false;
+  benchmarkSpeedLimit?: number;
   worldSuspended = false;
   syncVisibility?: () => void;
   resetWorldInput?: () => void;
@@ -70,7 +70,7 @@ export class PortfolioSession {
     this.rail = new RailController(assets.rail, loading.destination, (from, to) => {
       const edge = this.rail.stopProgress("kiosk") + kioskCoverageEnd;
       if (from >= edge && to < edge && loading.status("kiosk-portraits") !== "ready") {
-        if (!this.holding) loading.record({ type: "hold-start", group: "kiosk-portraits", position: from });
+        if (!this.holding) loading.record?.({ type: "hold-start", group: "kiosk-portraits", position: from });
         this.holding = true;
         return edge;
       }
@@ -93,6 +93,10 @@ export class PortfolioSession {
 
   get atKiosk() {
     return this.rail.progress < this.rail.stopProgress("kiosk") + kioskCoverageEnd;
+  }
+
+  get benchmarking() {
+    return this.benchmarkSpeedLimit !== undefined;
   }
 
   get acceptsWorldInput() {
@@ -174,7 +178,7 @@ export class PortfolioSession {
   markSwipeReady() {
     if (this.store.getState().swipeReady) return;
     this.store.setState({ swipeReady: true });
-    this.loading.record({ type: "swipe-ready" });
+    this.loading.record?.({ type: "swipe-ready" });
   }
 
   setSettings(settings: RenderSettings, preset = this.preset) {
@@ -203,7 +207,7 @@ export class PortfolioSession {
   releaseHold(position = this.rail.progress) {
     if (!this.holding) return;
     this.holding = false;
-    this.loading.record({ type: "hold-end", group: "kiosk-portraits", position });
+    this.loading.record?.({ type: "hold-end", group: "kiosk-portraits", position });
   }
 
   // A later flat view can keep control even if the retained WebGL world recovers.

@@ -113,7 +113,7 @@ export function createLoadCapture(loading: PortfolioLoading, store: PortfolioSes
     if (!travelStarted || !session) return;
     session.rail.clearInput();
     session.releaseHold();
-    session.benchmarking = false;
+    session.benchmarkSpeedLimit = undefined;
     travelStarted = false;
   }
 
@@ -161,7 +161,7 @@ export function createLoadCapture(loading: PortfolioLoading, store: PortfolioSes
     if (event.type === "revealed" || event.type === "swipe-ready" || event.type === "loader-cleared") updateEntryStatus();
     publish();
   }
-  loading.onEvent = record;
+  loading.record = record;
   const unsubscribe = store.subscribe((value) => {
     if (value.status === "failed") fail(value.message);
   });
@@ -180,7 +180,7 @@ export function createLoadCapture(loading: PortfolioLoading, store: PortfolioSes
     if (!travelStarted) {
       if (!events.some(({ type }) => type === "revealed")) return;
       travelStarted = true;
-      session.benchmarking = true;
+      session.benchmarkSpeedLimit = benchmarkMaxSpeed;
       travelSpeed = Math.min(session.camera.speed, benchmarkMaxSpeed);
       lastPosition = session.rail.progress;
       visits.push({ stop: loading.destination, position: lastPosition, at: performance.now() });
@@ -220,7 +220,7 @@ export function createLoadCapture(loading: PortfolioLoading, store: PortfolioSes
       observer?.disconnect();
       document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener("resize", resize);
-      if (loading.onEvent === record) loading.onEvent = undefined;
+      if (loading.record === record) loading.record = undefined;
     },
     report() {
       const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
