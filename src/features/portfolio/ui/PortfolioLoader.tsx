@@ -6,7 +6,6 @@ import {
   RIBBON_BANDS,
   RIBBON_MIN_LEAD,
   RIBBON_SHOULDER,
-  easeRibbon,
   ribbonFieldEnd,
 } from "./portfolio-ribbons";
 import { startRibbonCanvas } from "./ribbon-canvas-host";
@@ -26,7 +25,11 @@ const TIMING = {
 } as const;
 
 const TIMELINE_GRACE_MS = 800;
-const MAX_PIXEL_RATIO = 2;
+const RIBBON_PIXEL_BUDGET = 1_500_000;
+const SMOOTHSTEP = "cubic-bezier(.333333, 0, .666667, 1)";
+// Two half-duration cubic curves keep the same acceleration as the ribbon easing.
+const HANDOFF_IN = "cubic-bezier(.333333, 0, .666667, 0)";
+const HANDOFF_OUT = "cubic-bezier(.333333, 1, .666667, 1)";
 
 type Phase = "boot" | "intro" | "idle" | "ribbons" | "closing" | "hold" | "handoff" | "done";
 
@@ -47,13 +50,6 @@ interface TargetRect {
   height: number;
 }
 
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
-
-function smooth(value: number) {
-  const t = clamp01(value);
-  return t * t * (3 - 2 * t);
-}
-
 function createLoaderController(root: HTMLElement, notifyFinished: () => void,
   getTarget: () => TargetRect | null): LoaderController {
   const find = <T extends Element>(selector: string) => {
@@ -72,6 +68,7 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void,
 
   const frames = new Set<number>();
   const timeouts = new Set<ReturnType<typeof setTimeout>>();
+  const animations = new Set<Animation>();
   let state: PortfolioLoaderState = { ready: false, direct: false };
   let phase: Phase = "boot";
   let active = true;
@@ -81,7 +78,6 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void,
   let closingTimeout: ReturnType<typeof setTimeout> | undefined;
   let ribbonEpoch = 0;
   let ribbons: ReturnType<typeof startRibbonCanvas> | undefined;
-  let introAnimation: Animation | undefined;
 
   // Clear inline styles left by a previous effect run (React Strict Mode mounts twice).
   root.dataset.phase = "boot";
@@ -120,10 +116,13 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void,
     const shoulder = bounds.height && mark.height
       ? Math.min(0.82, Math.max(0.42, (mark.bottom - bounds.top) / bounds.height + 0.012))
       : RIBBON_SHOULDER;
+    const width = Math.max(1, Math.round(bounds.width || innerWidth || 1));
+    const height = Math.max(1, Math.round(bounds.height || innerHeight || 1));
+    // Keep broad, flat ribbon fills from competing with the WebGL canvas for raster time.
+    const pixelRatio = Math.max(1, Math.min(2, window.devicePixelRatio || 1,
+      Math.sqrt(RIBBON_PIXEL_BUDGET / (width * height))));
     return {
-      width: Math.max(1, Math.round(bounds.width || innerWidth || 1)),
-      height: Math.max(1, Math.round(bounds.height || innerHeight || 1)),
-      pixelRatio: Math.min(MAX_PIXEL_RATIO, Math.max(1, window.devicePixelRatio || 1)),
+      width, height, pixelRatio,
       shoulder,
       colors: RIBBON_BANDS.map((band) => styles.getPropertyValue(`--portfolio-ribbon-${band.slot}`).trim()),
     };
@@ -181,44 +180,40 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void,
 
   // --- Exits ----------------------------------------------------------------
 
-  function runTimeline(duration: number, update: (t: number) => void) {
-    return new Promise<void>((resolve) => {
-      let start: number | undefined;
-      let settled = false;
-      let timeoutId: ReturnType<typeof setTimeout> | undefined;
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        if (timeoutId !== undefined) {
-          clearTimeout(timeoutId);
-          timeouts.delete(timeoutId);
-        }
-        resolve();
-      };
-      const step = (now: number) => {
-        if (settled || !active) return;
-        if (start === undefined) start = now;
-        const t = Math.min(1, (now - start) / duration);
-        update(t);
-        if (t < 1) void nextFrame().then(step);
-        else finish();
-      };
-      void nextFrame().then(step);
-      timeoutId = setTimeout(finish, duration + TIMELINE_GRACE_MS);
-      timeouts.add(timeoutId);
+  async function animate(duration: number, tracks: [HTMLElement, Keyframe[]][], settle: () => void) {
+    const running = tracks.flatMap(([element, keyframes]) => {
+      if (typeof element.animate !== "function") return [];
+      const animation = element.animate(keyframes, { duration, fill: "both" });
+      animations.add(animation);
+      return [animation];
     });
+    if (running.length) {
+      let timeout: ReturnType<typeof setTimeout> | undefined;
+      await Promise.race([
+        Promise.allSettled(running.map((animation) => animation.finished)),
+        new Promise<void>((resolve) => {
+          timeout = setTimeout(resolve, duration + TIMELINE_GRACE_MS);
+          timeouts.add(timeout);
+        }),
+      ]);
+      if (timeout !== undefined) {
+        clearTimeout(timeout);
+        timeouts.delete(timeout);
+      }
+    }
+    if (active) settle();
+    for (const animation of running) {
+      if (animations.delete(animation)) animation.cancel();
+    }
   }
 
   async function fadeAway(duration: number) {
-    await runTimeline(duration, (t) => {
-      const eased = smooth(t);
-      backdrop.style.opacity = (1 - eased).toFixed(3);
-      stack.style.opacity = (1 - eased).toFixed(3);
+    const fade = [{ opacity: 1, easing: SMOOTHSTEP }, { opacity: 0 }];
+    await animate(duration, [[backdrop, fade], [stack, fade]], () => {
+      backdrop.style.opacity = "0";
+      stack.style.opacity = "0";
     });
-    if (!active) return false;
-    backdrop.style.opacity = "0";
-    stack.style.opacity = "0";
-    return true;
+    return active;
   }
 
   async function finishReduced() {
@@ -260,23 +255,27 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void,
     glyph.style.color = "var(--in-site-text-inverse)";
     const duration = shortened ? TIMING.directHandoff : TIMING.handoff;
 
-    await runTimeline(duration, (t) => {
-      const eased = easeRibbon(t);
-      stack.style.transform =
-        `translate(${(dx * eased).toFixed(3)}px, ${(dy * eased).toFixed(3)}px) ` +
-        `scale(${(1 + (scaleX - 1) * eased).toFixed(6)}, ${(1 + (scaleY - 1) * eased).toFixed(6)})`;
-      stack.style.opacity = (1 - 0.2 * eased).toFixed(3);
-      // The keyline is only needed over the ribbons; let it dissolve as the glyph departs.
-      outline.style.opacity = (1 - smooth(clamp01(t / 0.3))).toFixed(3);
+    const transform = (t: number) => `translate(${dx * t}px, ${dy * t}px) ` +
+      `scale(${1 + (scaleX - 1) * t}, ${1 + (scaleY - 1) * t})`;
+    await animate(duration, [
+      [stack, [
+        { transform: transform(0), opacity: 1, easing: HANDOFF_IN },
+        { transform: transform(0.5), opacity: 0.9, easing: HANDOFF_OUT },
+        { transform: transform(1), opacity: 0.8 },
+      ]],
+      [outline, [{ opacity: 1, easing: SMOOTHSTEP }, { opacity: 0, offset: 0.3 }, { opacity: 0 }]],
       // Let the monogram get moving, then fade the stage so it lands over the scene.
-      const fade = smooth(clamp01((t - 0.12) / 0.76));
-      backdrop.style.opacity = (1 - fade).toFixed(3);
+      [backdrop, [
+        { opacity: 1 }, { opacity: 1, offset: 0.12, easing: SMOOTHSTEP },
+        { opacity: 0, offset: 0.88 }, { opacity: 0 },
+      ]],
+    ], () => {
+      stack.style.transform = transform(1);
+      stack.style.opacity = "0.8";
+      outline.style.opacity = "0";
+      backdrop.style.opacity = "0";
     });
     if (!active) return;
-    stack.style.transform = `translate(${dx.toFixed(3)}px, ${dy.toFixed(3)}px) scale(${scaleX.toFixed(6)}, ${scaleY.toFixed(6)})`;
-    stack.style.opacity = "0.8";
-    outline.style.opacity = "0";
-    backdrop.style.opacity = "0";
     phase = "done";
     root.dataset.phase = "done";
     notifyFinished();
@@ -317,24 +316,14 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void,
 
     phase = "intro";
     root.dataset.phase = "intro";
-    if (typeof lift.animate === "function") {
-      introAnimation = lift.animate(
-        [
-          { opacity: 0, transform: "translateY(.16em)" },
-          { opacity: 1, transform: "translateY(0)" },
-        ],
-        { duration: TIMING.intro, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "forwards" },
-      );
-      await introAnimation.finished.catch(() => undefined);
-      if (!active) return;
+    await animate(TIMING.intro, [[lift, [
+      { opacity: 0, transform: "translateY(.16em)", easing: "cubic-bezier(.16, 1, .3, 1)" },
+      { opacity: 1, transform: "translateY(0)" },
+    ]]], () => {
       lift.style.opacity = "1";
       lift.style.transform = "none";
-      introAnimation.cancel();
-      introAnimation = undefined;
-    } else {
-      lift.style.opacity = "1";
-      lift.style.transform = "none";
-    }
+    });
+    if (!active) return;
     await later(TIMING.introHold);
     if (!active) return;
 
@@ -367,8 +356,8 @@ function createLoaderController(root: HTMLElement, notifyFinished: () => void,
     frames.clear();
     for (const id of timeouts) clearTimeout(id);
     timeouts.clear();
-    introAnimation?.cancel();
-    introAnimation = undefined;
+    for (const animation of animations) animation.cancel();
+    animations.clear();
   };
 
   void boot();

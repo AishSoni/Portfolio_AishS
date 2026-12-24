@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { loadingStrategyLabels } from "../loading/loading-presets";
 import type { LoadCapture } from "./load-benchmark";
 import "./performance.css";
@@ -9,6 +9,17 @@ const ms = (value: number | null) => value === null ? "—" : `${value.toFixed(1
 const bytes = (value: number | null) => value === null ? "Unavailable" : `${value.toLocaleString()} B`;
 
 export default function LoadTimeDashboard({ capture }: { capture: LoadCapture }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="perf-panel perf-load perf-dashboard" data-portfolio-dashboard
+      onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>Portfolio load times</summary>
+      {open && <LoadTimeReport capture={capture} />}
+    </details>
+  );
+}
+
+function LoadTimeReport({ capture }: { capture: LoadCapture }) {
   useSyncExternalStore(capture.subscribe, capture.getVersion, capture.getVersion);
   const report = capture.report();
   const { milestones, waterfall, travel } = report;
@@ -25,8 +36,7 @@ export default function LoadTimeDashboard({ capture }: { capture: LoadCapture })
   }
 
   return (
-    <details className="perf-panel perf-load perf-dashboard" data-portfolio-dashboard>
-      <summary>Portfolio load times</summary>
+    <>
       <p>{loadingStrategyLabels[report.strategy]} · {report.destination} · {report.preset} · {report.mode} · {report.status}</p>
       {report.reason && <p role="status">{report.reason}</p>}
       <p>Cache: {report.conditions.cache} · Network: {report.conditions.network} · Portraits: {report.portraits}</p>
@@ -92,6 +102,6 @@ export default function LoadTimeDashboard({ capture }: { capture: LoadCapture })
         </ol>
       </details>
       <div className="perf-actions"><button onClick={exportReport}>Download load report (JSON)</button></div>
-    </details>
+    </>
   );
 }

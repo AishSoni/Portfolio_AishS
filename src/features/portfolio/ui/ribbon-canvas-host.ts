@@ -1,3 +1,4 @@
+import { ribbonSpan } from "./portfolio-ribbons";
 import { animateRibbonCanvas, type RibbonCanvasMessage, type RibbonCanvasSize } from "./ribbon-canvas";
 
 export function startRibbonCanvas(
@@ -12,6 +13,11 @@ export function startRibbonCanvas(
   let animation: ReturnType<typeof animateRibbonCanvas> | undefined;
   let closingAt: number | undefined;
 
+  function fitCanvas() {
+    canvas.style.inlineSize = `${ribbonSpan(size.width, size.height) * 100}%`;
+  }
+  fitCanvas();
+
   function startFallback() {
     if (worker) {
       worker.terminate();
@@ -20,6 +26,7 @@ export function startRibbonCanvas(
       const replacement = document.createElement("canvas");
       canvas.replaceWith(replacement);
       canvas = replacement;
+      fitCanvas();
     }
     const context = canvas.getContext("2d");
     if (!context) return;
@@ -50,6 +57,7 @@ export function startRibbonCanvas(
   return {
     resize(next: RibbonCanvasSize) {
       size = next;
+      fitCanvas();
       worker?.postMessage({ type: "resize", size } satisfies RibbonCanvasMessage);
       animation?.resize(size);
     },

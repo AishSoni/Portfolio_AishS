@@ -238,7 +238,8 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
         {view?.kind === "write-up" && view.contentId && <WriteUpView key={view.contentId}
           id={view.contentId} title={view.title} close={closeView} />}
       </>}
-      {Dashboard && session && <Dashboard session={session} loadCapture={capture} />}
+      {Dashboard && session && (loaderCleared || firstReveal.current || status === "failed") &&
+        <Dashboard session={session} loadCapture={capture} />}
       {LoadDashboard && capture && <LoadDashboard capture={capture} />}
     </main>
   );

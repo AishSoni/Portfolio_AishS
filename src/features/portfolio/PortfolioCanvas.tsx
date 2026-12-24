@@ -160,13 +160,11 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
           }
         }
         const reducedMotion = input.reducedMotion();
-        // Wind, dapples, and petals keep advancing, so the world redraws continuously unless motion is reduced.
-        const fxAnimated = !!fx && !reducedMotion;
-        // While the loader owns input, keep the last composited image for its fade.
-        // Keep advancing texture uploads, but redraw only when something can change.
+        // Hold the first validated image behind the loader, including during its fade.
+        // Continue required uploads and redraw if the prepared scene or viewport changes.
         const { status, loaderCleared, returning } = store.getState();
         if (!loaderCleared && !validating && !warm && !kioskError && !lightingFirstUse &&
-          !returning && !observer && !session.benchmarking && !fxAnimated && lastTravelProgress === rail.progress &&
+          !returning && !session.benchmarking && lastTravelProgress === rail.progress &&
           lastDraw?.settings === settings && lastDraw.size === size) return;
         fx?.advance(elapsedMs / 1000, reducedMotion);
         if (loading.lighting) {

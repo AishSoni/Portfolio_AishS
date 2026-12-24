@@ -1,4 +1,4 @@
-import { ribbonFieldEnd, ribbonLayout, ribbonSegmentsAt, ribbonTopSpread, ribbonXAtY } from "./portfolio-ribbons";
+import { ribbonFieldEnd, ribbonLayout, ribbonSegmentsAt, ribbonSpan, ribbonTopSpread, ribbonXAtY } from "./portfolio-ribbons";
 
 export interface RibbonCanvasSize {
   width: number;
@@ -27,11 +27,13 @@ export function animateRibbonCanvas(
   function resize(next: RibbonCanvasSize) {
     const { width, height, pixelRatio } = next;
     const { canvas } = context;
-    const backingWidth = Math.round(width * pixelRatio);
+    // Keep the same viewport coordinates while rasterizing only the fan's bounds.
+    const span = ribbonSpan(width, height);
+    const backingWidth = Math.round(width * span * pixelRatio);
     const backingHeight = Math.round(height * pixelRatio);
     if (canvas.width !== backingWidth) canvas.width = backingWidth;
     if (canvas.height !== backingHeight) canvas.height = backingHeight;
-    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, -(width * (1 - span) / 2) * pixelRatio, 0);
     if (size.width !== width || size.height !== height) {
       layout = ribbonLayout(width, height);
       topSpread = ribbonTopSpread(width, height);
