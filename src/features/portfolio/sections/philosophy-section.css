@@ -1,0 +1,91 @@
+.philosophy-statement {
+  --philosophy-gutter: clamp(2rem, 7vw, 9rem);
+  --philosophy-measure: 23ch;
+  --philosophy-size: clamp(1.6rem, min(3.05vw, 6.5svh), 3.8rem);
+  --philosophy-first-top: 37%;
+  --philosophy-second-bottom: 16%;
+  --philosophy-travel: 48vw;
+  --philosophy-focus: 7px;
+  --philosophy-enter-time: 820ms;
+  --philosophy-stagger: 145ms;
+  --philosophy-scrim: 78%;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;
+  pointer-events: none;
+  opacity: var(--philosophy-rail-opacity, 1);
+  color: var(--in-site-text-inverse);
+  font: italic 100 var(--philosophy-size) / 1.15 "Philosophy Fraunces", Georgia, serif;
+  text-wrap: balance;
+}
+
+.philosophy-statement[data-covered="true"] {
+  visibility: hidden;
+}
+
+.philosophy-statement > p {
+  --philosophy-offset: calc(-1 * var(--philosophy-travel));
+  position: absolute;
+  top: var(--philosophy-first-top);
+  left: var(--philosophy-gutter);
+  max-inline-size: min(var(--philosophy-measure), 37vw);
+  margin: 0;
+  isolation: isolate;
+  text-shadow: 0 1px 4px var(--in-site-surface-inverse);
+  animation: philosophy-arrive var(--philosophy-enter-time) cubic-bezier(.19, 1, .28, 1) both;
+}
+
+.philosophy-statement > p::before {
+  position: absolute;
+  z-index: -1;
+  inset: -55% -25%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--in-site-surface-inverse) var(--philosophy-scrim), transparent) 25%, transparent 72%);
+  content: "";
+}
+
+.philosophy-statement > p:nth-child(2) {
+  --philosophy-offset: var(--philosophy-travel);
+  inset: auto var(--philosophy-gutter) var(--philosophy-second-bottom) auto;
+  text-align: right;
+  animation-delay: var(--philosophy-stagger);
+}
+
+@keyframes philosophy-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(var(--philosophy-offset));
+    filter: blur(var(--philosophy-focus));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@media (orientation: portrait) {
+  .philosophy-statement {
+    --philosophy-gutter: clamp(1.2rem, 6vw, 3.5rem);
+    --philosophy-measure: 25ch;
+    --philosophy-size: clamp(1.125rem, min(5.9vw, 4.6svh), 2.5rem);
+    --philosophy-travel: 75vw;
+    --philosophy-scrim: 85%;
+    display: grid;
+    align-content: end;
+    gap: clamp(1rem, 3.3svh, 2.5rem);
+    padding: 0 var(--philosophy-gutter) max(9svh, env(safe-area-inset-bottom));
+  }
+
+  .philosophy-statement > p {
+    position: relative;
+    inset: auto;
+    max-inline-size: min(var(--philosophy-measure), 76vw);
+    justify-self: start;
+  }
+
+  .philosophy-statement > p:nth-child(2) {
+    inset: auto;
+    justify-self: end;
+  }
+}

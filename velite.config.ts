@@ -35,5 +35,9 @@ export default defineConfig({
     if (!contact?.fields.prompt?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.fields.email ?? "")) {
       throw new Error("Published contact copy needs a prompt and a valid email address.");
     }
+    const philosophy = data.copy.find((entry) => entry.id === "philosophy");
+    if (!philosophy || !/^(?:<p>[^<]+<\/p>\s*){2}$/.test(philosophy.body)) {
+      throw new Error("Published Philosophy copy needs two plain-text paragraphs.");
+    }
   },
 });

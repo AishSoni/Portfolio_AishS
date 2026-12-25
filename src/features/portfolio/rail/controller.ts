@@ -31,13 +31,14 @@ export class RailController {
   private lastReducedEvent = -Infinity;
   private kioskTarget = 0;
   private kioskAmount = 0;
+  private travelIntent: "section" | "diagnostic" = "section";
   private readonly viewCorner = new Vector3();
   private readonly viewCenter = new Vector3();
   settled = true;
   readonly crossroads: number;
 
   constructor(readonly rail: LoadedRail, entry: StopId = "kiosk",
-    private readonly readyProgress: (from: number, to: number) => number = (_from, to) => to,
+    private readonly readyProgress: (from: number, to: number, jump?: boolean) => number = (_from, to) => to,
   ) {
     this.crossroads = this.stopProgress("crossroads");
     this.progress = this.target = this.stopProgress(entry);
@@ -52,6 +53,8 @@ export class RailController {
   get section() {
     return this.rail.stops.findLast((stop) => stop.u <= this.progress)?.id ?? "kiosk";
   }
+
+  get sectionActivationAllowed() { return this.travelIntent === "section"; }
 
   get kioskCloseup() { return this.kioskTarget === 1 || this.kioskAmount > 0; }
   get kioskTextOnGlass() { return this.kioskTarget === 1; }
@@ -85,9 +88,17 @@ export class RailController {
   }
 
   seek(u: number) {
+    this.travelIntent = "diagnostic";
     this.clearInput();
     this.resetKiosk();
     this.jumpTo(Math.max(0, Math.min(1, u)));
+  }
+
+  seekStop(id: StopId) {
+    this.clearInput();
+    this.resetKiosk();
+    this.travelIntent = "section";
+    this.jumpTo(this.stopProgress(id));
   }
 
   restore(progress: number) {
@@ -98,7 +109,7 @@ export class RailController {
   }
 
   private jumpTo(u: number) {
-    if (this.readyProgress(this.progress, u) === u) {
+    if (this.readyProgress(this.progress, u, true) === u) {
       this.progress = this.target = u;
       this.pendingJump = undefined;
       this.settled = true;
@@ -117,6 +128,7 @@ export class RailController {
     const direction = Math.sign(pixels);
     if (!Number.isFinite(pixels) || direction === 0) return;
     if (direction > 0 && this.progress >= this.crossroads) return;
+    this.travelIntent = "section";
     this.kioskTarget = 0;
     if (reducedMotion) this.kioskAmount = 0;
     if (reducedMotion) {
@@ -191,7 +203,8 @@ export class RailController {
     this.settled = this.progress === nearest;
   }
 
-  driveTo(u: number) {
+  driveTo(u: number, intent: "section" | "diagnostic" = "diagnostic") {
+    this.travelIntent = intent;
     this.clearInput();
     this.resetKiosk();
     this.target = u;

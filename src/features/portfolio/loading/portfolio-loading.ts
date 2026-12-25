@@ -3,7 +3,9 @@ import { portraitNames } from "../media/media-groups";
 import type { EntryStop } from "../navigation/section-entry";
 import { loadPortfolio, loadLightingExport } from "../scene/load-scene";
 import type { bindBakedLighting } from "../scene/baked-lighting";
+import { measureSakuraCanopy } from "../sections/philosophy/sakura-canopy";
 import { planMainGroups, type MainGroup } from "./asset-groups";
+import { fetchAsset, loadJson } from "./asset-requests";
 import { LoadCoordinator } from "./load-coordinator";
 import { loadPortraits } from "./portraits";
 import { defaultLoadingStrategy, type LoadingStrategy } from "./loading-presets";
@@ -12,6 +14,7 @@ export class PortfolioLoading extends LoadCoordinator {
   readonly groups;
   portraits?: Awaited<ReturnType<typeof loadPortraits>>;
   lighting?: ReturnType<typeof bindBakedLighting>;
+  philosophy?: { statement: { title: string; html: string }; canopy: ReturnType<typeof measureSakuraCanopy> };
   private portraitUploads = 0;
   private lightmapUploads = 0;
   get requiresSwipeReady() { return this.destination === "kiosk"; }
@@ -46,9 +49,29 @@ export class PortfolioLoading extends LoadCoordinator {
     });
   }
 
+  requestPhilosophy() {
+    const group = "philosophy";
+    return this.run(group, async () => {
+      const fontUrl = "/fonts/fraunces-light-italic.woff2";
+      const [statement, canopy] = await Promise.all([
+        loadJson<{ title: string; html: string }>(this, group, "/api/philosophy"),
+        this.world().then((world) => measureSakuraCanopy(world.sakuraBlossoms)),
+        this.asset(group, fontUrl, async () => {
+          const buffer = await (await fetchAsset(fontUrl)).arrayBuffer();
+          await this.decode(group, fontUrl, async () => {
+            const face = await new FontFace("Philosophy Fraunces", buffer, { style: "italic", weight: "100" }).load();
+            document.fonts.add(face);
+          });
+        }),
+      ]);
+      return this.philosophy = { statement, canopy };
+    });
+  }
+
   private request(group: MainGroup) {
     if (group === "baked-lighting") return this.requestLighting();
     if (group === "kiosk-portraits") return this.requestPortraits();
+    if (group === "philosophy") return this.requestPhilosophy();
     return this.world();
   }
 

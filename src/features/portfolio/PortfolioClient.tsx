@@ -27,6 +27,7 @@ import WorldCursor from "./ui/WorldCursor";
 import TravelLoadStatus from "./ui/TravelLoadStatus";
 import RecoveryStatus from "./ui/RecoveryStatus";
 import KioskSection from "./sections/KioskSection";
+import PhilosophySection from "./sections/PhilosophySection";
 import { createKioskIntroduction } from "./sections/kiosk/kiosk-introduction";
 import "./ui/portfolio-ui.css";
 
@@ -50,7 +51,7 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
   const [introduction] = useState(() => createKioskIntroduction(copy.kiosk));
   const {
     status, message, section, contextVersion, loaderCleared, swipeReady, confirmation, resume, view, returning,
-    kioskActive, kioskTextOnGlass, kioskScrollLocked, kioskVerticalHold,
+    kioskActive, kioskTextOnGlass, kioskScrollLocked, kioskVerticalHold, philosophyVisit,
   } = useStore(store);
   const [session, setSession] = useState<PortfolioSession>();
   const [loading, setLoading] = useState<PortfolioLoading>();
@@ -187,12 +188,17 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
   const retry = () => {
     canvasRetries.current = 0;
     store.setState({ status: "loading", message: "Loading the portfolio…", loaderCleared: false });
-    if (session?.atKiosk && session.loading.status("kiosk-portraits") === "failed") {
-      void session.loading.requestPortraits().then(() => {
+    const request = session?.atKiosk && session.loading.status("kiosk-portraits") === "failed"
+      ? session.loading.requestPortraits()
+      : session?.loading.destination === "philosophy" && session.loading.status("philosophy") === "failed"
+        ? session.loading.requestPhilosophy()
+        : undefined;
+    if (request) {
+      void request.then(() => {
         setAttempt((value) => value + 1);
       }).catch((error: unknown) => {
         console.error(error);
-        store.setState({ status: "failed", message: "The kiosk portraits could not load. Retry to open the portfolio." });
+        store.setState({ status: "failed", message: "The destination could not load. Retry to open the portfolio." });
       });
       return;
     }
@@ -201,6 +207,7 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
 
   const visible = status === "ready" && loaderCleared;
   const worldActive = visible && !confirmation && !resume && !view && !returning;
+  const philosophy = session?.loading.philosophy?.statement;
   const closeView = () => session?.journey?.close();
   return (
     <main className={devMenusHidden ? "portfolio dev-menus-hidden" : "portfolio"}>
@@ -214,6 +221,9 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
       {worldActive && swipeReady && kioskActive && session && (
         <KioskSection introduction={introduction} session={session} textOnGlass={kioskTextOnGlass}
           locked={kioskScrollLocked} verticalHold={kioskVerticalHold} />
+      )}
+      {philosophyVisit !== null && philosophy && session && (
+        <PhilosophySection key={philosophyVisit} session={session} visible={worldActive} {...philosophy} />
       )}
       {status === "failed" && <StartupFailure message={message} email={copy.email} retry={retry} />}
       {status === "recovering" && loaderCleared && !view && !resume && <RecoveryStatus message={message} />}

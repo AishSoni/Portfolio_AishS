@@ -172,7 +172,7 @@ export function createLoadCapture(loading: PortfolioLoading, store: PortfolioSes
   function driveToNextStop() {
     if (!session) return;
     const stop = itinerary[leg];
-    if (stop) session.rail.driveTo(session.rail.stopProgress(stop));
+    if (stop) session.rail.driveTo(session.rail.stopProgress(stop), "section");
   }
 
   function frame() {

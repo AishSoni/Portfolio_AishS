@@ -3,6 +3,7 @@ import type { CameraPreset, CameraPresets } from "./camera-presets";
 import type { KioskEffect, KioskPresets } from "./kiosk-presets";
 import type { PortfolioStore, PortfolioView } from "./portfolio-store";
 import type { PortfolioLoading } from "./loading/portfolio-loading";
+import type { MainGroup } from "./loading/asset-groups";
 import type { JourneyHistory } from "./navigation/journey-history";
 import type { CursorTarget } from "./ui/WorldCursor";
 import { RailController } from "./rail/controller";
@@ -12,6 +13,7 @@ import { loadRenderSettings, type PresetName, type RenderPresets, type RenderSet
 import type { FramePacing } from "./rendering/auto-frame-pacing";
 import type { MeasurePass, RenderCounters } from "./rendering/pipeline";
 import type { PortfolioAssets } from "./scene/load-scene";
+import { philosophyFadeEnd } from "./sections/philosophy/presentation";
 
 const kioskCoverageEnd = defaultRailSnapMargins.kiosk.after;
 
@@ -46,6 +48,8 @@ export class PortfolioSession {
   resetWorldInput?: () => void;
   discardRailGesture?: () => void;
   setKioskVerticalHold?: (hold: number) => void;
+  syncPhilosophyPresentation?: (progress: number) => void;
+  clearPhilosophyLeaves?: () => void;
   journey?: JourneyHistory;
   onContactBypass?: () => void;
   replayLoader?: () => boolean;
@@ -57,7 +61,9 @@ export class PortfolioSession {
     interrupt: (reason: string) => void;
     fail: (reason: string) => void;
   };
-  private holding = false;
+  private holding?: MainGroup;
+  private philosophyVisit = 0;
+  private philosophyDeparted = true;
   private returningFromResume = false;
 
   constructor(
@@ -67,14 +73,24 @@ export class PortfolioSession {
     readonly loading: PortfolioLoading, preset: PresetName = defaultPreset,
     settings = loadRenderSettings(presets[preset]), camera = cameraPresets[preset],
   ) {
-    this.rail = new RailController(assets.rail, loading.destination, (from, to) => {
+    this.rail = new RailController(assets.rail, loading.destination, (from, to, jump) => {
       const edge = this.rail.stopProgress("kiosk") + kioskCoverageEnd;
       if (from >= edge && to < edge && loading.status("kiosk-portraits") !== "ready") {
-        if (!this.holding) loading.record?.({ type: "hold-start", group: "kiosk-portraits", position: from });
-        this.holding = true;
+        this.holdGroup("kiosk-portraits", from);
         return edge;
       }
-      if (to > from) this.releaseHold(from);
+      const philosophy = this.rail.stopProgress("philosophy");
+      if (this.rail.sectionActivationAllowed && (!jump || to === philosophy) &&
+          loading.status("philosophy") !== "ready") {
+        const { before, after } = defaultRailSnapMargins.philosophy;
+        const low = philosophy - before;
+        const high = philosophy + after;
+        if ((from < philosophy && to > from && to > low) || (from > philosophy && to < from && to < high)) {
+          this.holdGroup("philosophy", from);
+          return to > from ? Math.max(from, low) : Math.min(from, high);
+        }
+      }
+      this.releaseHold(from);
       return to;
     });
     this.preset = preset;
@@ -123,7 +139,37 @@ export class PortfolioSession {
   confirmContact(confirmed: boolean) {
     if (this.store.getState().confirmation !== "contact") return;
     this.store.setState({ confirmation: null });
-    if (confirmed) this.onContactBypass?.();
+    if (confirmed && this.onContactBypass) {
+      this.clearPhilosophy();
+      this.onContactBypass();
+    }
+  }
+
+  private clearPhilosophy() {
+    this.philosophyDeparted = true;
+    if (this.store.getState().philosophyVisit !== null) this.store.setState({ philosophyVisit: null });
+    this.clearPhilosophyLeaves?.();
+  }
+
+  /** Keeps the statement over the forward climb after the canopy stops emitting. */
+  stepPhilosophy(canActivate: boolean) {
+    const { progress, settled, sectionActivationAllowed } = this.rail;
+    if (!sectionActivationAllowed) {
+      this.clearPhilosophy();
+      return false;
+    }
+    const stop = this.rail.stopProgress("philosophy");
+    const atStop = progress === stop;
+    if (!atStop) this.philosophyDeparted = true;
+    if (atStop && settled && canActivate && this.philosophyDeparted && this.loading.status("philosophy") === "ready") {
+      this.philosophyDeparted = false;
+      this.store.setState({ philosophyVisit: ++this.philosophyVisit });
+    }
+    if (this.store.getState().philosophyVisit !== null) {
+      if (progress < stop || progress >= philosophyFadeEnd) this.store.setState({ philosophyVisit: null });
+      else this.syncPhilosophyPresentation?.(progress);
+    }
+    return atStop && !this.philosophyDeparted && this.loading.status("philosophy") === "ready";
   }
 
   openResume(mobile: boolean) {
@@ -204,10 +250,18 @@ export class PortfolioSession {
     });
   }
 
-  releaseHold(position = this.rail.progress) {
+  private holdGroup(group: MainGroup, position: number) {
+    if (this.holding === group) return;
+    this.releaseHold(position);
+    this.holding = group;
+    this.loading.record?.({ type: "hold-start", group, position });
+  }
+
+  releaseHold(position = this.rail.progress, group = this.holding) {
+    if (group !== this.holding) return;
     if (!this.holding) return;
-    this.holding = false;
-    this.loading.record?.({ type: "hold-end", group: "kiosk-portraits", position });
+    this.loading.record?.({ type: "hold-end", group: this.holding, position });
+    this.holding = undefined;
   }
 
   // A later flat view can keep control even if the retained WebGL world recovers.

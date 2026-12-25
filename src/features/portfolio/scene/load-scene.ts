@@ -103,7 +103,8 @@ export async function loadPortfolio(load: LoadCoordinator) {
   const petals = createAirPetals(scene, worldFx);
   const aoStrength = prepareForeground(foliageRoots, worldFx);
   prepareSurface(kiosk.display, aoStrength);
-  return { scene, rail, bindings, aoStrength, foreground, kiosk, worldFx, glass, petals };
+  const sakuraBlossoms = index.names.get("Sakura GLB / Blossom cards.001");
+  return { scene, rail, bindings, aoStrength, foreground, kiosk, worldFx, glass, petals, sakuraBlossoms };
 }
 
 export type PortfolioAssets = Awaited<ReturnType<typeof loadPortfolio>>;

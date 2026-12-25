@@ -26,6 +26,7 @@ export interface PortfolioState {
   kioskScrollLocked: boolean;
   kioskVerticalHold: number;
   kioskSolarpunk: boolean;
+  philosophyVisit: number | null;
   selection: string | null;
   view: PortfolioView | null;
   returnSnapshot: ReturnSnapshot | null;
@@ -48,6 +49,7 @@ export function createPortfolioStore() {
     kioskScrollLocked: false,
     kioskVerticalHold: 0.5,
     kioskSolarpunk: false,
+    philosophyVisit: null,
     selection: null,
     view: null,
     returnSnapshot: null,

@@ -2,7 +2,7 @@
 
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { Box3, Mesh, MeshBasicMaterial, Object3D, Quaternion, Scene, Texture, Vector3 } from "three";
+import { Box3, BoxGeometry, Mesh, MeshBasicMaterial, Object3D, Quaternion, Scene, Texture, Vector3 } from "three";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import savedCameraPresets from "../../config/camera-preset.json";
 import savedPresets from "../../config/graphics-preset.json";
@@ -16,6 +16,7 @@ import { JourneyHistory } from "../../src/features/portfolio/navigation/journey-
 import { loadPortfolio } from "../../src/features/portfolio/scene/load-scene";
 import { createWorldFx } from "../../src/features/portfolio/scene/world-fx";
 import { PortfolioSession } from "../../src/features/portfolio/session";
+import { philosophyFadeEnd, philosophyStatementOpacity } from "../../src/features/portfolio/sections/philosophy/presentation";
 import { parseCameraPreset } from "../../src/server/camera-presets";
 import { parseRenderPreset } from "../../src/server/portfolio-presets";
 
@@ -24,6 +25,7 @@ vi.mock("../../src/features/portfolio/scene/load-scene", () => ({ loadPortfolio:
 vi.mock("../../src/features/portfolio/rendering/pipeline", () => ({ createPipeline: vi.fn() }));
 vi.mock("../../src/features/portfolio/rendering/passes/kiosk-display", () => ({ createKioskDisplay: vi.fn() }));
 vi.mock("../../src/features/portfolio/loading/portraits", () => ({ loadPortraits: vi.fn() }));
+vi.mock("../../src/features/portfolio/sections/philosophy/sakura-leaves", () => ({ createSakuraLeaves: vi.fn() }));
 
 const presets = {
   Desktop: parseRenderPreset({
@@ -70,10 +72,12 @@ beforeEach(() => {
       knob: { object: new Object3D(), rest: new Quaternion(), axis: new Vector3(0, 0, 1) },
     },
     rail: { near: 0.1, far: 100, length: 1, track: [],
-      stops: [{ id: "kiosk", u: 0, frame: 0 }, { id: "crossroads", u: 1, frame: 1 }] },
+      stops: [{ id: "kiosk", u: 0, frame: 0 }, { id: "philosophy", u: 0.05, frame: 97 },
+        { id: "crossroads", u: 1, frame: 1 }] },
     worldFx: createWorldFx(),
     glass: { dispose() {} } as never,
     petals: { dispose() {} } as never,
+    sakuraBlossoms: new Mesh(new BoxGeometry(2, 3, 2)),
   });
   container = document.createElement("div");
   document.body.append(container);
@@ -180,6 +184,43 @@ it("clears travel before Contact and issues the bypass only once on confirmation
   expect(session.rail.progress).toBe(0.42);
 });
 
+it("activates the Philosophy stop after readiness, holds text over the climb, and replays on return", async () => {
+  const session = await readySession();
+  const { rail, loading, store } = session;
+  rail.seekStop("philosophy");
+  expect(rail.settled).toBe(false);
+  expect(session.stepPhilosophy(true)).toBe(false);
+  await loading.run("philosophy", async () => {});
+  loading.ready("philosophy");
+  rail.step(1, 1);
+  expect(session.stepPhilosophy(true)).toBe(true);
+  expect(store.getState().philosophyVisit).toBe(1);
+
+  const opacity = vi.fn(philosophyStatementOpacity);
+  session.syncPhilosophyPresentation = opacity;
+  rail.driveTo(0.3, "section");
+  rail.step(1, 1);
+  expect(session.stepPhilosophy(true)).toBe(false);
+  expect(store.getState().philosophyVisit).toBe(1);
+  expect(opacity).toHaveLastReturnedWith(expect.closeTo(0.417, 2));
+  rail.driveTo(philosophyFadeEnd, "section");
+  rail.step(1, 1);
+  session.stepPhilosophy(true);
+  expect(store.getState().philosophyVisit).toBeNull();
+
+  const clear = vi.fn();
+  session.clearPhilosophyLeaves = clear;
+  rail.seek(rail.stopProgress("philosophy"));
+  expect(session.stepPhilosophy(true)).toBe(false);
+  expect(clear).toHaveBeenCalledOnce();
+  rail.scroll(20, false, 0, 1);
+  rail.step(1, 1);
+  rail.scroll(-20, false, 100, 1);
+  for (let i = 0; i < 20; i++) rail.step(0.1, 1);
+  expect(session.stepPhilosophy(true)).toBe(true);
+  expect(store.getState().philosophyVisit).toBe(2);
+});
+
 it("suspends rendering ownership and keeps the flat view until an exact origin is rendered again", async () => {
   const session = await readySession();
   const journey = new JourneyHistory();
@@ -200,7 +241,7 @@ it("suspends rendering ownership and keeps the flat view until an exact origin i
     expect(sync).toHaveLastReturnedWith(false);
     expect(session.rail.progress).toBe(0.42);
     expect(session.store.getState()).toMatchObject({
-      section: "kiosk", selection: "origin-object", view: { kind: "resume" }, returning: true,
+      section: "philosophy", selection: "origin-object", view: { kind: "resume" }, returning: true,
     });
     expect(window.location.href).toBe(url);
     expect(session.acceptsWorldInput).toBe(false);

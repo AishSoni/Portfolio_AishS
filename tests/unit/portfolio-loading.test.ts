@@ -7,14 +7,14 @@ import { entryStops, resolveSectionEntry } from "../../src/features/portfolio/na
 
 afterEach(() => vi.unstubAllGlobals());
 
-it("loads all installed scenery before entry and schedules kiosk portraits separately from other entry views", () => {
+it("loads shared scenery and only the selected destination's interaction group before entry", () => {
   for (const strategy of ["staged", "eager"] as const) {
     for (const stop of entryStops) {
       expect(resolveSectionEntry(`#${stop}`)).toBe(stop);
       const groups = planMainGroups(stop, strategy, true);
-      expect(groups.entry).toEqual(stop === "kiosk" ? ["world", "baked-lighting", "kiosk-portraits"] :
-        ["world", "baked-lighting"]);
-      expect(groups.background).toEqual(stop === "kiosk" ? [] : ["kiosk-portraits"]);
+      const selected = stop === "kiosk" ? ["kiosk-portraits"] : stop === "philosophy" ? ["philosophy"] : [];
+      expect(groups.entry).toEqual(["world", "baked-lighting", ...selected]);
+      expect(groups.background).toEqual(["kiosk-portraits", "philosophy"].filter((group) => !selected.includes(group)));
       expect(groups.required).not.toContain("gallery");
     }
   }
@@ -96,10 +96,12 @@ it("requires the actual swipe and loader signals and uses wall-clock marks for o
     { type: "controls-enabled", at: 102 },
     { type: "revealed", at: 105 },
   ];
-  expect(summarizeLoad(events, "kiosk", required)).toMatchObject({ hero: null, requiredAssetsReady: 100 });
+  expect(summarizeLoad(events, "kiosk", required)).toMatchObject({ hero: null, requiredAssetsReady: null });
   expect(summarizeLoad(events, "experience", required)).toMatchObject({ hero: null, direct: 105 });
   events.push({ type: "swipe-ready", at: 115 }, { type: "loader-cleared", at: 130 });
-  expect(summarizeLoad(events, "kiosk", required)).toMatchObject({ hero: 130, pending: [] });
+  expect(summarizeLoad(events, "kiosk", required)).toMatchObject({ hero: 130, pending: ["philosophy"] });
+  events.push({ type: "ready", group: "philosophy", at: 155 });
+  expect(summarizeLoad(events, "kiosk", required)).toMatchObject({ hero: 130, requiredAssetsReady: 155, pending: [] });
 });
 
 it("attributes a shared transfer once and preserves unavailable cross-origin fields", () => {

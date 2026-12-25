@@ -22,6 +22,11 @@ export function getPublishedWriteUp(id: string): PublishedEntry | undefined {
   return entry && { id: entry.id, title: entry.title, html: entry.body };
 }
 
+export function getPublishedPhilosophy() {
+  const entry = copy.find((entry) => entry.id === "philosophy");
+  return entry && { title: entry.title, html: entry.body };
+}
+
 export function getPortfolioCopy(): PortfolioCopy {
   const contact = copy.find((entry) => entry.id === "contact");
   if (!contact) throw new Error("Published contact copy is missing.");

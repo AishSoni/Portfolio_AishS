@@ -13,6 +13,7 @@ import { createKioskDisplay, type KioskDisplay } from "./rendering/passes/kiosk-
 import { createGpuBacklogProbe } from "./rendering/webgl/backlog";
 import { createKioskInteraction, type KioskInteraction } from "./sections/kiosk/kiosk-interaction";
 import type { KioskIntroductionPlayback } from "./sections/kiosk/kiosk-introduction";
+import { createSakuraLeaves } from "./sections/philosophy/sakura-leaves";
 
 const diagnostics = process.env.PORTFOLIO_DEV_ENABLED === "1";
 const mobileKioskQuery = "(max-width: 767px)";
@@ -41,6 +42,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
     store.setState({ swipeReady: false });
     let display: KioskDisplay | undefined;
     let kiosk: KioskInteraction | undefined;
+    let leaves: ReturnType<typeof createSakuraLeaves> | undefined;
     let bootSeen = kioskBootSeenInSession();
     let wasAtKiosk = session.atKiosk;
     let pipeline = createPipeline(gl, session.assets.aoStrength);
@@ -69,6 +71,11 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
       kiosk = undefined;
       display?.dispose();
       display = undefined;
+    }
+
+    function disposePhilosophy() {
+      leaves?.dispose();
+      leaves = undefined;
     }
 
     function warmKiosk(copyMix: number) {
@@ -120,9 +127,10 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
       const start = observer ? performance.now() : 0;
       const validating = needsValidation;
       const preparingKiosk = !display && loading.status("kiosk-portraits") === "prepared";
+      const preparingPhilosophy = loading.status("philosophy") === "prepared";
       let shaderError = false;
       const original = gl.debug.onShaderError;
-      if (validating || preparingKiosk) {
+      if (validating || preparingKiosk || preparingPhilosophy) {
         gl.debug.onShaderError = (...args) => {
           shaderError = true;
           if (original) original(...args);
@@ -137,6 +145,16 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
         if (viewport.dpr !== settings.dpr) setDpr(settings.dpr);
         const usingBaked = settings.bakedLighting && loading.prepareLighting(gl);
         if (validating && settings.bakedLighting && loading.initialBaked && !usingBaked) return;
+        let philosophyError: unknown;
+        if (preparingPhilosophy && !leaves) {
+          try {
+            if (!loading.philosophy) throw new Error("Missing prepared Philosophy assets.");
+            loading.record?.({ type: "renderer-start", group: "philosophy" });
+            leaves = createSakuraLeaves(session.assets.scene, loading.philosophy.canopy);
+          } catch (error) {
+            philosophyError = error;
+          }
+        }
         if (validating && gl.extensions.has("KHR_parallel_shader_compile")) {
           if (compilation?.cel !== settings.cel || compilation.baked !== usingBaked) {
             loading.lighting?.apply(usingBaked);
@@ -163,7 +181,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
         // Hold the first validated image behind the loader, including during its fade.
         // Continue required uploads and redraw if the prepared scene or viewport changes.
         const { status, loaderCleared, returning } = store.getState();
-        if (!loaderCleared && !validating && !warm && !kioskError && !lightingFirstUse &&
+        if (!loaderCleared && !validating && !warm && !kioskError && !lightingFirstUse && !preparingPhilosophy &&
           !returning && !session.benchmarking && lastTravelProgress === rail.progress &&
           lastDraw?.settings === settings && lastDraw.size === size) return;
         fx?.advance(elapsedMs / 1000, reducedMotion);
@@ -180,6 +198,10 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
             const speedLimit = session.benchmarkSpeedLimit;
             rail.step(elapsedMs / 1000, speedLimit === undefined ? speed : Math.min(speed, speedLimit), snapMargins);
           }
+        }
+        if (!validating && !preparingPhilosophy) {
+          const emitting = session.stepPhilosophy(worldActive);
+          leaves?.step(elapsedMs / 1000, emitting);
         }
         const atKiosk = session.atKiosk;
         const leftKiosk = wasAtKiosk && !atKiosk;
@@ -249,10 +271,30 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
             return;
           }
         }
-        if (validating || lightingFirstUse || warm) {
+        if (validating || lightingFirstUse || warm || preparingPhilosophy) {
           const error = context.getError();
           if (shaderError || error !== context.NO_ERROR) {
-            throw new Error(`Frame validation failed (${shaderError ? "shader error, " : ""}GL 0x${error.toString(16)}).`);
+            const validationError = new Error(
+              `Frame validation failed (${shaderError ? "shader error, " : ""}GL 0x${error.toString(16)}).`,
+            );
+            if (!validating && !lightingFirstUse && !warm && preparingPhilosophy) philosophyError ??= validationError;
+            else throw validationError;
+          }
+        }
+        if (preparingPhilosophy) {
+          if (philosophyError) {
+            console.error("[Portfolio] Could not prepare Philosophy.", philosophyError);
+            disposePhilosophy();
+            loading.failed("philosophy");
+            if (loading.destination === "philosophy" && !loaderCleared) {
+              fail("Philosophy could not be prepared. Retry to open the portfolio.");
+              return;
+            }
+          } else {
+            leaves?.clear();
+            loading.record?.({ type: "renderer-end", group: "philosophy" });
+            loading.ready("philosophy");
+            session.releaseHold(rail.progress, "philosophy");
           }
         }
         if (startedBoot) {
@@ -266,7 +308,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
         if (warm && display && kiosk) {
           loading.ready("kiosk-portraits");
           session.markSwipeReady();
-          session.releaseHold();
+          session.releaseHold(rail.progress, "kiosk-portraits");
         }
         if (validating) {
           if (store.getState().status === "recovering" && atKiosk && !display) return;
@@ -345,6 +387,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
       disconnect?.();
       disconnect = connected = undefined;
       disposeKiosk();
+      disposePhilosophy();
       pipeline.dispose();
       store.setState(({ contextVersion }) => ({
         status: "recovering", message: "Restoring the portfolio…", contextVersion: contextVersion + 1,
@@ -372,6 +415,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
     session.discardRailGesture = input.discardRailGesture;
     session.readHitTarget = () => kiosk?.cursor() ?? null;
     session.setKioskVerticalHold = (hold) => kiosk?.setHold(hold);
+    session.clearPhilosophyLeaves = () => leaves?.clear();
     session.replayKioskBoot = () => {
       if (!display || !session.atKiosk) return false;
       display.beginBoot(input.reducedMotion(), true);
@@ -388,6 +432,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
       disconnect?.();
       input.dispose();
       disposeKiosk();
+      disposePhilosophy();
       pipeline.dispose();
       fx?.reset();
       session.syncVisibility = undefined;
@@ -395,6 +440,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
       session.discardRailGesture = undefined;
       session.readHitTarget = undefined;
       session.setKioskVerticalHold = undefined;
+      session.clearPhilosophyLeaves = undefined;
       session.replayKioskBoot = undefined;
       document.removeEventListener("visibilitychange", syncVisibility);
       canvas.removeEventListener("webglcontextlost", lost);
