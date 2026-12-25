@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "sourceScene": "Main",
   "sourceFrame": 1,
-  "sourceBlendSha256": "61d6dc82510cb931523d42420aa76b691e8541afc8eb12dd29f0a0df7e251672",
+  "sourceBlendSha256": "34b96a1235777cc6f77b46b677d5aebd2589e0c57cb82dfb3bec3b987e5a39a9",
   "receiverModels": [
     "models/courtyard.glb",
     "models/courtyard-sakura.glb"
@@ -47,8 +47,8 @@
       "Daylight / warm floor-and-canopy bounce.001"
     ]
   },
-  "receiverNodes": 249,
-  "receiverPrimitives": 338,
+  "receiverNodes": 244,
+  "receiverPrimitives": 333,
   "zones": {
     "entry": {
       "label": "Entry and canopy",
@@ -108,22 +108,23 @@
     "bakeSunAngleRadians": 0.001745329238474369
   },
   "exportProcessing": {
-    "sourceResolution": 1024,
-    "filter": "linear 2x2 box",
-    "geometryAndUVsUnchanged": true
+    "sourceResolution": 512,
+    "filter": "Baked directly in final exported UV space; no resample",
+    "reverseFaceGeometryAndUVsUnchanged": true,
+    "casterObjects": 280
   },
   "reverseFaceBake": {
     "zone": "stair-rotor-reverse",
-    "sourceBlendSha256": "31cf2c3499ebda8b607529504fe34698b5e9380567a79c06a9f81aa4f6e69d09",
+    "sourceBlendSha256": "34b96a1235777cc6f77b46b677d5aebd2589e0c57cb82dfb3bec3b987e5a39a9",
     "baseCourtyardSha256": "a805fffbe10601809642d4ce0c9344c71046d831f83e24e6d46e49af5415ec6a",
     "bake": {
       "engine": "Cycles",
       "device": "OPTIX",
       "samples": 128,
-      "resolution": 512,
-      "sourceFrame": 1,
       "authoredSunAngleRadians": 0.019198622554540634,
-      "bakeSunAngleRadians": 0.001745329238474369
+      "bakeSunAngleRadians": 0.001745329238474369,
+      "resolution": 512,
+      "sourceFrame": 1
     },
     "primitives": [
       {
@@ -163,10 +164,10 @@
         "engine": "Cycles",
         "device": "OPTIX",
         "samples": 128,
-        "resolution": 512,
-        "sourceFrame": 1,
         "authoredSunAngleRadians": 0.019198622554540634,
-        "bakeSunAngleRadians": 0.001745329238474369
+        "bakeSunAngleRadians": 0.001745329238474369,
+        "resolution": 512,
+        "sourceFrame": 1
       }
     }
   }

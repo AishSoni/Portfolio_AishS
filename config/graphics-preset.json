@@ -48,7 +48,8 @@
       },
       "bakedLighting": {
         "enabled": true,
-        "lampGain": 0.18
+        "lampGain": 0.18,
+        "aoStrength": 0.34
       }
     },
     "attributes": {
@@ -116,7 +117,8 @@
       },
       "bakedLighting": {
         "enabled": true,
-        "lampGain": 0.18
+        "lampGain": 0.18,
+        "aoStrength": 0.27
       }
     },
     "attributes": {

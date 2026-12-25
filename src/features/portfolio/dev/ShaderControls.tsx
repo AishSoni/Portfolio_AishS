@@ -1,5 +1,6 @@
 import {
-  bakedLampRanges, bakedLightmapResolution, bloomRanges, celPreviewModes, celRanges, inkRanges, ortonRanges, vignetteRanges,
+  bakedLightingRanges, bakedLightmapResolution, bloomRanges, celPreviewModes, celRanges, inkRanges, ortonRanges,
+  vignetteRanges,
   type TuningRange,
 } from "../render-preset-constants";
 import type { PortfolioState } from "../portfolio-store";
@@ -59,7 +60,7 @@ export default function ShaderControls({ settings, saved, lighting, update }: {
         </SettingRow>
         <fieldset>
           <legend>{bakedLightmapResolution} px lightmaps</legend>
-          <ShaderRanges ranges={bakedLampRanges} values={bakedLightingTuning} saved={saved.bakedLightingTuning}
+          <ShaderRanges ranges={bakedLightingRanges} values={bakedLightingTuning} saved={saved.bakedLightingTuning}
             change={changeLighting} disabled={lighting !== "on"} />
         </fieldset>
         <small role="status">

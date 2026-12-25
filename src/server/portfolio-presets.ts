@@ -1,6 +1,6 @@
 import { graphicsPresetFile } from "../features/portfolio/portfolio-constants";
 import {
-  bakedLampRanges, bloomRanges, celRanges, defaultBakedLighting, defaultOrtonTuning, defaultVignetteTuning,
+  bakedLightingRanges, bloomRanges, celRanges, defaultBakedLighting, defaultOrtonTuning, defaultVignetteTuning,
   fpsLocks, inkRanges, ortonRanges, presetLimits, vignetteRanges, worldFxDefaults, worldFxRanges, type TuningRange,
 } from "../features/portfolio/render-preset-constants";
 import type { RenderPreset } from "../features/portfolio/render-presets";
@@ -17,8 +17,13 @@ function tint(value: unknown, key: string) {
   throw new Error(`${key} must be a six-digit hex color.`);
 }
 
-function tuning<K extends string>(effect: Record<string, unknown>, ranges: readonly TuningRange<K>[]) {
-  const entries = ranges.map(([key, , min, max]) => [key, bounded(effect[key], key, min, max)]);
+function tuning<K extends string>(
+  effect: Record<string, unknown>, ranges: readonly TuningRange<K>[], defaults?: Partial<Record<K, number>>,
+) {
+  const entries = ranges.map(([key, , min, max]) => {
+    const candidate = effect[key] === undefined ? defaults?.[key] : effect[key];
+    return [key, bounded(candidate, key, min, max)];
+  });
   return Object.fromEntries(entries) as Record<K, number>;
 }
 
@@ -27,8 +32,8 @@ function parseBakedLighting(value: unknown): RenderPreset["effects"]["bakedLight
   if (typeof value === "boolean") return { ...defaultBakedLighting, enabled: value };
   const path = "effects.bakedLighting";
   const baked = object(value, path);
-  // Existing presets may include a sunDetail key; the export now has one resolution.
-  return { enabled: enabled(baked.enabled, path), ...tuning(baked, bakedLampRanges) };
+  // Existing presets may include a sunDetail key or predate newer tuning keys.
+  return { enabled: enabled(baked.enabled, path), ...tuning(baked, bakedLightingRanges, defaultBakedLighting) };
 }
 
 function parseAttributes(value: unknown): RenderPreset["attributes"] {

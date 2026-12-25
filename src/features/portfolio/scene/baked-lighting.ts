@@ -76,12 +76,12 @@ export async function loadBakedMaps(load: LoadCoordinator, indexPath: string | u
 }
 
 export function bindBakedLighting(
-  models: GLTF[], { index, textures }: Awaited<ReturnType<typeof loadBakedMaps>>, aoStrength: { value: number },
-  fx?: WorldFx,
+  models: GLTF[], { index, textures }: Awaited<ReturnType<typeof loadBakedMaps>>, fx?: WorldFx,
 ) {
   const receivers = findReceivers(models, index);
   if (!receivers.length) throw new Error("The scene has no baked lighting receivers.");
   const variants = new Map<string, MeshStandardMaterial>();
+  const aoStrength: { value: number } = { value: defaultBakedLighting.aoStrength };
   const lampGain: { value: number } = { value: defaultBakedLighting.lampGain };
   const swaps = receivers.map(({ mesh, live, zone, uv, paths }) => {
     const key = `${live.id}:${zone}:${uv}`;
@@ -102,6 +102,7 @@ export function bindBakedLighting(
   }
 
   return {
+    aoStrength,
     lampGain,
     apply,
     textures: [...textures.values()],

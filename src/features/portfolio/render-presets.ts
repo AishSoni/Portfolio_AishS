@@ -10,7 +10,7 @@ export type PresetName = (typeof presetNames)[number];
 type CelValues = Record<(typeof celRanges | typeof inkRanges)[number][0], number> & { inkTint: string };
 export type CelTuning = Readonly<CelValues & { view: number }>;
 export type BloomTuning = Readonly<Record<(typeof bloomRanges)[number][0], number> & { tint: string }>;
-export type BakedLightingTuning = Readonly<{ lampGain: number }>;
+export type BakedLightingTuning = Readonly<{ lampGain: number; aoStrength: number }>;
 export type OrtonTuning = Readonly<Record<(typeof ortonRanges)[number][0], number> & { enabled: boolean }>;
 export type VignetteTuning = Readonly<Record<(typeof vignetteRanges)[number][0], number> & { enabled: boolean }>;
 

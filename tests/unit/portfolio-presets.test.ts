@@ -222,17 +222,23 @@ test("baked lighting defaults off for old presets and retains a saved override",
   const settings = loadRenderSettings(parseRenderPreset(legacy));
   expect(settings.bakedLighting).toBe(false);
   expect(parseRenderPreset({ ...legacy, effects: { ...effects, bakedLighting: true } }).effects.bakedLighting)
-    .toEqual({ enabled: true, lampGain: 0.18 });
-  const tuned = { lampGain: 0.35 } as const;
+    .toEqual({ enabled: true, lampGain: 0.18, aoStrength: 0.27 });
+  const tuned = { lampGain: 0.35, aoStrength: 1.25 } as const;
   for (const sunDetail of ["mobile", "full"]) {
     const old = { ...legacy, effects: { ...effects, bakedLighting: { enabled: true, ...tuned, sunDetail } } };
     expect(parseRenderPreset(old).effects.bakedLighting).toEqual({ enabled: true, ...tuned });
   }
+  expect(parseRenderPreset({ ...legacy, effects: { ...effects, bakedLighting: { enabled: true, lampGain: 0.35 } } })
+    .effects.bakedLighting).toEqual({ enabled: true, lampGain: 0.35, aoStrength: 0.27 });
   expect(parseRenderPreset(toRenderPreset({ ...settings, bakedLighting: true, bakedLightingTuning: tuned })).effects.bakedLighting)
     .toEqual({ enabled: true, ...tuned });
   expect(() => parseRenderPreset({ ...legacy, effects: { ...effects, bakedLighting: "true" } })).toThrow("effects.bakedLighting");
   expect(() => parseRenderPreset({ ...legacy, effects: { ...effects, bakedLighting: { enabled: true, ...tuned, lampGain: 2 } } }))
     .toThrow("lampGain");
+  expect(() => parseRenderPreset({ ...legacy, effects: { ...effects, bakedLighting: { enabled: true, ...tuned, aoStrength: 1.26 } } }))
+    .toThrow("aoStrength");
+  expect(() => parseRenderPreset({ ...legacy, effects: { ...effects, bakedLighting: { enabled: true, ...tuned, aoStrength: -0.01 } } }))
+    .toThrow("aoStrength");
 });
 
 test("Orton Effect runs only after Bloom in the final cel image", () => {

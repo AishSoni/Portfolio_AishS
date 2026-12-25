@@ -38,7 +38,7 @@ export class PortfolioLoading extends LoadCoordinator {
         this.world(),
         loadLightingExport(this, "baked-lighting").then((lighting) => loadBakedMaps(this, lighting.bakedLighting)),
       ]);
-      return this.lighting = bindBakedLighting(world.foreground, maps, world.aoStrength, world.worldFx);
+      return this.lighting = bindBakedLighting(world.foreground, maps, world.worldFx);
     });
   }
 

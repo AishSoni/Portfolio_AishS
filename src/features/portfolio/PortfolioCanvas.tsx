@@ -186,6 +186,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
           lastDraw?.settings === settings && lastDraw.size === size) return;
         fx?.advance(elapsedMs / 1000, reducedMotion);
         if (loading.lighting) {
+          loading.lighting.aoStrength.value = settings.bakedLightingTuning.aoStrength;
           loading.lighting.lampGain.value = settings.bakedLightingTuning.lampGain;
           loading.lighting.apply(usingBaked);
         }
