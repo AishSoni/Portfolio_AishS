@@ -1,4 +1,5 @@
 import { defineCollection, defineConfig, s } from "velite";
+import { philosophyCueWindows } from "./src/features/portfolio/sections/philosophy/presentation";
 import { renderEditorialBody, validateEditorial } from "./src/server/editorial-mdx";
 
 const body = () => s.mdx({ copyLinkedFiles: false, remarkPlugins: [validateEditorial] });
@@ -36,8 +37,9 @@ export default defineConfig({
       throw new Error("Published contact copy needs a prompt and a valid email address.");
     }
     const philosophy = data.copy.find((entry) => entry.id === "philosophy");
-    if (!philosophy || !/^(?:<p>[^<]+<\/p>\s*){2}$/.test(philosophy.body)) {
-      throw new Error("Published Philosophy copy needs two plain-text paragraphs.");
+    if (!philosophy || !/^(?:<p>[^<]+<\/p>\s*)+$/.test(philosophy.body) ||
+      philosophy.body.match(/<p>/g)?.length !== philosophyCueWindows.length) {
+      throw new Error("Published Philosophy copy needs one plain-text paragraph per cue.");
     }
   },
 });

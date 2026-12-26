@@ -16,7 +16,7 @@ import { JourneyHistory } from "../../src/features/portfolio/navigation/journey-
 import { loadPortfolio } from "../../src/features/portfolio/scene/load-scene";
 import { createWorldFx } from "../../src/features/portfolio/scene/world-fx";
 import { PortfolioSession } from "../../src/features/portfolio/session";
-import { philosophyFadeEnd, philosophyStatementOpacity } from "../../src/features/portfolio/sections/philosophy/presentation";
+import { philosophyEnd, samplePhilosophyCue } from "../../src/features/portfolio/sections/philosophy/presentation";
 import { parseCameraPreset } from "../../src/server/camera-presets";
 import { parseRenderPreset } from "../../src/server/portfolio-presets";
 
@@ -189,36 +189,51 @@ it("activates the Philosophy stop after readiness, holds text over the climb, an
   const { rail, loading, store } = session;
   rail.seekStop("philosophy");
   expect(rail.settled).toBe(false);
-  expect(session.stepPhilosophy(true)).toBe(false);
+  expect(session.stepPhilosophy(true, 16)).toBe(false);
   await loading.run("philosophy", async () => {});
   loading.ready("philosophy");
   rail.step(1, 1);
-  expect(session.stepPhilosophy(true)).toBe(true);
+  expect(session.stepPhilosophy(true, 16)).toBe(true);
   expect(store.getState().philosophyVisit).toBe(1);
 
-  const opacity = vi.fn(philosophyStatementOpacity);
-  session.syncPhilosophyPresentation = opacity;
+  const sync = vi.fn();
+  session.syncPhilosophyPresentation = sync;
   rail.driveTo(0.3, "section");
   rail.step(1, 1);
-  expect(session.stepPhilosophy(true)).toBe(false);
+  expect(session.stepPhilosophy(true, 16)).toBe(false);
   expect(store.getState().philosophyVisit).toBe(1);
-  expect(opacity).toHaveLastReturnedWith(expect.closeTo(0.417, 2));
-  rail.driveTo(philosophyFadeEnd, "section");
+  expect(sync).toHaveBeenLastCalledWith(0.3, 16);
+  sync.mockClear();
+  session.stepPhilosophy(false, 16);
+  expect(sync).not.toHaveBeenCalled();
+  rail.driveTo(philosophyEnd, "section");
   rail.step(1, 1);
-  session.stepPhilosophy(true);
+  session.stepPhilosophy(true, 16);
   expect(store.getState().philosophyVisit).toBeNull();
 
   const clear = vi.fn();
   session.clearPhilosophyLeaves = clear;
   rail.seek(rail.stopProgress("philosophy"));
-  expect(session.stepPhilosophy(true)).toBe(false);
+  expect(session.stepPhilosophy(true, 16)).toBe(false);
   expect(clear).toHaveBeenCalledOnce();
   rail.scroll(20, false, 0, 1);
   rail.step(1, 1);
   rail.scroll(-20, false, 100, 1);
   for (let i = 0; i < 20; i++) rail.step(0.1, 1);
-  expect(session.stepPhilosophy(true)).toBe(true);
+  expect(session.stepPhilosophy(true, 16)).toBe(true);
   expect(store.getState().philosophyVisit).toBe(2);
+});
+
+it("separates the Philosophy cues with clear frames and lets the opening settle at rest", () => {
+  const stop = 0.05;
+  expect(samplePhilosophyCue(stop, stop, 0)).toMatchObject({ index: 0, opacity: 0, sweep: 1 });
+  expect(samplePhilosophyCue(stop, stop, 1)).toMatchObject({ index: 0, opacity: 1, sweep: 0 });
+  expect(samplePhilosophyCue(0.115, stop, 1)).toBeNull();
+  expect(samplePhilosophyCue(0.17, stop, 1)).toMatchObject({ index: 1, opacity: 1, sweep: 0 });
+  expect(samplePhilosophyCue(0.21, stop, 1)).toBeNull();
+  expect(samplePhilosophyCue(0.26, stop, 1)).toMatchObject({ index: 2, opacity: 1, sweep: 0 });
+  expect(samplePhilosophyCue(0.305, stop, 1)?.opacity).toBeCloseTo(0.34);
+  expect(samplePhilosophyCue(philosophyEnd, stop, 1)).toBeNull();
 });
 
 it("suspends rendering ownership and keeps the flat view until an exact origin is rendered again", async () => {

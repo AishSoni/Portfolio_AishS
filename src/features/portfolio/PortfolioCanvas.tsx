@@ -201,7 +201,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
           }
         }
         if (!validating && !preparingPhilosophy) {
-          const emitting = session.stepPhilosophy(worldActive);
+          const emitting = session.stepPhilosophy(worldActive, elapsedMs);
           leaves?.step(elapsedMs / 1000, emitting);
         }
         const atKiosk = session.atKiosk;

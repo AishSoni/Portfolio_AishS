@@ -13,7 +13,7 @@ import { loadRenderSettings, type PresetName, type RenderPresets, type RenderSet
 import type { FramePacing } from "./rendering/auto-frame-pacing";
 import type { MeasurePass, RenderCounters } from "./rendering/pipeline";
 import type { PortfolioAssets } from "./scene/load-scene";
-import { philosophyFadeEnd } from "./sections/philosophy/presentation";
+import { philosophyEnd } from "./sections/philosophy/presentation";
 
 const kioskCoverageEnd = defaultRailSnapMargins.kiosk.after;
 
@@ -48,7 +48,7 @@ export class PortfolioSession {
   resetWorldInput?: () => void;
   discardRailGesture?: () => void;
   setKioskVerticalHold?: (hold: number) => void;
-  syncPhilosophyPresentation?: (progress: number) => void;
+  syncPhilosophyPresentation?: (progress: number, elapsedMs: number) => void;
   clearPhilosophyLeaves?: () => void;
   journey?: JourneyHistory;
   onContactBypass?: () => void;
@@ -151,8 +151,8 @@ export class PortfolioSession {
     this.clearPhilosophyLeaves?.();
   }
 
-  /** Keeps the statement over the forward climb after the canopy stops emitting. */
-  stepPhilosophy(canActivate: boolean) {
+  /** Keeps the text cues over the forward climb after the canopy stops emitting. */
+  stepPhilosophy(canActivate: boolean, elapsedMs: number) {
     const { progress, settled, sectionActivationAllowed } = this.rail;
     if (!sectionActivationAllowed) {
       this.clearPhilosophy();
@@ -166,8 +166,8 @@ export class PortfolioSession {
       this.store.setState({ philosophyVisit: ++this.philosophyVisit });
     }
     if (this.store.getState().philosophyVisit !== null) {
-      if (progress < stop || progress >= philosophyFadeEnd) this.store.setState({ philosophyVisit: null });
-      else this.syncPhilosophyPresentation?.(progress);
+      if (progress < stop || progress >= philosophyEnd) this.store.setState({ philosophyVisit: null });
+      else if (canActivate) this.syncPhilosophyPresentation?.(progress, elapsedMs);
     }
     return atStop && !this.philosophyDeparted && this.loading.status("philosophy") === "ready";
   }

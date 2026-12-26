@@ -1,23 +1,10 @@
 .philosophy-statement {
-  --philosophy-gutter: clamp(2rem, 7vw, 9rem);
-  --philosophy-measure: 23ch;
-  --philosophy-size: clamp(1.6rem, min(3.05vw, 6.5svh), 3.8rem);
-  --philosophy-first-top: 37%;
-  --philosophy-second-bottom: 16%;
-  --philosophy-travel: 48vw;
-  --philosophy-focus: 7px;
-  --philosophy-enter-time: 820ms;
-  --philosophy-stagger: 145ms;
-  --philosophy-scrim: 78%;
   position: absolute;
   inset: 0;
   z-index: 1;
   overflow: clip;
   pointer-events: none;
-  opacity: var(--philosophy-rail-opacity, 1);
   color: var(--in-site-text-inverse);
-  font: italic 100 var(--philosophy-size) / 1.15 "Philosophy Fraunces", Georgia, serif;
-  text-wrap: balance;
 }
 
 .philosophy-statement[data-covered="true"] {
@@ -25,67 +12,107 @@
 }
 
 .philosophy-statement > p {
-  --philosophy-offset: calc(-1 * var(--philosophy-travel));
+  --cue-opacity: 0;
+  --cue-sweep: 0;
+  --cue-arc: 0;
+  --cue-exit: 0;
+  --cue-drift: 0;
+  --cue-drift-y: 0px;
   position: absolute;
-  top: var(--philosophy-first-top);
-  left: var(--philosophy-gutter);
-  max-inline-size: min(var(--philosophy-measure), 37vw);
+  top: var(--cue-y);
+  left: var(--cue-x);
+  inline-size: max-content;
+  max-inline-size: min(84vw, 18ch);
   margin: 0;
-  isolation: isolate;
-  text-shadow: 0 1px 4px var(--in-site-surface-inverse);
-  animation: philosophy-arrive var(--philosophy-enter-time) cubic-bezier(.19, 1, .28, 1) both;
+  opacity: var(--cue-opacity);
+  font: italic 100 var(--cue-size) / 1.02 "Philosophy Fraunces", Georgia, serif;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+  text-align: var(--cue-align);
+  text-shadow: 0 1px 2px var(--in-site-surface-inverse);
+  transform:
+    translate3d(
+      calc(var(--cue-origin) + var(--cue-in-x) * var(--cue-sweep) + var(--cue-out-x) * var(--cue-exit)),
+      calc(-50% + var(--cue-in-y) * var(--cue-sweep) + var(--cue-bend) * var(--cue-arc) +
+        var(--cue-out-y) * var(--cue-exit) + var(--cue-drift-y) * var(--cue-drift)),
+      0
+    )
+    rotate(calc(var(--cue-tilt) * var(--cue-sweep)))
+    scale(calc(1 - 0.055 * var(--cue-sweep)));
+  filter: blur(calc(4px * var(--cue-sweep)));
 }
 
-.philosophy-statement > p::before {
-  position: absolute;
-  z-index: -1;
-  inset: -55% -25%;
-  background: radial-gradient(ellipse, color-mix(in srgb, var(--in-site-surface-inverse) var(--philosophy-scrim), transparent) 25%, transparent 72%);
-  content: "";
+/* Sakura — swoop up from the left and hold beside the trunk. */
+.philosophy-statement > p:nth-child(1) {
+  --cue-x: 8.5%;
+  --cue-y: 42.7%;
+  --cue-align: left;
+  --cue-origin: 0%;
+  --cue-size: clamp(2.3rem, min(5.3vw, 10svh), 5.3rem);
+  --cue-in-x: -38vw;
+  --cue-in-y: 0.95em;
+  --cue-bend: -0.48em;
+  --cue-tilt: -7deg;
+  --cue-out-x: -5.5vw;
+  --cue-out-y: -0.25em;
 }
 
+/* Stair turn — sweep in from the right and follow the dark timber band. */
 .philosophy-statement > p:nth-child(2) {
-  --philosophy-offset: var(--philosophy-travel);
-  inset: auto var(--philosophy-gutter) var(--philosophy-second-bottom) auto;
-  text-align: right;
-  animation-delay: var(--philosophy-stagger);
+  --cue-x: 59%;
+  --cue-y: 24%;
+  --cue-align: right;
+  --cue-origin: -100%;
+  --cue-size: clamp(2.15rem, min(5vw, 9.5svh), 5rem);
+  --cue-in-x: 42vw;
+  --cue-in-y: -0.74em;
+  --cue-bend: 0.48em;
+  --cue-tilt: 6deg;
+  --cue-out-x: -4vw;
+  --cue-out-y: 0.15em;
+  --cue-drift-y: 8svh;
 }
 
-@keyframes philosophy-arrive {
-  from {
-    opacity: 0;
-    transform: translateX(var(--philosophy-offset));
-    filter: blur(var(--philosophy-focus));
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
+/* First-floor approach — a short lift, then clear the landing. */
+.philosophy-statement > p:nth-child(3) {
+  --cue-x: 55%;
+  --cue-y: 35%;
+  --cue-align: center;
+  --cue-origin: -50%;
+  --cue-size: clamp(2.65rem, min(6.5vw, 12svh), 6.6rem);
+  --cue-in-x: -9vw;
+  --cue-in-y: 0.8em;
+  --cue-bend: -0.16em;
+  --cue-tilt: -3deg;
+  --cue-out-x: 0vw;
+  --cue-out-y: -0.38em;
+  --cue-drift-y: -12svh;
 }
 
 @media (orientation: portrait) {
-  .philosophy-statement {
-    --philosophy-gutter: clamp(1.2rem, 6vw, 3.5rem);
-    --philosophy-measure: 25ch;
-    --philosophy-size: clamp(1.125rem, min(5.9vw, 4.6svh), 2.5rem);
-    --philosophy-travel: 75vw;
-    --philosophy-scrim: 85%;
-    display: grid;
-    align-content: end;
-    gap: clamp(1rem, 3.3svh, 2.5rem);
-    padding: 0 var(--philosophy-gutter) max(9svh, env(safe-area-inset-bottom));
-  }
-
-  .philosophy-statement > p {
-    position: relative;
-    inset: auto;
-    max-inline-size: min(var(--philosophy-measure), 76vw);
-    justify-self: start;
+  .philosophy-statement > p:nth-child(1) {
+    --cue-x: 58%;
+    --cue-y: 74%;
+    --cue-align: center;
+    --cue-origin: -50%;
+    --cue-size: clamp(1.85rem, 9.8vw, 3.5rem);
+    --cue-in-x: -82vw;
   }
 
   .philosophy-statement > p:nth-child(2) {
-    inset: auto;
-    justify-self: end;
+    --cue-x: 51%;
+    --cue-y: 25%;
+    --cue-align: center;
+    --cue-origin: -50%;
+    --cue-size: clamp(1.7rem, 9.2vw, 3.25rem);
+    --cue-in-x: 82vw;
+    --cue-drift-y: 6svh;
+  }
+
+  .philosophy-statement > p:nth-child(3) {
+    --cue-x: 50%;
+    --cue-y: 34%;
+    --cue-size: clamp(2.15rem, 12vw, 4.3rem);
+    --cue-drift-y: -10svh;
   }
 }
