@@ -14,7 +14,7 @@
   opacity: 0;
 }
 
-.philosophy-statement :is(h3, p) {
+.philosophy-statement :is(h3, .philosophy-prose) {
   --cue-origin: 0%;
   --cue-clearance: 1.5rem;
   --cue-off-left: calc(var(--cue-x) * -1vw - 100% - var(--cue-origin) - var(--cue-clearance));
@@ -46,7 +46,7 @@
   );
 }
 
-.philosophy-statement p {
+.philosophy-prose {
   --body-enter: 0;
   --body-sweep: 13vw;
   --cue-out-x: var(--cue-off-right);
@@ -65,19 +65,34 @@
   );
 }
 
-.philosophy-statement > section:nth-child(odd) p,
+.philosophy-prose p {
+  margin: 0;
+}
+
+.philosophy-prose p + p {
+  margin-block-start: 0.9em;
+}
+
+.philosophy-prose em {
+  font-size: 1.2em;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.philosophy-statement > section:nth-child(odd) .philosophy-prose,
 .philosophy-statement > section:nth-child(2) h3 {
   --cue-origin: -100%;
+  text-align: right;
 }
 
 .philosophy-statement > section:nth-child(2) h3 {
   --cue-out-x: var(--cue-off-right);
-  text-align: right;
 }
 
-.philosophy-statement > section:nth-child(2) p {
+.philosophy-statement > section:nth-child(2) .philosophy-prose {
   --body-sweep: -13vw;
   --cue-out-x: var(--cue-off-left);
+  text-align: left;
 }
 
 .philosophy-statement > section:nth-child(3) h3 {
@@ -99,7 +114,7 @@
   filter: blur(calc(var(--cue-blur) * 1px * var(--word-sweep)));
 }
 
-.philosophy-statement :is(em, strong) {
+.philosophy-statement h3 :is(em, strong) {
   color: var(--cue-accent);
   font: inherit;
   text-shadow: var(--cue-shadow-value), 0 0 calc(var(--cue-glow) * 1px) var(--cue-accent);
@@ -110,7 +125,13 @@
     --cue-type: clamp(calc(var(--cue-size) * 0.8px), calc(var(--cue-size) * 0.255vw), calc(var(--cue-size) * 1px));
   }
 
-  .philosophy-statement p {
+  .philosophy-prose {
     font-size: calc(var(--cue-size) * 1px);
+  }
+}
+
+@media (orientation: portrait) and (max-height: 650px) {
+  .philosophy-statement .philosophy-prose {
+    inset-block-start: min(calc(var(--cue-y) * 1%), calc(100% - 20.625rem));
   }
 }

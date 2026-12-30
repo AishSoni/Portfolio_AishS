@@ -37,21 +37,21 @@ export default defineConfig({
       throw new Error("Published contact copy needs a prompt and a valid email address.");
     }
     const philosophy = data.copy.find((entry) => entry.id === "philosophy");
-    // Shot names guide editing; only the headline and paragraph are published.
+    // Shot names guide editing; only the headline and prose are published.
     let rest = philosophy?.body.trim() ?? "";
     const shots = philosophyCueWindows.map(({ title }) => {
       const label = `<h2>${title}</h2>`;
       const content = rest.startsWith(label) ? rest.slice(label.length).trimStart() : "";
-      const pair = content.match(
-        /^<h3>((?:[^<]|<em>[^<]+<\/em>|<strong>[^<]+<\/strong>)+)<\/h3>\s*(<p>[^<]+<\/p>)/,
+      const shot = content.match(
+        /^(<h3>(?:[^<]|<em>[^<]+<\/em>|<strong>[^<]+<\/strong>)+<\/h3>)\s*((?:<p>(?:[^<]|<br\/>|<em>[^<]+<\/em>)+<\/p>\s*)+)/,
       );
-      if (!pair || (pair[1].match(/<(?:em|strong)>/g)?.length ?? 0) > 1) {
-        throw new Error(`Published Philosophy needs a headline and a plain paragraph under “${title}”, with at most one headline accent.`);
+      if (!shot || (shot[1].match(/<(?:em|strong)>/g)?.length ?? 0) > 1) {
+        throw new Error(`Published Philosophy needs a headline and prose under “${title}”. Use at most one headline accent, and only italics and line breaks in the prose.`);
       }
-      rest = content.slice(pair[0].length).trimStart();
-      return `<section><h3>${pair[1]}</h3>${pair[2]}</section>`;
+      rest = content.slice(shot[0].length);
+      return `<section>${shot[1]}<div class="philosophy-prose">${shot[2].trimEnd()}</div></section>`;
     });
-    if (!philosophy || rest) throw new Error("Published Philosophy must contain exactly three headline and paragraph pairs.");
+    if (!philosophy || rest) throw new Error("Published Philosophy must contain exactly three shots with a headline and prose.");
     philosophy.body = shots.join("\n");
   },
 });

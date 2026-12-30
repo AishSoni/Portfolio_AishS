@@ -55,7 +55,7 @@ export default function PhilosophySection({ session, title, html, visible }: {
     const shots = [...section.querySelectorAll(":scope > section")].map((frame) => ({
       frame,
       heading: frame.querySelector("h3")!,
-      paragraph: frame.querySelector("p")!,
+      prose: frame.querySelector<HTMLDivElement>(".philosophy-prose")!,
     }));
     const wordsByShot = shots.map(({ heading }) => wrapWords(heading));
     const stop = session.rail.stopProgress("philosophy");
@@ -69,14 +69,14 @@ export default function PhilosophySection({ session, title, html, visible }: {
       const preset = session.philosophyPresentation[portrait.matches ? "Mobile" : "Desktop"];
       if (progress === previousProgress && preset === previousPreset) return;
       if (preset !== previousPreset) {
-        shots.forEach(({ heading, paragraph }, index) => {
+        shots.forEach(({ heading, prose }, index) => {
           const cue = preset.cues[index];
           for (const [key] of philosophyCueRanges) {
             if (key !== "entrance" && key !== "exit") heading.style.setProperty(`--cue-${key}`, String(cue[key]));
           }
           for (const [key] of philosophyCueColors) heading.style.setProperty(`--cue-${key}`, cue[key]);
           for (const [key] of [...philosophyBodyRanges, ...philosophyBodyColors]) {
-            paragraph.style.setProperty(`--cue-${key}`, String(cue.body[key]));
+            prose.style.setProperty(`--cue-${key}`, String(cue.body[key]));
           }
         });
       }
@@ -95,7 +95,7 @@ export default function PhilosophySection({ session, title, html, visible }: {
       section.style.setProperty("--cue-exit", String(cue.exit));
       if (cue.enter === previousEntrance) return;
       previousEntrance = cue.enter;
-      shot.paragraph.style.setProperty("--body-enter", String(cue.paragraph));
+      shot.prose.style.setProperty("--body-enter", String(cue.paragraph));
       wordsByShot[cue.index].forEach((word, index, words) => {
         const sweep = samplePhilosophyWord(cue.enter, index, words.length);
         word.style.setProperty("--word-sweep", String(sweep));

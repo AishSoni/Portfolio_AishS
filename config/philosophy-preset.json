@@ -21,7 +21,7 @@
         "ink": "#f3eee4",
         "edge": "#161a17",
         "accent": "#f8dfde",
-        "body": { "size": 18, "width": 22, "x": 97, "y": 54, "outline": 0.25, "shadow": 5, "shadowOpacity": 100, "ink": "#f3eee4", "edge": "#161a17" }
+        "body": { "size": 18, "width": 35, "x": 97, "y": 54, "outline": 0.25, "shadow": 5, "shadowOpacity": 100, "ink": "#f3eee4", "edge": "#161a17" }
       },
       {
         "size": 47,
@@ -42,7 +42,7 @@
         "ink": "#f3eee4",
         "edge": "#161a17",
         "accent": "#f8dfde",
-        "body": { "size": 18, "width": 24, "x": 25, "y": 60, "outline": 0.65, "shadow": 5, "shadowOpacity": 100, "ink": "#f3eee4", "edge": "#161a17" }
+        "body": { "size": 18, "width": 30, "x": 25, "y": 60, "outline": 0.65, "shadow": 5, "shadowOpacity": 100, "ink": "#f3eee4", "edge": "#161a17" }
       },
       {
         "size": 47,
@@ -98,7 +98,7 @@
         "ink": "#f3eee4",
         "edge": "#161a17",
         "accent": "#f8dfde",
-        "body": { "size": 16, "width": 68, "x": 94, "y": 61, "outline": 0.3, "shadow": 5, "shadowOpacity": 100, "ink": "#f3eee4", "edge": "#161a17" }
+        "body": { "size": 16, "width": 74, "x": 94, "y": 51, "outline": 0.3, "shadow": 5, "shadowOpacity": 100, "ink": "#f3eee4", "edge": "#161a17" }
       },
       {
         "size": 32,
@@ -119,7 +119,7 @@
         "ink": "#f3eee4",
         "edge": "#161a17",
         "accent": "#f8dfde",
-        "body": { "size": 16, "width": 61, "x": 6, "y": 55, "outline": 0.55, "shadow": 5, "shadowOpacity": 100, "ink": "#f3eee4", "edge": "#161a17" }
+        "body": { "size": 16, "width": 70, "x": 6, "y": 49, "outline": 0.55, "shadow": 5, "shadowOpacity": 100, "ink": "#f3eee4", "edge": "#161a17" }
       },
       {
         "size": 32,
@@ -140,7 +140,7 @@
         "ink": "#f3eee4",
         "edge": "#161a17",
         "accent": "#ffd4e1",
-        "body": { "size": 16, "width": 60, "x": 94, "y": 49, "outline": 0.55, "shadow": 5, "shadowOpacity": 100, "ink": "#f3eee4", "edge": "#161a17" }
+        "body": { "size": 16, "width": 70, "x": 94, "y": 49, "outline": 0.55, "shadow": 5, "shadowOpacity": 100, "ink": "#f3eee4", "edge": "#161a17" }
       }
     ],
     "sakura": {
