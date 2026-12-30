@@ -37,9 +37,20 @@ export default defineConfig({
       throw new Error("Published contact copy needs a prompt and a valid email address.");
     }
     const philosophy = data.copy.find((entry) => entry.id === "philosophy");
-    if (!philosophy || !/^(?:<p>[^<]+<\/p>\s*)+$/.test(philosophy.body) ||
-      philosophy.body.match(/<p>/g)?.length !== philosophyCueWindows.length) {
-      throw new Error("Published Philosophy copy needs one plain-text paragraph per cue.");
-    }
+    // Shot headings guide editing; the cinematic and crawler copy share the ordered paragraphs.
+    let rest = philosophy?.body.trim() ?? "";
+    const paragraphs = philosophyCueWindows.map(({ title }) => {
+      const heading = `<h2>${title}</h2>`;
+      const paragraph = rest.startsWith(heading)
+        ? rest.slice(heading.length).trimStart().match(/^<p>(?:[^<]|<br\/>|<strong>[^<]+<\/strong>)+<\/p>/)?.[0]
+        : undefined;
+      if (!paragraph || (paragraph.match(/<strong>/g)?.length ?? 0) > 1) {
+        throw new Error(`Published Philosophy needs one paragraph under “${title}”, with at most one accent.`);
+      }
+      rest = rest.slice(rest.indexOf(paragraph) + paragraph.length).trimStart();
+      return paragraph;
+    });
+    if (!philosophy || rest) throw new Error("Published Philosophy must contain only the three shot headings and thoughts.");
+    philosophy.body = paragraphs.join("\n");
   },
 });

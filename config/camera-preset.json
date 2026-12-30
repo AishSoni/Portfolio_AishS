@@ -4,11 +4,11 @@
     "snapMargins": {
       "kiosk": {
         "before": 0,
-        "after": 0.0125
+        "after": 0.00125
       },
       "philosophy": {
-        "before": 0.025,
-        "after": 0.025
+        "before": 0.0025,
+        "after": 0.0025
       },
       "selected-work": {
         "before": 0.014,

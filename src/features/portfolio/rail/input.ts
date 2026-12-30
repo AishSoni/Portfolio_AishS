@@ -1,4 +1,4 @@
-import type { RailController } from "./controller";
+import type { RailController, ScrollSpeedZone } from "./controller";
 import { reducedMotionQuery, reducedTouchThresholdPixels, wheelLinePixels } from "./rail-constants";
 import type { KioskInteraction } from "../sections/kiosk/kiosk-interaction";
 
@@ -6,6 +6,7 @@ export function connectRailInput(
   world: HTMLElement, rail: RailController, canTravel: () => boolean, getSpeed: () => number,
   getKiosk: () => KioskInteraction | undefined = () => undefined,
   railLocked: () => boolean = () => false,
+  getSpeedZone: () => ScrollSpeedZone | undefined = () => undefined,
 ) {
   const reduced = matchMedia(reducedMotionQuery);
   let pointer: { id: number; owner: "kiosk" | "rail" | "discard"; y: number } | undefined;
@@ -16,7 +17,7 @@ export function connectRailInput(
     event.preventDefault();
     if (railLocked() || pointer?.owner === "kiosk") return;
     const multiplier = event.deltaMode === 1 ? wheelLinePixels : event.deltaMode === 2 ? world.clientHeight : 1;
-    rail.scroll(event.deltaY * multiplier, reduced.matches, performance.now(), getSpeed());
+    rail.scroll(event.deltaY * multiplier, reduced.matches, performance.now(), getSpeed(), getSpeedZone());
   }
 
   function start(event: PointerEvent) {
@@ -46,7 +47,7 @@ export function connectRailInput(
       rail.scroll(reducedDelta, true, performance.now(), getSpeed());
       discardRailGesture();
     } else {
-      rail.scroll(delta, false, performance.now(), getSpeed());
+      rail.scroll(delta, false, performance.now(), getSpeed(), getSpeedZone());
     }
   }
 

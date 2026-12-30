@@ -13,6 +13,7 @@ import { createKioskDisplay, type KioskDisplay } from "./rendering/passes/kiosk-
 import { createGpuBacklogProbe } from "./rendering/webgl/backlog";
 import { createKioskInteraction, type KioskInteraction } from "./sections/kiosk/kiosk-interaction";
 import type { KioskIntroductionPlayback } from "./sections/kiosk/kiosk-introduction";
+import { philosophyEnd } from "./sections/philosophy/presentation";
 import { createSakuraLeaves } from "./sections/philosophy/sakura-leaves";
 
 const diagnostics = process.env.PORTFOLIO_DEV_ENABLED === "1";
@@ -34,9 +35,11 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
     if (!(activeCamera instanceof PerspectiveCamera) || !surface) return;
     const camera = activeCamera;
     const mobile = matchMedia(mobileKioskQuery);
+    const portrait = matchMedia("(orientation: portrait)");
     const canvas = gl.domElement;
     const context = gl.getContext();
     const { rail, store, loading } = session;
+    const philosophyStart = rail.stopProgress("philosophy");
     const fx = session.assets.worldFx;
     loading.invalidateRenderer();
     store.setState({ swipeReady: false });
@@ -58,12 +61,18 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
     let connected = session.observer;
     let disconnect = connected?.connect(gl);
 
+    function philosophySpeedZone() {
+      const { scrollSpeed } = session.philosophyPresentation[portrait.matches ? "Mobile" : "Desktop"];
+      return scrollSpeed === 100 ? undefined : { start: philosophyStart, end: philosophyEnd, ratio: scrollSpeed / 100 };
+    }
+
     const input = connectRailInput(
       surface, rail,
       () => !document.hidden && session.acceptsWorldInput,
       () => session.camera.speed,
       () => kiosk,
       () => mobile.matches && session.atKiosk && store.getState().kioskScrollLocked,
+      philosophySpeedZone,
     );
 
     function disposeKiosk() {
@@ -197,12 +206,14 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
           const { speed, snapMargins } = session.camera;
           if (!rail.stepKiosk(elapsedMs / 1000, reducedMotion)) {
             const speedLimit = session.benchmarkSpeedLimit;
-            rail.step(elapsedMs / 1000, speedLimit === undefined ? speed : Math.min(speed, speedLimit), snapMargins);
+            rail.step(elapsedMs / 1000, speedLimit === undefined ? speed : Math.min(speed, speedLimit),
+              snapMargins, philosophySpeedZone());
           }
         }
         if (!validating && !preparingPhilosophy) {
-          const emitting = session.stepPhilosophy(worldActive, elapsedMs);
-          leaves?.step(elapsedMs / 1000, emitting);
+          const emitting = session.stepPhilosophy(worldActive);
+          const philosophyPreset = session.philosophyPresentation[size.height >= size.width ? "Mobile" : "Desktop"];
+          leaves?.step(elapsedMs / 1000, emitting, philosophyPreset.sakura);
         }
         const atKiosk = session.atKiosk;
         const leftKiosk = wasAtKiosk && !atKiosk;

@@ -120,6 +120,35 @@ test("fast scroll sheds its excess input and eases out at different FPS caps", (
   }
 });
 
+const scrollSpeedZone = { start: 0.2, end: 0.316, ratio: 0.25 };
+
+test.each([
+  [0.1, 1, 0.108], [0.4, -1, 0.392],
+  [0.25, 1, 0.252], [0.25, -1, 0.248],
+  [0.196, 1, 0.201], [0.32, -1, 0.315],
+  [0.201, -1, 0.196], [0.315, 1, 0.32],
+])("changes speed only inside the stretch when scrolling from %s in direction %s", (from, direction, expected) => {
+  const controller = new RailController(scrollRail);
+  controller.seek(from);
+  controller.scroll(direction * 5000, false, 0, 4, scrollSpeedZone);
+  controller.step(0.02, 4, defaultRailSnapMargins, scrollSpeedZone);
+  expect(controller.progress).toBeCloseTo(expected, 10);
+});
+
+test("bounds scroll lead inside the stretch and leaves jumps and scripted travel alone", () => {
+  const controller = new RailController(scrollRail);
+  controller.seek(0.25);
+  controller.scroll(5000, false, 0, 4, scrollSpeedZone);
+  controller.step(1, 4, defaultRailSnapMargins, scrollSpeedZone);
+  expect(controller.progress).toBeCloseTo(0.2575, 10);
+
+  controller.scroll(-100, true, 200, 4, scrollSpeedZone);
+  expect(controller.progress).toBe(0.2);
+  controller.driveTo(0.25, "section");
+  controller.step(0.02, 4, defaultRailSnapMargins, scrollSpeedZone);
+  expect(controller.progress).toBeCloseTo(0.208, 10);
+});
+
 const snapMargins = { ...defaultRailSnapMargins, philosophy: { before: 0.03, after: 0.06 } };
 
 test.each([[0.145, 5000, 0.175], [0.275, -5000, 0.245]])(

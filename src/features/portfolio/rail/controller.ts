@@ -9,6 +9,20 @@ import {
 
 type LoadedRail = Rail & { near: number; far: number };
 
+export type ScrollSpeedZone = { start: number; end: number; ratio: number };
+
+// Measure the slower stretch as extra distance so braking and input lead keep
+// the same timing even when a single frame crosses its boundary.
+function scrollDistance(progress: number, { start, end, ratio }: ScrollSpeedZone) {
+  const inside = Math.max(0, Math.min(end, progress) - start);
+  return progress + inside * (1 / ratio - 1);
+}
+
+function scrollProgress(distance: number, { start, end, ratio }: ScrollSpeedZone) {
+  const inside = Math.max(0, Math.min((end - start) / ratio, distance - start));
+  return distance - inside * (1 - ratio);
+}
+
 function easeToward(u: number, target: number, speed: number, seconds: number, length: number, brakeTime: number) {
   // Integrate across the brake point so the ease-out is consistent at different FPS caps.
   const remaining = Math.abs(target - u) * length;
@@ -20,6 +34,15 @@ function easeToward(u: number, target: number, speed: number, seconds: number, l
     - (seconds - timeAtCap));
   const distanceLeft = deceleration * brakeTimeLeft ** 2 / 2;
   return target - Math.sign(target - u) * distanceLeft / length;
+}
+
+function easeScroll(from: number, to: number, speed: number, seconds: number, length: number,
+  brakeTime: number, zone?: ScrollSpeedZone,
+) {
+  if (!zone) return easeToward(from, to, speed, seconds, length, brakeTime);
+  const target = scrollDistance(to, zone);
+  const next = easeToward(scrollDistance(from, zone), target, speed, seconds, length, brakeTime);
+  return next === target ? to : scrollProgress(next, zone);
 }
 
 export class RailController {
@@ -124,7 +147,7 @@ export class RailController {
     this.snap = "preview";
   }
 
-  scroll(pixels: number, reducedMotion: boolean, time: number, speed: number) {
+  scroll(pixels: number, reducedMotion: boolean, time: number, speed: number, zone?: ScrollSpeedZone) {
     const direction = Math.sign(pixels);
     if (!Number.isFinite(pixels) || direction === 0) return;
     if (direction > 0 && this.progress >= this.crossroads) return;
@@ -156,10 +179,13 @@ export class RailController {
     const queue = speed * inputLeadSeconds / length;
     const requested = this.target + pixels * metresPerPixel / length;
     const limit = Math.max(this.crossroads, this.progress);
-    this.target = Math.max(0, this.progress - queue, Math.min(limit, this.progress + queue, requested));
+    const distance = zone ? scrollDistance(this.progress, zone) : this.progress;
+    const low = zone ? scrollProgress(distance - queue, zone) : distance - queue;
+    const high = zone ? scrollProgress(distance + queue, zone) : distance + queue;
+    this.target = Math.max(0, low, Math.min(limit, high, requested));
   }
 
-  step(seconds: number, speed: number, margins: RailSnapMargins = defaultRailSnapMargins) {
+  step(seconds: number, speed: number, margins: RailSnapMargins = defaultRailSnapMargins, zone?: ScrollSpeedZone) {
     if (seconds <= 0 || speed <= 0) return;
     if (this.pendingJump !== undefined) {
       this.jumpTo(this.pendingJump);
@@ -169,7 +195,7 @@ export class RailController {
     // Drain direct travel first. Fresh input always takes over from a pull-in.
     if (this.progress !== this.target) {
       const next = this.snap === "scroll"
-        ? easeToward(this.progress, this.target, speed, seconds, length, brakeSeconds)
+        ? easeScroll(this.progress, this.target, speed, seconds, length, brakeSeconds, zone)
         : travelToward(this.progress, this.target, speed, seconds, length);
       this.progress = this.readyProgress(this.progress, next);
       return;
@@ -196,8 +222,9 @@ export class RailController {
       this.settled = true;
       return;
     }
-    const next = easeToward(
+    const next = easeScroll(
       this.progress, nearest, speed * railSnapSpeedRatio, seconds, length, railSnapBrakeSeconds,
+      this.snap === "scroll" ? zone : undefined,
     );
     this.target = this.progress = this.readyProgress(this.progress, next);
     this.settled = this.progress === nearest;

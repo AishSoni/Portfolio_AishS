@@ -14,6 +14,7 @@ import type { FramePacing } from "./rendering/auto-frame-pacing";
 import type { MeasurePass, RenderCounters } from "./rendering/pipeline";
 import type { PortfolioAssets } from "./scene/load-scene";
 import { philosophyEnd } from "./sections/philosophy/presentation";
+import type { PhilosophyPresets } from "./sections/philosophy/presets";
 
 const kioskCoverageEnd = defaultRailSnapMargins.kiosk.after;
 
@@ -40,6 +41,7 @@ export class PortfolioSession {
   settings: RenderSettings;
   camera: CameraPreset;
   kioskEffect: KioskEffect;
+  philosophyPresentation: PhilosophyPresets;
   preset: PresetName;
   observer?: FrameObserver;
   benchmarkSpeedLimit?: number;
@@ -48,7 +50,7 @@ export class PortfolioSession {
   resetWorldInput?: () => void;
   discardRailGesture?: () => void;
   setKioskVerticalHold?: (hold: number) => void;
-  syncPhilosophyPresentation?: (progress: number, elapsedMs: number) => void;
+  syncPhilosophyPresentation?: (progress: number) => void;
   clearPhilosophyLeaves?: () => void;
   journey?: JourneyHistory;
   onContactBypass?: () => void;
@@ -64,11 +66,13 @@ export class PortfolioSession {
   private holding?: MainGroup;
   private philosophyVisit = 0;
   private philosophyDeparted = true;
+  private philosophyPreviewAt?: number;
   private returningFromResume = false;
 
   constructor(
     readonly assets: PortfolioAssets, readonly store: PortfolioStore,
     readonly presets: RenderPresets, readonly cameraPresets: CameraPresets, readonly kioskPresets: KioskPresets,
+    readonly philosophyPresets: PhilosophyPresets,
     readonly defaultPreset: PresetName,
     readonly loading: PortfolioLoading, preset: PresetName = defaultPreset,
     settings = loadRenderSettings(presets[preset]), camera = cameraPresets[preset],
@@ -97,6 +101,7 @@ export class PortfolioSession {
     this.settings = settings;
     this.camera = camera;
     this.kioskEffect = kioskPresets[defaultPreset];
+    this.philosophyPresentation = philosophyPresets;
     this.syncWorldFx();
   }
 
@@ -147,13 +152,39 @@ export class PortfolioSession {
 
   private clearPhilosophy() {
     this.philosophyDeparted = true;
+    this.philosophyPreviewAt = undefined;
     if (this.store.getState().philosophyVisit !== null) this.store.setState({ philosophyVisit: null });
     this.clearPhilosophyLeaves?.();
   }
 
+  previewPhilosophy(progress: number) {
+    if (!this.acceptsWorldInput || this.loading.status("philosophy") !== "ready" ||
+        progress < this.rail.stopProgress("philosophy") || progress >= philosophyEnd) return;
+    if (this.philosophyPreviewAt === progress && this.rail.progress === progress &&
+        !this.rail.sectionActivationAllowed) return;
+    this.rail.seek(progress);
+    this.philosophyPreviewAt = progress;
+  }
+
+  replayPhilosophy() {
+    if (!this.acceptsWorldInput) return;
+    this.clearPhilosophy();
+    this.rail.seekStop("philosophy");
+  }
+
   /** Keeps the text cues over the forward climb after the canopy stops emitting. */
-  stepPhilosophy(canActivate: boolean, elapsedMs: number) {
+  stepPhilosophy(canActivate: boolean) {
     const { progress, settled, sectionActivationAllowed } = this.rail;
+    if (!sectionActivationAllowed && progress === this.philosophyPreviewAt && !this.benchmarking) {
+      if (canActivate && this.loading.status("philosophy") === "ready") {
+        if (this.store.getState().philosophyVisit === null) {
+          this.store.setState({ philosophyVisit: ++this.philosophyVisit });
+        }
+        this.syncPhilosophyPresentation?.(progress);
+      }
+      return false;
+    }
+    if (this.philosophyPreviewAt !== undefined) this.clearPhilosophy();
     if (!sectionActivationAllowed) {
       this.clearPhilosophy();
       return false;
@@ -167,7 +198,7 @@ export class PortfolioSession {
     }
     if (this.store.getState().philosophyVisit !== null) {
       if (progress < stop || progress >= philosophyEnd) this.store.setState({ philosophyVisit: null });
-      else if (canActivate) this.syncPhilosophyPresentation?.(progress, elapsedMs);
+      else if (canActivate) this.syncPhilosophyPresentation?.(progress);
     }
     return atStop && !this.philosophyDeparted && this.loading.status("philosophy") === "ready";
   }

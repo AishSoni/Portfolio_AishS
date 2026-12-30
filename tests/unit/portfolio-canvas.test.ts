@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import savedCameraPresets from "../../config/camera-preset.json";
 import savedPresets from "../../config/graphics-preset.json";
 import kioskPresets from "../../config/kiosk-preset.json";
+import philosophyPresets from "../../config/philosophy-preset.json";
 import PortfolioClient from "../../src/features/portfolio/PortfolioClient";
 import type { PortfolioCopy } from "../../src/features/portfolio/portfolio-copy";
 import { createPortfolioStore } from "../../src/features/portfolio/portfolio-store";
@@ -16,7 +17,7 @@ import { JourneyHistory } from "../../src/features/portfolio/navigation/journey-
 import { loadPortfolio } from "../../src/features/portfolio/scene/load-scene";
 import { createWorldFx } from "../../src/features/portfolio/scene/world-fx";
 import { PortfolioSession } from "../../src/features/portfolio/session";
-import { philosophyEnd, samplePhilosophyCue } from "../../src/features/portfolio/sections/philosophy/presentation";
+import { philosophyEnd, samplePhilosophyCue, samplePhilosophyWord } from "../../src/features/portfolio/sections/philosophy/presentation";
 import { parseCameraPreset } from "../../src/server/camera-presets";
 import { parseRenderPreset } from "../../src/server/portfolio-presets";
 
@@ -94,7 +95,7 @@ afterEach(async () => {
 
 it("does not report WebGL failure when React mounts the canvas fallback before renderer startup", async () => {
   const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
-  await act(() => root.render(createElement(PortfolioClient, { presets, cameraPresets, kioskPresets, copy })));
+  await act(() => root.render(createElement(PortfolioClient, { presets, cameraPresets, kioskPresets, philosophyPresets, copy })));
 
   // Real R3F mounts the fallback inside <canvas> even while waiting for layout.
   // A failure callback in that fallback's mount effect used to show Retry here.
@@ -110,7 +111,7 @@ it("retries a rejected WebGL2 startup three times, 500 ms apart, before showing 
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   vi.spyOn(console, "error").mockImplementation(() => {});
-  await act(() => root.render(createElement(PortfolioClient, { presets, cameraPresets, kioskPresets, copy })));
+  await act(() => root.render(createElement(PortfolioClient, { presets, cameraPresets, kioskPresets, philosophyPresets, copy })));
 
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect")
     .mockReturnValue(new DOMRect(0, 0, 640, 480));
@@ -159,7 +160,7 @@ async function readySession() {
   const assets = await loading.loadEntry();
   const store = createPortfolioStore();
   store.setState({ status: "ready", loaderCleared: true, selection: "origin-object" });
-  const session = new PortfolioSession(assets, store, presets, cameraPresets, kioskPresets, "Desktop", loading);
+  const session = new PortfolioSession(assets, store, presets, cameraPresets, kioskPresets, philosophyPresets, "Desktop", loading);
   session.rail.restore(0.42);
   return session;
 }
@@ -189,51 +190,74 @@ it("activates the Philosophy stop after readiness, holds text over the climb, an
   const { rail, loading, store } = session;
   rail.seekStop("philosophy");
   expect(rail.settled).toBe(false);
-  expect(session.stepPhilosophy(true, 16)).toBe(false);
+  expect(session.stepPhilosophy(true)).toBe(false);
   await loading.run("philosophy", async () => {});
   loading.ready("philosophy");
   rail.step(1, 1);
-  expect(session.stepPhilosophy(true, 16)).toBe(true);
+  expect(session.stepPhilosophy(true)).toBe(true);
   expect(store.getState().philosophyVisit).toBe(1);
 
   const sync = vi.fn();
   session.syncPhilosophyPresentation = sync;
   rail.driveTo(0.3, "section");
   rail.step(1, 1);
-  expect(session.stepPhilosophy(true, 16)).toBe(false);
+  expect(session.stepPhilosophy(true)).toBe(false);
   expect(store.getState().philosophyVisit).toBe(1);
-  expect(sync).toHaveBeenLastCalledWith(0.3, 16);
+  expect(sync).toHaveBeenLastCalledWith(0.3);
   sync.mockClear();
-  session.stepPhilosophy(false, 16);
+  session.stepPhilosophy(false);
   expect(sync).not.toHaveBeenCalled();
   rail.driveTo(philosophyEnd, "section");
   rail.step(1, 1);
-  session.stepPhilosophy(true, 16);
+  session.stepPhilosophy(true);
   expect(store.getState().philosophyVisit).toBeNull();
 
   const clear = vi.fn();
   session.clearPhilosophyLeaves = clear;
   rail.seek(rail.stopProgress("philosophy"));
-  expect(session.stepPhilosophy(true, 16)).toBe(false);
+  expect(session.stepPhilosophy(true)).toBe(false);
   expect(clear).toHaveBeenCalledOnce();
   rail.scroll(20, false, 0, 1);
   rail.step(1, 1);
   rail.scroll(-20, false, 100, 1);
   for (let i = 0; i < 20; i++) rail.step(0.1, 1);
-  expect(session.stepPhilosophy(true, 16)).toBe(true);
+  expect(session.stepPhilosophy(true)).toBe(true);
   expect(store.getState().philosophyVisit).toBe(2);
+
+  session.previewPhilosophy(0.17);
+  expect(session.stepPhilosophy(true)).toBe(false);
+  expect(sync).toHaveBeenLastCalledWith(0.17);
+  rail.seek(0.18);
+  expect(session.stepPhilosophy(true)).toBe(false);
+  expect(store.getState().philosophyVisit).toBeNull();
+  session.replayPhilosophy();
+  expect(session.stepPhilosophy(true)).toBe(true);
+  expect(store.getState().philosophyVisit).toBe(3);
 });
 
-it("separates the Philosophy cues with clear frames and lets the opening settle at rest", () => {
+it("scrubs all Philosophy entrances and exits by rail distance and leaves clear frames between cues", () => {
   const stop = 0.05;
-  expect(samplePhilosophyCue(stop, stop, 0)).toMatchObject({ index: 0, opacity: 0, sweep: 1 });
-  expect(samplePhilosophyCue(stop, stop, 1)).toMatchObject({ index: 0, opacity: 1, sweep: 0 });
-  expect(samplePhilosophyCue(0.115, stop, 1)).toBeNull();
-  expect(samplePhilosophyCue(0.17, stop, 1)).toMatchObject({ index: 1, opacity: 1, sweep: 0 });
-  expect(samplePhilosophyCue(0.21, stop, 1)).toBeNull();
-  expect(samplePhilosophyCue(0.26, stop, 1)).toMatchObject({ index: 2, opacity: 1, sweep: 0 });
-  expect(samplePhilosophyCue(0.305, stop, 1)?.opacity).toBeCloseTo(0.34);
-  expect(samplePhilosophyCue(philosophyEnd, stop, 1)).toBeNull();
+  const sample = (progress: number) => samplePhilosophyCue(progress, stop, philosophyPresets.Desktop.cues);
+  const midEntry = stop + (0.103 - stop) * philosophyPresets.Desktop.cues[0].entrance / 2;
+  const entering = sample(midEntry);
+  expect(entering?.enter).toBeCloseTo(0.5);
+  const wordSweeps = (progress: number) =>
+    Array.from({ length: 9 }, (_, index) => samplePhilosophyWord(sample(progress)!.enter, index, 9));
+  const staggered = wordSweeps(midEntry);
+  expect(staggered[0]).toBe(0);
+  expect(staggered[4]).toBeCloseTo(0.25);
+  expect(staggered[8]).toBe(1);
+  expect(wordSweeps(0.075)).toEqual(Array(9).fill(0));
+  expect(wordSweeps(midEntry)).toEqual(staggered);
+  expect(wordSweeps(stop)).toEqual(Array(9).fill(1));
+  expect(sample(0.115)).toBeNull();
+  expect(sample(0.17)).toMatchObject({ index: 1, enter: 1 });
+  expect(sample(0.219)).toBeNull();
+  expect(sample(0.26)).toMatchObject({ index: 2, enter: 1 });
+  const leaving = sample(0.31);
+  expect(leaving).toMatchObject({ index: 2, enter: 1 });
+  expect(leaving?.exit).toBeCloseTo(0.61);
+  expect(sample(philosophyEnd)).toBeNull();
 });
 
 it("suspends rendering ownership and keeps the flat view until an exact origin is rendered again", async () => {

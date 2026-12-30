@@ -28,6 +28,7 @@ import TravelLoadStatus from "./ui/TravelLoadStatus";
 import RecoveryStatus from "./ui/RecoveryStatus";
 import KioskSection from "./sections/KioskSection";
 import PhilosophySection from "./sections/PhilosophySection";
+import type { PhilosophyPresets } from "./sections/philosophy/presets";
 import { createKioskIntroduction } from "./sections/kiosk/kiosk-introduction";
 import "./ui/portfolio-ui.css";
 
@@ -41,10 +42,11 @@ const LoadDashboard = dev
 
 type Boot = { loading: PortfolioLoading; capture?: LoadCapture; startSession: () => Promise<PortfolioSession> };
 
-export default function PortfolioClient({ presets, cameraPresets, kioskPresets, copy }: {
+export default function PortfolioClient({ presets, cameraPresets, kioskPresets, philosophyPresets, copy }: {
   presets: RenderPresets;
   cameraPresets: CameraPresets;
   kioskPresets: KioskPresets;
+  philosophyPresets: PhilosophyPresets;
   copy: PortfolioCopy;
 }) {
   const [store] = useState(createPortfolioStore);
@@ -93,7 +95,7 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
           capture,
           async startSession() {
             const assets = await loading.loadEntry();
-            return new PortfolioSession(assets, store, presets, cameraPresets, kioskPresets, defaultPreset,
+            return new PortfolioSession(assets, store, presets, cameraPresets, kioskPresets, philosophyPresets, defaultPreset,
               loading, preset, settings, camera);
           },
         };
@@ -112,7 +114,7 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
       store.setState({ status: "failed", message: "The portfolio could not load. Check your connection and retry." });
     });
     return () => { active = false; };
-  }, [attempt, presets, cameraPresets, kioskPresets, session, store]);
+  }, [attempt, presets, cameraPresets, kioskPresets, philosophyPresets, session, store]);
   useEffect(() => () => capture?.dispose(), [capture]);
 
   useEffect(() => {

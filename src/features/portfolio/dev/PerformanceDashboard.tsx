@@ -17,6 +17,7 @@ import BenchmarkResults from "./BenchmarkResults";
 import CameraControls from "./CameraControls";
 import FrameTimeGraph from "./FrameTimeGraph";
 import KioskControls from "./KioskControls";
+import PhilosophyControls from "./PhilosophyControls";
 import PresetSave from "./PresetSave";
 import SettingRow from "./SettingRow";
 import ShaderControls from "./ShaderControls";
@@ -63,6 +64,7 @@ export default function PerformanceDashboard({ session, loadCapture }: { session
   const [captureMessage, setCaptureMessage] = useState("");
   const status = useStore(session.store, (state) => state.status);
   const lighting = useStore(session.store, (state) => state.bakedLighting);
+  const kioskActive = useStore(session.store, (state) => state.kioskActive);
   const renderer = useRef<WebGLRenderer>(null);
   const spector = useRef<InstanceType<typeof import("spectorjs").Spector>>(null);
   const runner = useRef<ReturnType<typeof createBenchmark>>(null);
@@ -323,7 +325,7 @@ export default function PerformanceDashboard({ session, loadCapture }: { session
   );
   return (
     <>
-      <aside className="perf-left" aria-label="Shader, camera, and kiosk controls">
+      <aside className="perf-left" aria-label="Shader, camera, and section controls">
         <ShaderControls settings={settings} saved={savedSettings} lighting={lighting} update={update} />
         <CameraControls rail={session.rail} progress={last?.u ?? session.rail.progress} camera={camera}
           saved={savedCameraPresets[cameraPreset]} preset={cameraPreset} update={updateCamera} canPreview={canUse}
@@ -336,7 +338,8 @@ export default function PerformanceDashboard({ session, loadCapture }: { session
             </SettingRow>
           )}
           save={<PresetSave kind="camera" name={cameraPreset} value={() => session.camera} onSaved={setSavedCameraPresets} />} />
-        <KioskControls session={session} canTune={canUse} />
+        <KioskControls session={session} canTune={canUse} visible={kioskActive} />
+        <PhilosophyControls session={session} canTune={canUse} />
         <WorldFxControls
           settings={settings.attributes}
           saved={savedSettings.attributes}

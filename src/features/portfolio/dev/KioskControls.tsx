@@ -12,7 +12,9 @@ function formatValue(key: keyof KioskEffect, value: number) {
   return `${Math.round(value * 100)}%`;
 }
 
-export default function KioskControls({ session, canTune }: { session: PortfolioSession; canTune: boolean }) {
+export default function KioskControls({ session, canTune, visible }: {
+  session: PortfolioSession; canTune: boolean; visible: boolean;
+}) {
   const [name, setName] = useState(session.defaultPreset);
   const [saved, setSaved] = useState(session.kioskPresets);
   const [drafts, setDrafts] = useState<Partial<KioskPresets>>({});
@@ -30,7 +32,7 @@ export default function KioskControls({ session, canTune }: { session: Portfolio
   }
 
   return (
-    <details className="perf-panel perf-kiosk" data-portfolio-kiosk-controls>
+    <details className="perf-panel perf-kiosk" data-portfolio-kiosk-controls hidden={!visible}>
       <summary>Kiosk effect</summary>
       <fieldset aria-label="Kiosk effect settings" disabled={!canTune}>
         <SettingRow label="Kiosk preset" resetDisabled={name === session.defaultPreset}

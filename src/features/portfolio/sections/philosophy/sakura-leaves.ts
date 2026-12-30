@@ -6,10 +6,10 @@ import {
 import vertexShader from "../../rendering/glsl/sakura-leaf.vert.glsl";
 import fragmentShader from "../../rendering/glsl/sakura-leaf.frag.glsl";
 import surface from "../../rendering/glsl/surface.glsl";
+import type { SakuraTuning } from "./presets";
 import type { measureSakuraCanopy } from "./sakura-canopy";
 
 const capacity = 64;
-const leavesPerSecond = 15;
 const span = 2 * Math.PI;
 
 export function createSakuraLeaves(scene: Scene, canopy: ReturnType<typeof measureSakuraCanopy>) {
@@ -24,10 +24,12 @@ export function createSakuraLeaves(scene: Scene, canopy: ReturnType<typeof measu
   geometry.setAttribute("aCenter", centers);
   geometry.setAttribute("aPose", poses);
 
+  const glow = { value: 1 };
   const material = new ShaderMaterial({
     name: "Philosophy sakura leaves",
     vertexShader,
     fragmentShader: `${surface}\n${fragmentShader}`,
+    uniforms: { uGlow: glow },
     transparent: true,
     depthTest: true,
     depthWrite: false,
@@ -80,16 +82,17 @@ export function createSakuraLeaves(scene: Scene, canopy: ReturnType<typeof measu
 
   return {
     clear,
-    step(seconds: number, active: boolean) {
+    step(seconds: number, active: boolean, tuning: SakuraTuning) {
+      active = active && tuning.density > 0;
       if (!active && !count) {
         if (emitting) clear();
         return;
       }
-      if (active && !emitting) carry = 5;
+      if (active && !emitting) carry = Math.min(5, tuning.density / 3);
       emitting = active;
       if (active) {
         // Age leaves by elapsed time, but never catch up missed births in one frame.
-        carry += Math.min(seconds, 0.1) * leavesPerSecond;
+        carry += Math.min(seconds, 0.1) * tuning.density;
         const due = Math.floor(carry);
         carry -= due;
         for (let i = 0; i < due && count < capacity; i++) spawn();
@@ -98,20 +101,24 @@ export function createSakuraLeaves(scene: Scene, canopy: ReturnType<typeof measu
       for (let i = 0; i < count;) {
         const leaf = leaves[i];
         leaf.age += seconds;
-        const { age, life, origin, phase, fall, size } = leaf;
+        const { age, origin, phase, fall, size } = leaf;
+        const life = leaf.life * tuning.life;
         if (age >= life) {
           leaves[i] = leaves[--count];
           leaves[count] = leaf;
           continue;
         }
-        const gust = Math.sin(age * 2.4 + phase) - Math.sin(phase);
-        const sway = Math.cos(age * 2 + phase) - Math.cos(phase);
-        centers.setXYZ(i, origin.x + age * 0.21 + gust * 0.21, origin.y - age * fall, origin.z + sway * 0.3);
+        const gust = Math.sin(age * 2.4 * tuning.flutter + phase) - Math.sin(phase);
+        const sway = Math.cos(age * 2 * tuning.flutter + phase) - Math.cos(phase);
+        centers.setXYZ(i, origin.x + (age * 0.21 + gust * 0.21) * tuning.drift,
+          origin.y - age * fall * tuning.fall, origin.z + sway * 0.3 * tuning.drift);
         const fade = Math.min(1, age / 0.23, (life - age) / 0.85);
-        poses.setXYZW(i, size, phase + gust, 0.26 + 0.74 * Math.abs(Math.sin(age * 3 + phase)), fade);
+        poses.setXYZW(i, size * tuning.size, phase + gust,
+          0.26 + 0.74 * Math.abs(Math.sin(age * 3 * tuning.flutter + phase)), fade);
         i++;
       }
       centers.needsUpdate = poses.needsUpdate = true;
+      glow.value = tuning.glow;
       geometry.instanceCount = count;
       mesh.visible = count > 0;
     },

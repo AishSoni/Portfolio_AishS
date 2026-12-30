@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { cameraPresetFile, graphicsPresetFile, kioskPresetFile, presetSaveEndpoint } from "../portfolio-constants";
+import { cameraPresetFile, graphicsPresetFile, kioskPresetFile, philosophyPresetFile, presetSaveEndpoint } from "../portfolio-constants";
 import type { PresetName } from "../render-presets";
 
-const presetFiles = { graphics: graphicsPresetFile, camera: cameraPresetFile, kiosk: kioskPresetFile };
+const presetFiles = { graphics: graphicsPresetFile, camera: cameraPresetFile, kiosk: kioskPresetFile, philosophy: philosophyPresetFile };
 
 export default function PresetSave<T>({ kind, name, value, onSaved }: {
   kind: keyof typeof presetFiles;
