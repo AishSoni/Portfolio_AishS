@@ -2,6 +2,8 @@ import type { TuningRange } from "../../render-preset-constants";
 import type { PresetName } from "../../render-presets";
 
 export const philosophyScrollSpeed = { min: 10, max: 100, step: 1, default: 100 };
+export const philosophyEntranceMax = 0.55;
+export const philosophyExitMax = 0.35;
 
 export const philosophyTypeRanges = [
   ["size", "Type size (px)", 20, 110, 1],
@@ -19,8 +21,8 @@ export const philosophyMotionRanges = [
   ["sweepY", "Sweep y (em)", -3, 3, 0.05],
   ["bend", "Arc height (em)", -3, 3, 0.05],
   ["tilt", "Entry tilt (°)", -18, 18, 1],
-  ["entrance", "Entry share of shot distance", 0.08, 0.55, 0.01],
-  ["exit", "Exit share of shot distance", 0.08, 0.35, 0.01],
+  ["entrance", "Entry distance", 0.08, philosophyEntranceMax, 0.01],
+  ["exit", "Exit distance", 0.08, philosophyExitMax, 0.01],
   ["blur", "Entry blur (px)", 0, 8, 0.25],
 ] as const satisfies readonly TuningRange[];
 
@@ -29,6 +31,18 @@ export const philosophyCueRanges = [...philosophyTypeRanges, ...philosophyMotion
 export const philosophyCueColors = [
   ["ink", "Ink"], ["edge", "Outline and shadow"], ["accent", "Accent ink"],
 ] as const;
+
+export const philosophyBodyRanges = [
+  ["size", "Paragraph size (px)", 14, 28, 1],
+  ["width", "Paragraph max width (vw)", 15, 90, 1],
+  ["x", "Paragraph anchor x (%)", 0, 100, 1],
+  ["y", "Paragraph anchor y (%)", 10, 90, 1],
+  ["outline", "Paragraph outline (px)", 0, 1.5, 0.05],
+  ["shadow", "Paragraph shadow radius (px)", 0, 12, 0.5],
+  ["shadowOpacity", "Paragraph shadow opacity (%)", 0, 100, 1],
+] as const satisfies readonly TuningRange[];
+
+export const philosophyBodyColors = [["ink", "Paragraph ink"], ["edge", "Paragraph outline and shadow"]] as const;
 
 export const sakuraRanges = [
   ["density", "Leaves per second", 0, 32, 1],
@@ -40,8 +54,10 @@ export const sakuraRanges = [
   ["glow", "Glow (×)", 0, 2, 0.05],
 ] as const satisfies readonly TuningRange[];
 
+export type PhilosophyBody = Record<(typeof philosophyBodyRanges)[number][0], number> &
+  Record<(typeof philosophyBodyColors)[number][0], string>;
 export type PhilosophyCue = Record<(typeof philosophyCueRanges)[number][0], number> &
-  Record<(typeof philosophyCueColors)[number][0], string>;
+  Record<(typeof philosophyCueColors)[number][0], string> & { body: PhilosophyBody };
 export type SakuraTuning = Record<(typeof sakuraRanges)[number][0], number>;
 export type PhilosophyPreset = { scrollSpeed: number; cues: readonly PhilosophyCue[]; sakura: SakuraTuning };
 export type PhilosophyPresets = Record<PresetName, PhilosophyPreset>;

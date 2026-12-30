@@ -220,6 +220,51 @@ test("uses the nearest eligible stop when two windows overlap", () => {
   expect(controller.progress).toBe(0.35);
 });
 
+test.each([1, -1])("local reading snaps settle and release in direction %s without changing section", (direction) => {
+  const controller = new RailController(scrollRail);
+  const point = 0.28;
+  const reading = { points: [point], radius: 0.004 };
+  const step = (seconds: number) => controller.step(seconds, 4, defaultRailSnapMargins, undefined, reading);
+  controller.seek(point - direction * 0.006);
+  controller.scroll(direction * 3, false, 0, 4);
+  step(0.2);
+  expect(controller.progress).toBeCloseTo(point - direction * 0.0024);
+  step(0.02);
+  expect(Math.abs(controller.progress - point)).toBeLessThan(0.0024);
+  step(1);
+  expect(controller.progress).toBe(point);
+  expect(controller.settled).toBe(true);
+  expect(controller.section).toBe("philosophy");
+
+  controller.scroll(direction * 1, false, 400, 4);
+  step(0.2);
+  step(1);
+  expect(controller.progress).toBeCloseTo(point + direction * 0.0012);
+  controller.scroll(direction * 5, false, 500, 4);
+  step(0.2);
+  step(1);
+  expect(controller.progress).toBeCloseTo(point + direction * 0.0072);
+
+  controller.scroll(-direction * 4, false, 600, 4);
+  step(0.2);
+  step(0.02);
+  const pulling = controller.progress;
+  controller.scroll(direction * 1, false, 630, 4);
+  step(0.2);
+  step(1);
+  expect(controller.progress).toBeCloseTo(pulling + direction * 0.0012);
+
+  controller.previewSnap(point + 0.002);
+  step(1);
+  expect(controller.progress).toBe(point + 0.002);
+  controller.driveTo(point - 0.002, "section");
+  step(1);
+  step(1);
+  expect(controller.progress).toBe(point - 0.002);
+  controller.scroll(100, true, 700, 4);
+  expect(controller.progress).toBe(0.35);
+});
+
 test("public scroll cannot open the route beyond the crossroads", () => {
   const controller = new RailController(scrollRail);
   controller.seek(0.78);

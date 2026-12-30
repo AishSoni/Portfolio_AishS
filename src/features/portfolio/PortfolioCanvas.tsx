@@ -13,7 +13,7 @@ import { createKioskDisplay, type KioskDisplay } from "./rendering/passes/kiosk-
 import { createGpuBacklogProbe } from "./rendering/webgl/backlog";
 import { createKioskInteraction, type KioskInteraction } from "./sections/kiosk/kiosk-interaction";
 import type { KioskIntroductionPlayback } from "./sections/kiosk/kiosk-introduction";
-import { philosophyEnd } from "./sections/philosophy/presentation";
+import { philosophyEnd, philosophyReadingSnaps } from "./sections/philosophy/presentation";
 import { createSakuraLeaves } from "./sections/philosophy/sakura-leaves";
 
 const diagnostics = process.env.PORTFOLIO_DEV_ENABLED === "1";
@@ -207,7 +207,9 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
           if (!rail.stepKiosk(elapsedMs / 1000, reducedMotion)) {
             const speedLimit = session.benchmarkSpeedLimit;
             rail.step(elapsedMs / 1000, speedLimit === undefined ? speed : Math.min(speed, speedLimit),
-              snapMargins, philosophySpeedZone());
+              snapMargins, philosophySpeedZone(),
+              !reducedMotion && !session.benchmarking && loading.status("philosophy") === "ready"
+                ? philosophyReadingSnaps : undefined);
           }
         }
         if (!validating && !preparingPhilosophy) {

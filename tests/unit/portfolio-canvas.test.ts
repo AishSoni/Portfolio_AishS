@@ -17,7 +17,9 @@ import { JourneyHistory } from "../../src/features/portfolio/navigation/journey-
 import { loadPortfolio } from "../../src/features/portfolio/scene/load-scene";
 import { createWorldFx } from "../../src/features/portfolio/scene/world-fx";
 import { PortfolioSession } from "../../src/features/portfolio/session";
-import { philosophyEnd, samplePhilosophyCue, samplePhilosophyWord } from "../../src/features/portfolio/sections/philosophy/presentation";
+import {
+  philosophyEnd, philosophyReadingSnaps, philosophyShot, samplePhilosophyCue, samplePhilosophyWord,
+} from "../../src/features/portfolio/sections/philosophy/presentation";
 import { parseCameraPreset } from "../../src/server/camera-presets";
 import { parseRenderPreset } from "../../src/server/portfolio-presets";
 
@@ -279,10 +281,14 @@ it("scrubs Philosophy on scroll reversals without requiring the camera to settle
 
 it("scrubs all Philosophy entrances and exits by rail distance and leaves clear frames between cues", () => {
   const stop = 0.05;
-  const sample = (progress: number) => samplePhilosophyCue(progress, stop, philosophyPresets.Desktop.cues);
-  const midEntry = stop + (0.103 - stop) * philosophyPresets.Desktop.cues[0].entrance / 2;
+  const { cues } = philosophyPresets.Desktop;
+  const sample = (progress: number) => samplePhilosophyCue(progress, stop, cues);
+  const opening = philosophyShot(0, stop, cues[0]);
+  const midEntry = (opening.start + opening.enterEnd) / 2;
   const entering = sample(midEntry);
   expect(entering?.enter).toBeCloseTo(0.5);
+  expect(entering?.paragraph).toBe(0);
+  expect(sample(opening.start + (opening.enterEnd - opening.start) * 0.75)?.paragraph).toBeGreaterThan(0);
   const wordSweeps = (progress: number) =>
     Array.from({ length: 9 }, (_, index) => samplePhilosophyWord(sample(progress)!.enter, index, 9));
   const staggered = wordSweeps(midEntry);
@@ -291,14 +297,20 @@ it("scrubs all Philosophy entrances and exits by rail distance and leaves clear 
   expect(staggered[8]).toBe(1);
   expect(wordSweeps(0.075)).toEqual(Array(9).fill(0));
   expect(wordSweeps(midEntry)).toEqual(staggered);
-  expect(wordSweeps(stop)).toEqual(Array(9).fill(1));
+  expect(wordSweeps(stop)).toEqual(Array(9).fill(0));
+  [stop, ...philosophyReadingSnaps.points].forEach((readAt, index) => {
+    for (const offset of [-philosophyReadingSnaps.radius, 0, philosophyReadingSnaps.radius]) {
+      expect(sample(readAt + offset)).toMatchObject({ index, enter: 1, paragraph: 1, exit: 0 });
+    }
+  });
   expect(sample(0.115)).toBeNull();
   expect(sample(0.17)).toMatchObject({ index: 1, enter: 1 });
   expect(sample(0.219)).toBeNull();
   expect(sample(0.26)).toMatchObject({ index: 2, enter: 1 });
-  const leaving = sample(0.31);
+  const landing = philosophyShot(2, stop, cues[2]);
+  const leaving = sample((landing.exitStart + landing.end) / 2);
   expect(leaving).toMatchObject({ index: 2, enter: 1 });
-  expect(leaving?.exit).toBeCloseTo(0.61);
+  expect(leaving?.exit).toBeCloseTo(0.5);
   expect(sample(philosophyEnd)).toBeNull();
 });
 

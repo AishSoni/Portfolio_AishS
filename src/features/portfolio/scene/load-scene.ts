@@ -16,6 +16,7 @@ import { createKioskGlass } from "./kiosk-glass";
 import { bindKiosk } from "./kiosk-bindings";
 import { createWorldFx, measureScreenFrame, tagFoliage } from "./world-fx";
 import { mountKioskLabels } from "./kiosk-labels.in-world-ui";
+import { mountPhilosophySign } from "./philosophy-sign.in-world-ui";
 import { assetBase, foregroundModels, sceneLighting, sceneModels } from "./scene-constants";
 import type { BackdropExport, BindingExport, LightingExport, SkylineLayer } from "./scene-metadata";
 
@@ -93,6 +94,7 @@ export async function loadPortfolio(load: LoadCoordinator) {
   const foreground = loadedModels.slice(0, foregroundModels.length);
   const kiosk = bindKiosk(index, bindings);
   mountKioskLabels(index);
+  mountPhilosophySign(index);
   scene.updateMatrixWorld(true);
   const worldFx = createWorldFx();
   worldFx.orientSun(direction);

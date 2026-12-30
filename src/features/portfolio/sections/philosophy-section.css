@@ -10,38 +10,79 @@
   visibility: hidden;
 }
 
-.philosophy-statement > p {
-  --cue-visible: 0;
-  --cue-exit: 0;
-  --cue-origin: -50%;
-  --cue-align: center;
-  --cue-exit-clearance: 1.5rem;
-  --cue-out-x: 0vw;
-  --cue-out-y: calc(var(--cue-y) * -1vh - 50% - var(--cue-exit-clearance));
-  --cue-type: clamp(calc(var(--cue-size) * 0.64px), calc(var(--cue-size) * 0.07vw), calc(var(--cue-size) * 1px));
-  --cue-shadow-value: 0 1px calc(var(--cue-shadow) * 1px)
-    color-mix(in srgb, var(--cue-edge) calc(var(--cue-shadowOpacity) * 1%), transparent);
+.philosophy-statement > section:not([data-active]) {
+  opacity: 0;
+}
+
+.philosophy-statement :is(h3, p) {
+  --cue-origin: 0%;
+  --cue-clearance: 1.5rem;
+  --cue-off-left: calc(var(--cue-x) * -1vw - 100% - var(--cue-origin) - var(--cue-clearance));
+  --cue-off-right: calc((100 - var(--cue-x)) * 1vw - var(--cue-origin) + var(--cue-clearance));
+  --cue-out-x: var(--cue-off-left);
+  --cue-out-y: -0.6em;
+  --cue-shadow-ink: color-mix(in srgb, var(--cue-edge) calc(var(--cue-shadowOpacity) * 1%), transparent);
+  --cue-shadow-value: 0 1px calc(var(--cue-shadow) * 1px) var(--cue-shadow-ink);
   position: absolute;
-  top: calc(var(--cue-y) * 1%);
-  left: calc(var(--cue-x) * 1%);
+  inset-block-start: calc(var(--cue-y) * 1%);
+  inset-inline-start: calc(var(--cue-x) * 1%);
   inline-size: max-content;
   max-inline-size: calc(var(--cue-width) * 1vw);
   margin: 0;
-  opacity: var(--cue-visible);
   color: var(--cue-ink);
-  font: italic 100 var(--cue-type) / 1.07 "Philosophy Fraunces", Georgia, serif;
-  letter-spacing: -0.018em;
-  text-wrap: balance;
-  text-align: var(--cue-align);
   -webkit-text-stroke: calc(var(--cue-outline) * 1px) var(--cue-edge);
   paint-order: stroke fill;
   text-shadow: var(--cue-shadow-value);
-  transform:
-    translate3d(
-      calc(var(--cue-origin) + var(--cue-out-x) * var(--cue-exit)),
-      calc(-50% + var(--cue-out-y) * var(--cue-exit)),
-      0
-    );
+}
+
+.philosophy-statement h3 {
+  --cue-type: clamp(calc(var(--cue-size) * 0.64px), calc(var(--cue-size) * 0.07vw), calc(var(--cue-size) * 1px));
+  font: italic 100 var(--cue-type) / 1.04 "Philosophy Fraunces", Georgia, serif;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+  transform: translate(
+    calc(var(--cue-origin) + var(--cue-out-x) * var(--cue-exit, 0)),
+    calc(var(--cue-out-y) * var(--cue-exit, 0))
+  );
+}
+
+.philosophy-statement p {
+  --body-enter: 0;
+  --body-sweep: 13vw;
+  --cue-out-x: var(--cue-off-right);
+  --body-shadow: calc(var(--cue-shadow) * 1px);
+  font: 450 clamp(min(16px, calc(var(--cue-size) * 1px)), calc(var(--cue-size) * 0.07vw), calc(var(--cue-size) * 1px)) / 1.35 "Plus Jakarta Sans", system-ui, sans-serif;
+  text-wrap: pretty;
+  text-shadow:
+    0 0 calc(var(--body-shadow) * 0.35) var(--cue-shadow-ink),
+    0 0 calc(var(--body-shadow) * 0.65) var(--cue-shadow-ink),
+    0 0 var(--body-shadow) var(--cue-shadow-ink),
+    0 calc(var(--body-shadow) * 0.2) calc(var(--body-shadow) * 1.45) var(--cue-shadow-ink);
+  opacity: var(--body-enter);
+  transform: translate(
+    calc(var(--cue-origin) + var(--body-sweep) * (1 - var(--body-enter)) + var(--cue-out-x) * var(--cue-exit, 0)),
+    calc(0.8em * (1 - var(--body-enter)) + var(--cue-out-y) * var(--cue-exit, 0))
+  );
+}
+
+.philosophy-statement > section:nth-child(odd) p,
+.philosophy-statement > section:nth-child(2) h3 {
+  --cue-origin: -100%;
+}
+
+.philosophy-statement > section:nth-child(2) h3 {
+  --cue-out-x: var(--cue-off-right);
+  text-align: right;
+}
+
+.philosophy-statement > section:nth-child(2) p {
+  --body-sweep: -13vw;
+  --cue-out-x: var(--cue-off-left);
+}
+
+.philosophy-statement > section:nth-child(3) h3 {
+  --cue-out-x: 0vw;
+  --cue-out-y: calc(var(--cue-y) * -1vh - 100% - var(--cue-clearance));
 }
 
 .philosophy-word {
@@ -58,43 +99,18 @@
   filter: blur(calc(var(--cue-blur) * 1px * var(--word-sweep)));
 }
 
-.philosophy-statement strong {
+.philosophy-statement :is(em, strong) {
   color: var(--cue-accent);
-  font-weight: inherit;
+  font: inherit;
   text-shadow: var(--cue-shadow-value), 0 0 calc(var(--cue-glow) * 1px) var(--cue-accent);
 }
 
-.philosophy-statement > p:nth-child(-n + 2) {
-  --cue-out-x: calc(var(--cue-x) * -1vw - 100% - var(--cue-origin) - var(--cue-exit-clearance));
-  --cue-out-y: -0.6em;
-}
-
-.philosophy-statement > p:nth-child(2) {
-  --cue-out-y: 0.55em;
-}
-
-@media (orientation: landscape) {
-  .philosophy-statement > p:nth-child(1) {
-    --cue-origin: 0%;
-    --cue-align: left;
-  }
-
-  .philosophy-statement > p:nth-child(2) {
-    --cue-origin: -100%;
-    --cue-align: right;
-  }
-}
-
 @media (orientation: portrait) {
-  .philosophy-statement > p {
-    --cue-type: clamp(calc(var(--cue-size) * 0.76px), calc(var(--cue-size) * 0.255vw), calc(var(--cue-size) * 1px));
+  .philosophy-statement h3 {
+    --cue-type: clamp(calc(var(--cue-size) * 0.8px), calc(var(--cue-size) * 0.255vw), calc(var(--cue-size) * 1px));
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .philosophy-statement[data-at-stop="true"] > p:first-child .philosophy-word {
-    opacity: 1;
-    transform: none;
-    filter: none;
+  .philosophy-statement p {
+    font-size: calc(var(--cue-size) * 1px);
   }
 }

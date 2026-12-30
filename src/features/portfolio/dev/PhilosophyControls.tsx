@@ -1,34 +1,39 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { PresetName } from "../render-presets";
 import type { PortfolioSession } from "../session";
-import { philosophyCueWindows } from "../sections/philosophy/presentation";
+import { philosophyCueWindows, philosophyShot } from "../sections/philosophy/presentation";
 import {
-  philosophyCueColors, philosophyCueRanges, philosophyMotionRanges, philosophyScrollSpeed, philosophyTypeRanges, sakuraRanges,
-  type PhilosophyCue, type PhilosophyPreset,
+  philosophyBodyColors, philosophyBodyRanges, philosophyCueColors, philosophyCueRanges, philosophyMotionRanges,
+  philosophyScrollSpeed, philosophyTypeRanges, sakuraRanges, type PhilosophyBody, type PhilosophyCue, type PhilosophyPreset,
 } from "../sections/philosophy/presets";
 import PresetSave from "./PresetSave";
 import SettingRow from "./SettingRow";
 
-const settledPhase = 55;
 const portraitQuery = "(orientation: portrait)";
 
 export default function PhilosophyControls({ session, canTune }: { session: PortfolioSession; canTune: boolean }) {
   const [name, setName] = useState<PresetName>(() => matchMedia(portraitQuery).matches ? "Mobile" : "Desktop");
   const [index, setIndex] = useState(0);
-  const [phase, setPhase] = useState(settledPhase);
+  const [previewAt, setPreviewAt] = useState<number | null>(null);
   const [saved, setSaved] = useState(session.philosophyPresets);
   const [drafts, setDrafts] = useState(session.philosophyPresentation);
   const settings = drafts[name];
   const baseline = saved[name];
   const cue = settings.cues[index];
   const savedCue = baseline.cues[index];
+  const stop = session.rail.stopProgress("philosophy");
+  const shot = philosophyShot(index, stop, cue);
+  const phase = Math.round(100 * ((previewAt ?? shot.readAt) - shot.start) / (shot.end - shot.start));
   const { loading } = session;
   useSyncExternalStore(loading.subscribe, loading.getVersion, loading.getVersion);
   const ready = loading.status("philosophy") === "ready";
   const dirty = settings.scrollSpeed !== baseline.scrollSpeed ||
     sakuraRanges.some(([key]) => settings.sakura[key] !== baseline.sakura[key]) ||
-    settings.cues.some((cue, shot) => [...philosophyCueRanges, ...philosophyCueColors]
-      .some(([key]) => cue[key] !== baseline.cues[shot][key]));
+    settings.cues.some((cue, index) => {
+      const saved = baseline.cues[index];
+      return [...philosophyCueRanges, ...philosophyCueColors].some(([key]) => cue[key] !== saved[key]) ||
+        [...philosophyBodyRanges, ...philosophyBodyColors].some(([key]) => cue.body[key] !== saved.body[key]);
+    });
 
   useEffect(() => {
     const portrait = matchMedia(portraitQuery);
@@ -44,23 +49,27 @@ export default function PhilosophyControls({ session, canTune }: { session: Port
     setDrafts(updated);
   }
 
-  function updateCue(change: Partial<PhilosophyCue>, at: number) {
-    update({ ...settings, cues: settings.cues.map((value, shot) => shot === index ? { ...value, ...change } : value) });
-    preview(index, at);
+  function updateCue(change: Partial<PhilosophyCue>, beat: "entry" | "exit" | "reading" = "reading") {
+    const next = { ...cue, ...change };
+    update({ ...settings, cues: settings.cues.map((value, shot) => shot === index ? next : value) });
+    const frame = philosophyShot(index, stop, next);
+    const progress = beat === "entry" ? (frame.start + frame.enterEnd) / 2
+      : beat === "exit" ? (frame.exitStart + frame.end) / 2 : null;
+    preview(index, progress, next);
   }
 
-  function preview(shotIndex: number, at: number) {
-    const shot = philosophyCueWindows[shotIndex];
-    const start = shot.start ?? session.rail.stopProgress("philosophy");
-    setPhase(at);
-    session.previewPhilosophy(start + (shot.end - start) * at / 100);
+  function updateBody<K extends keyof PhilosophyBody>(key: K, value: PhilosophyBody[K]) {
+    updateCue({ body: { ...cue.body, [key]: value } });
+  }
+
+  function preview(shotIndex: number, progress: number | null = null, next = settings.cues[shotIndex]) {
+    setPreviewAt(progress);
+    session.previewPhilosophy(progress ?? philosophyShot(shotIndex, stop, next).readAt);
   }
 
   function cueSliders(ranges: readonly (typeof philosophyCueRanges)[number][], framing: boolean) {
     function adjust(key: (typeof philosophyCueRanges)[number][0], value: number) {
-      const entrance = key === "entrance" ? value : cue.entrance;
-      const at = framing ? settledPhase : Math.round(key === "exit" ? 100 - value * 50 : entrance * 50);
-      updateCue({ [key]: value }, at);
+      updateCue({ [key]: value }, framing ? "reading" : key === "exit" ? "exit" : "entry");
     }
 
     return ranges.map(([key, label, min, max, step]) => (
@@ -91,31 +100,48 @@ export default function PhilosophyControls({ session, canTune }: { session: Port
           <select value={index} onChange={(event) => {
             const next = Number(event.currentTarget.value);
             setIndex(next);
-            preview(next, settledPhase);
+             preview(next);
           }}>
             {philosophyCueWindows.map(({ title }, value) => <option key={title} value={value}>{title}</option>)}
           </select>
         </label>
         <div className="perf-actions">
-          <button type="button" onClick={() => preview(index, phase)}>Return to preview</button>
+          <button type="button" onClick={() => preview(index, previewAt)}>Return to preview</button>
           <button type="button" onClick={() => {
             setIndex(0);
-            setPhase(settledPhase);
+            setPreviewAt(null);
             session.replayPhilosophy();
           }}>Return to sakura stop</button>
         </div>
         <label className="perf-setting">Scrub shot (%)
           <input type="range" min="0" max="99" step="1" value={phase}
-            onChange={(event) => preview(index, event.currentTarget.valueAsNumber)} />
+             onChange={(event) => preview(index, shot.start + (shot.end - shot.start) * event.currentTarget.valueAsNumber / 100)} />
         </label>
         <details>
-          <summary>Type and contrast</summary>
+          <summary>Headline type and contrast</summary>
           {cueSliders(philosophyTypeRanges, true)}
           {philosophyCueColors.map(([key, label]) => (
             <SettingRow key={key} label={label} resetDisabled={cue[key] === savedCue[key]}
-              onReset={() => updateCue({ [key]: savedCue[key] }, settledPhase)}>
+               onReset={() => updateCue({ [key]: savedCue[key] })}>
               <input type="color" value={cue[key]}
-                onChange={(event) => updateCue({ [key]: event.currentTarget.value }, settledPhase)} />
+                 onChange={(event) => updateCue({ [key]: event.currentTarget.value })} />
+            </SettingRow>
+          ))}
+        </details>
+        <details>
+          <summary>Paragraph type and contrast</summary>
+          {philosophyBodyRanges.map(([key, label, min, max, step]) => (
+            <SettingRow key={key} label={label} resetDisabled={cue.body[key] === savedCue.body[key]}
+              onReset={() => updateBody(key, savedCue.body[key])}>
+              <input type="range" min={min} max={max} step={step} value={cue.body[key]}
+                onChange={(event) => updateBody(key, event.currentTarget.valueAsNumber)} />
+              <span className="perf-range-value" aria-hidden="true">{cue.body[key]}</span>
+            </SettingRow>
+          ))}
+          {philosophyBodyColors.map(([key, label]) => (
+            <SettingRow key={key} label={label} resetDisabled={cue.body[key] === savedCue.body[key]}
+              onReset={() => updateBody(key, savedCue.body[key])}>
+              <input type="color" value={cue.body[key]} onChange={(event) => updateBody(key, event.currentTarget.value)} />
             </SettingRow>
           ))}
         </details>
@@ -136,7 +162,7 @@ export default function PhilosophyControls({ session, canTune }: { session: Port
         </details>
         <button type="button" disabled={!dirty} onClick={() => {
           update(baseline);
-          preview(index, settledPhase);
+          preview(index);
         }}>Reset to saved</button>
         <PresetSave kind="philosophy" name={name} value={() => settings} onSaved={setSaved} />
       </fieldset>

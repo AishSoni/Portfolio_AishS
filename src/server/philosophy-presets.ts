@@ -1,11 +1,29 @@
 import { philosophyPresetFile } from "../features/portfolio/portfolio-constants";
 import { philosophyCueWindows } from "../features/portfolio/sections/philosophy/presentation";
 import {
-  philosophyCueColors, philosophyCueRanges, philosophyScrollSpeed, sakuraRanges,
-  type PhilosophyCue, type PhilosophyPreset, type SakuraTuning,
+  philosophyBodyColors, philosophyBodyRanges, philosophyCueColors, philosophyCueRanges, philosophyScrollSpeed, sakuraRanges,
+  type PhilosophyBody, type PhilosophyCue, type PhilosophyPreset, type SakuraTuning,
 } from "../features/portfolio/sections/philosophy/presets";
 import { philosophyPresetPath, presetTintPattern } from "./preset-constants";
 import { bounded, createPresetStore, object } from "./preset-store";
+
+function parseTypeSettings(source: Record<string, unknown>,
+  ranges: readonly (readonly [string, string, number, number, number])[],
+  colorFields: readonly (readonly [string, string])[],
+) {
+  const numbers = ranges.map(([key, , min, max]) => {
+    const amount = key === "shadowOpacity" && source[key] === undefined ? 100 : source[key];
+    return [key, bounded(amount, key, min, max)];
+  });
+  const colors = colorFields.map(([key]) => {
+    const color = source[key];
+    if (typeof color !== "string" || !presetTintPattern.test(color)) {
+      throw new Error(`${key} must be a six-digit hex color.`);
+    }
+    return [key, color];
+  });
+  return Object.fromEntries([...numbers, ...colors]);
+}
 
 export function parsePhilosophyPreset(value: unknown): PhilosophyPreset {
   const preset = object(value, "Philosophy preset");
@@ -14,18 +32,12 @@ export function parsePhilosophyPreset(value: unknown): PhilosophyPreset {
   }
   const cues = preset.cues.map((value, index) => {
     const cue = object(value, philosophyCueWindows[index].title);
-    const numbers = philosophyCueRanges.map(([key, , min, max]) => {
-      const amount = key === "shadowOpacity" && cue[key] === undefined ? 100 : cue[key];
-      return [key, bounded(amount, key, min, max)];
-    });
-    const colors = philosophyCueColors.map(([key]) => {
-      const color = cue[key];
-      if (typeof color !== "string" || !presetTintPattern.test(color)) {
-        throw new Error(`${key} must be a six-digit hex color.`);
-      }
-      return [key, color];
-    });
-    return Object.fromEntries([...numbers, ...colors]) as PhilosophyCue;
+    const headline = parseTypeSettings(cue, philosophyCueRanges, philosophyCueColors) as Omit<PhilosophyCue, "body">;
+    const body = cue.body === undefined
+      ? { size: 16, width: 36, x: index === 1 ? 8 : 56, y: 54, outline: 0.55, shadow: 5,
+          shadowOpacity: 100, ink: headline.ink, edge: headline.edge }
+      : parseTypeSettings(object(cue.body, "Paragraph"), philosophyBodyRanges, philosophyBodyColors) as PhilosophyBody;
+    return { ...headline, body };
   });
   const leaves = object(preset.sakura, "Sakura");
   const { min, max, default: defaultSpeed } = philosophyScrollSpeed;

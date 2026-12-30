@@ -37,20 +37,21 @@ export default defineConfig({
       throw new Error("Published contact copy needs a prompt and a valid email address.");
     }
     const philosophy = data.copy.find((entry) => entry.id === "philosophy");
-    // Shot headings guide editing; the cinematic and crawler copy share the ordered paragraphs.
+    // Shot names guide editing; only the headline and paragraph are published.
     let rest = philosophy?.body.trim() ?? "";
-    const paragraphs = philosophyCueWindows.map(({ title }) => {
-      const heading = `<h2>${title}</h2>`;
-      const paragraph = rest.startsWith(heading)
-        ? rest.slice(heading.length).trimStart().match(/^<p>(?:[^<]|<br\/>|<strong>[^<]+<\/strong>)+<\/p>/)?.[0]
-        : undefined;
-      if (!paragraph || (paragraph.match(/<strong>/g)?.length ?? 0) > 1) {
-        throw new Error(`Published Philosophy needs one paragraph under “${title}”, with at most one accent.`);
+    const shots = philosophyCueWindows.map(({ title }) => {
+      const label = `<h2>${title}</h2>`;
+      const content = rest.startsWith(label) ? rest.slice(label.length).trimStart() : "";
+      const pair = content.match(
+        /^<h3>((?:[^<]|<em>[^<]+<\/em>|<strong>[^<]+<\/strong>)+)<\/h3>\s*(<p>[^<]+<\/p>)/,
+      );
+      if (!pair || (pair[1].match(/<(?:em|strong)>/g)?.length ?? 0) > 1) {
+        throw new Error(`Published Philosophy needs a headline and a plain paragraph under “${title}”, with at most one headline accent.`);
       }
-      rest = rest.slice(rest.indexOf(paragraph) + paragraph.length).trimStart();
-      return paragraph;
+      rest = content.slice(pair[0].length).trimStart();
+      return `<section><h3>${pair[1]}</h3>${pair[2]}</section>`;
     });
-    if (!philosophy || rest) throw new Error("Published Philosophy must contain only the three shot headings and thoughts.");
-    philosophy.body = paragraphs.join("\n");
+    if (!philosophy || rest) throw new Error("Published Philosophy must contain exactly three headline and paragraph pairs.");
+    philosophy.body = shots.join("\n");
   },
 });

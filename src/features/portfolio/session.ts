@@ -13,7 +13,7 @@ import { loadRenderSettings, type PresetName, type RenderPresets, type RenderSet
 import type { FramePacing } from "./rendering/auto-frame-pacing";
 import type { MeasurePass, RenderCounters } from "./rendering/pipeline";
 import type { PortfolioAssets } from "./scene/load-scene";
-import { philosophyEnd } from "./sections/philosophy/presentation";
+import { philosophyEnd, philosophyStart } from "./sections/philosophy/presentation";
 import type { PhilosophyPresets } from "./sections/philosophy/presets";
 
 const kioskCoverageEnd = defaultRailSnapMargins.kiosk.after;
@@ -85,8 +85,8 @@ export class PortfolioSession {
       const philosophy = this.rail.stopProgress("philosophy");
       if (this.rail.sectionActivationAllowed && (!jump || to === philosophy) &&
           loading.status("philosophy") !== "ready") {
-        const { before, after } = defaultRailSnapMargins.philosophy;
-        const low = philosophy - before;
+        const { after } = defaultRailSnapMargins.philosophy;
+        const low = philosophyStart(philosophy);
         const high = philosophy + after;
         if ((from < philosophy && to > from && to > low) || (from > philosophy && to < from && to < high)) {
           this.holdGroup("philosophy", from);
@@ -156,8 +156,9 @@ export class PortfolioSession {
   }
 
   previewPhilosophy(progress: number) {
+    const start = philosophyStart(this.rail.stopProgress("philosophy"));
     if (!this.acceptsWorldInput || this.loading.status("philosophy") !== "ready" ||
-        progress < this.rail.stopProgress("philosophy") || progress >= philosophyEnd) return;
+        progress < start || progress >= philosophyEnd) return;
     if (this.philosophyPreviewAt === progress && this.rail.progress === progress &&
         !this.rail.sectionActivationAllowed) return;
     this.rail.seek(progress);
@@ -182,7 +183,7 @@ export class PortfolioSession {
 
     const stop = this.rail.stopProgress("philosophy");
     const { philosophyVisit } = this.store.getState();
-    if (progress < stop || progress >= philosophyEnd) {
+    if (progress < philosophyStart(stop) || progress >= philosophyEnd) {
       if (philosophyVisit !== null) this.store.setState({ philosophyVisit: null });
       return false;
     }

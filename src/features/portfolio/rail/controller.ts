@@ -10,6 +10,7 @@ import {
 type LoadedRail = Rail & { near: number; far: number };
 
 export type ScrollSpeedZone = { start: number; end: number; ratio: number };
+export type ReadingSnaps = { points: readonly number[]; radius: number };
 
 // Measure the slower stretch as extra distance so braking and input lead keep
 // the same timing even when a single frame crosses its boundary.
@@ -50,6 +51,8 @@ export class RailController {
   private target = 0;
   private direction = 0;
   private snap: "scroll" | "preview" | null = null;
+  private readingSnap: number | undefined;
+  private skippedReadingSnap: number | undefined;
   private pendingJump: number | undefined;
   private lastReducedEvent = -Infinity;
   private kioskTarget = 0;
@@ -105,6 +108,7 @@ export class RailController {
     this.target = this.progress;
     this.direction = 0;
     this.snap = null;
+    this.readingSnap = this.skippedReadingSnap = undefined;
     this.pendingJump = undefined;
     this.lastReducedEvent = -Infinity;
     this.settled = true;
@@ -156,6 +160,7 @@ export class RailController {
     if (reducedMotion) this.kioskAmount = 0;
     if (reducedMotion) {
       this.snap = null;
+      this.readingSnap = this.skippedReadingSnap = undefined;
       this.target = this.progress;
       const consecutive = direction === this.direction && time - this.lastReducedEvent < reducedWheelBurstMs;
       this.lastReducedEvent = time;
@@ -170,6 +175,10 @@ export class RailController {
     }
 
     this.pendingJump = undefined;
+    if (this.readingSnap !== undefined) {
+      this.skippedReadingSnap = this.readingSnap;
+      this.readingSnap = undefined;
+    }
     if (direction !== this.direction) this.target = this.progress;
     this.direction = direction;
     this.snap = "scroll";
@@ -185,13 +194,20 @@ export class RailController {
     this.target = Math.max(0, low, Math.min(limit, high, requested));
   }
 
-  step(seconds: number, speed: number, margins: RailSnapMargins = defaultRailSnapMargins, zone?: ScrollSpeedZone) {
+  step(seconds: number, speed: number, margins: RailSnapMargins = defaultRailSnapMargins, zone?: ScrollSpeedZone,
+    readingSnaps?: ReadingSnaps,
+  ) {
     if (seconds <= 0 || speed <= 0) return;
     if (this.pendingJump !== undefined) {
       this.jumpTo(this.pendingJump);
       return;
     }
     const { length, stops } = this.rail;
+    if (!readingSnaps) this.readingSnap = this.skippedReadingSnap = undefined;
+    if (readingSnaps && this.skippedReadingSnap !== undefined &&
+        Math.abs(this.progress - this.skippedReadingSnap) > readingSnaps.radius) {
+      this.skippedReadingSnap = undefined;
+    }
     // Drain direct travel first. Fresh input always takes over from a pull-in.
     if (this.progress !== this.target) {
       const next = this.snap === "scroll"
@@ -216,6 +232,16 @@ export class RailController {
       if (gap < distance) {
         nearest = u;
         distance = gap;
+      }
+    }
+    this.readingSnap = undefined;
+    if (readingSnaps && this.snap === "scroll") {
+      for (const point of readingSnaps.points) {
+        const gap = Math.abs(point - this.progress);
+        if (point <= limit && point !== this.skippedReadingSnap && gap <= readingSnaps.radius && gap < distance) {
+          nearest = this.readingSnap = point;
+          distance = gap;
+        }
       }
     }
     if (nearest === this.progress) {
