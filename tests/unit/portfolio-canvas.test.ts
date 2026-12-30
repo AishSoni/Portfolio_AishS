@@ -235,6 +235,48 @@ it("activates the Philosophy stop after readiness, holds text over the climb, an
   expect(store.getState().philosophyVisit).toBe(3);
 });
 
+it("scrubs Philosophy on scroll reversals without requiring the camera to settle at the sakura", async () => {
+  const session = await readySession();
+  const { rail, loading, store } = session;
+  await loading.run("philosophy", async () => {});
+  loading.ready("philosophy");
+  rail.restore(0.03);
+  const sync = vi.fn();
+  session.syncPhilosophyPresentation = sync;
+  let time = 0;
+
+  function scrollTo(destination: number) {
+    const direction = Math.sign(destination - rail.progress);
+    for (let frame = 0; frame < 100 && direction * (destination - rail.progress) > 0; frame++) {
+      time += 10;
+      rail.scroll(direction * 200, false, time, 1);
+      rail.step(0.01, 1);
+      expect(session.stepPhilosophy(true)).toBe(false);
+    }
+    expect(direction * (destination - rail.progress)).toBeLessThanOrEqual(0);
+    expect(Math.abs(destination - rail.progress)).toBeLessThanOrEqual(0.01);
+  }
+
+  scrollTo(0.17);
+  expect(store.getState().philosophyVisit).toBe(1);
+  expect(sync).toHaveBeenLastCalledWith(rail.progress);
+
+  scrollTo(0.08);
+  expect(store.getState().philosophyVisit).toBe(1);
+  expect(sync).toHaveBeenLastCalledWith(rail.progress);
+
+  scrollTo(0.03);
+  expect(store.getState().philosophyVisit).toBeNull();
+  scrollTo(0.17);
+  expect(store.getState().philosophyVisit).toBe(2);
+
+  scrollTo(0.34);
+  expect(store.getState().philosophyVisit).toBeNull();
+  scrollTo(0.26);
+  expect(store.getState().philosophyVisit).toBe(3);
+  expect(sync).toHaveBeenLastCalledWith(rail.progress);
+});
+
 it("scrubs all Philosophy entrances and exits by rail distance and leaves clear frames between cues", () => {
   const stop = 0.05;
   const sample = (progress: number) => samplePhilosophyCue(progress, stop, philosophyPresets.Desktop.cues);

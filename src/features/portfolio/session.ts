@@ -65,7 +65,6 @@ export class PortfolioSession {
   };
   private holding?: MainGroup;
   private philosophyVisit = 0;
-  private philosophyDeparted = true;
   private philosophyPreviewAt?: number;
   private returningFromResume = false;
 
@@ -151,7 +150,6 @@ export class PortfolioSession {
   }
 
   private clearPhilosophy() {
-    this.philosophyDeparted = true;
     this.philosophyPreviewAt = undefined;
     if (this.store.getState().philosophyVisit !== null) this.store.setState({ philosophyVisit: null });
     this.clearPhilosophyLeaves?.();
@@ -172,35 +170,29 @@ export class PortfolioSession {
     this.rail.seekStop("philosophy");
   }
 
-  /** Keeps the text cues over the forward climb after the canopy stops emitting. */
+  /** Scrubs the statement in either direction; leaves only emit at the settled stop. */
   stepPhilosophy(canActivate: boolean) {
     const { progress, settled, sectionActivationAllowed } = this.rail;
-    if (!sectionActivationAllowed && progress === this.philosophyPreviewAt && !this.benchmarking) {
-      if (canActivate && this.loading.status("philosophy") === "ready") {
-        if (this.store.getState().philosophyVisit === null) {
-          this.store.setState({ philosophyVisit: ++this.philosophyVisit });
-        }
-        this.syncPhilosophyPresentation?.(progress);
-      }
-      return false;
-    }
-    if (this.philosophyPreviewAt !== undefined) this.clearPhilosophy();
-    if (!sectionActivationAllowed) {
+    const previewing = !sectionActivationAllowed && progress === this.philosophyPreviewAt && !this.benchmarking;
+    if (!sectionActivationAllowed && !previewing) {
       this.clearPhilosophy();
       return false;
     }
+    if (!previewing && this.philosophyPreviewAt !== undefined) this.clearPhilosophy();
+
     const stop = this.rail.stopProgress("philosophy");
-    const atStop = progress === stop;
-    if (!atStop) this.philosophyDeparted = true;
-    if (atStop && settled && canActivate && this.philosophyDeparted && this.loading.status("philosophy") === "ready") {
-      this.philosophyDeparted = false;
-      this.store.setState({ philosophyVisit: ++this.philosophyVisit });
+    const { philosophyVisit } = this.store.getState();
+    if (progress < stop || progress >= philosophyEnd) {
+      if (philosophyVisit !== null) this.store.setState({ philosophyVisit: null });
+      return false;
     }
-    if (this.store.getState().philosophyVisit !== null) {
-      if (progress < stop || progress >= philosophyEnd) this.store.setState({ philosophyVisit: null });
-      else if (canActivate) this.syncPhilosophyPresentation?.(progress);
+    if (this.loading.status("philosophy") !== "ready") return false;
+
+    if (canActivate) {
+      if (philosophyVisit === null) this.store.setState({ philosophyVisit: ++this.philosophyVisit });
+      this.syncPhilosophyPresentation?.(progress);
     }
-    return atStop && !this.philosophyDeparted && this.loading.status("philosophy") === "ready";
+    return !previewing && progress === stop && settled && (canActivate || philosophyVisit !== null);
   }
 
   openResume(mobile: boolean) {
