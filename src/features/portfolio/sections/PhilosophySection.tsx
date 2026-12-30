@@ -52,7 +52,7 @@ export default function PhilosophySection({ session, title, html, visible }: {
   useLayoutEffect(() => {
     const section = statement.current;
     if (!section) return;
-    const shots = [...section.querySelectorAll(":scope > section")].map((frame) => ({
+    const shots = [...section.querySelectorAll<HTMLElement>(":scope > section")].map((frame) => ({
       frame,
       heading: frame.querySelector("h3")!,
       prose: frame.querySelector<HTMLDivElement>(".philosophy-prose")!,
@@ -69,12 +69,17 @@ export default function PhilosophySection({ session, title, html, visible }: {
       const preset = session.philosophyPresentation[portrait.matches ? "Mobile" : "Desktop"];
       if (progress === previousProgress && preset === previousPreset) return;
       if (preset !== previousPreset) {
-        shots.forEach(({ heading, prose }, index) => {
+        shots.forEach(({ frame, heading, prose }, index) => {
           const cue = preset.cues[index];
           for (const [key] of philosophyCueRanges) {
-            if (key !== "entrance" && key !== "exit") heading.style.setProperty(`--cue-${key}`, String(cue[key]));
+            if (key === "entrance" || key === "exit") continue;
+            const target = key === "glow" ? frame : heading;
+            target.style.setProperty(`--cue-${key}`, String(cue[key]));
           }
-          for (const [key] of philosophyCueColors) heading.style.setProperty(`--cue-${key}`, cue[key]);
+          for (const [key] of philosophyCueColors) {
+            const target = key === "accent" ? frame : heading;
+            target.style.setProperty(`--cue-${key}`, cue[key]);
+          }
           for (const [key] of [...philosophyBodyRanges, ...philosophyBodyColors]) {
             prose.style.setProperty(`--cue-${key}`, String(cue.body[key]));
           }

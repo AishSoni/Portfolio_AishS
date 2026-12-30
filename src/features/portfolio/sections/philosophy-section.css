@@ -22,7 +22,12 @@
   --cue-out-x: var(--cue-off-left);
   --cue-out-y: -0.6em;
   --cue-shadow-ink: color-mix(in srgb, var(--cue-edge) calc(var(--cue-shadowOpacity) * 1%), transparent);
-  --cue-shadow-value: 0 1px calc(var(--cue-shadow) * 1px) var(--cue-shadow-ink);
+  --cue-shadow-radius: calc(var(--cue-shadow) * 1px);
+  --cue-shadow-edge: 0 0 calc(var(--cue-shadow-radius) * 0.35) var(--cue-shadow-ink);
+  --cue-shadow-depth:
+    0 0 calc(var(--cue-shadow-radius) * 0.65) var(--cue-shadow-ink),
+    0 0 var(--cue-shadow-radius) var(--cue-shadow-ink),
+    0 calc(var(--cue-shadow-radius) * 0.3) calc(var(--cue-shadow-radius) * 1.45) var(--cue-shadow-ink);
   position: absolute;
   inset-block-start: calc(var(--cue-y) * 1%);
   inset-inline-start: calc(var(--cue-x) * 1%);
@@ -32,7 +37,7 @@
   color: var(--cue-ink);
   -webkit-text-stroke: calc(var(--cue-outline) * 1px) var(--cue-edge);
   paint-order: stroke fill;
-  text-shadow: var(--cue-shadow-value);
+  text-shadow: var(--cue-shadow-edge), var(--cue-shadow-depth);
 }
 
 .philosophy-statement h3 {
@@ -50,14 +55,8 @@
   --body-enter: 0;
   --body-sweep: 13vw;
   --cue-out-x: var(--cue-off-right);
-  --body-shadow: calc(var(--cue-shadow) * 1px);
   font: 450 clamp(min(16px, calc(var(--cue-size) * 1px)), calc(var(--cue-size) * 0.07vw), calc(var(--cue-size) * 1px)) / 1.35 "Plus Jakarta Sans", system-ui, sans-serif;
   text-wrap: pretty;
-  text-shadow:
-    0 0 calc(var(--body-shadow) * 0.35) var(--cue-shadow-ink),
-    0 0 calc(var(--body-shadow) * 0.65) var(--cue-shadow-ink),
-    0 0 var(--body-shadow) var(--cue-shadow-ink),
-    0 calc(var(--body-shadow) * 0.2) calc(var(--body-shadow) * 1.45) var(--cue-shadow-ink);
   opacity: var(--body-enter);
   transform: translate(
     calc(var(--cue-origin) + var(--body-sweep) * (1 - var(--body-enter)) + var(--cue-out-x) * var(--cue-exit, 0)),
@@ -117,7 +116,14 @@
 .philosophy-statement h3 :is(em, strong) {
   color: var(--cue-accent);
   font: inherit;
-  text-shadow: var(--cue-shadow-value), 0 0 calc(var(--cue-glow) * 1px) var(--cue-accent);
+}
+
+.philosophy-statement :is(h3, .philosophy-prose) :is(em, strong) {
+  text-shadow:
+    var(--cue-shadow-edge),
+    0 0 calc(var(--cue-glow) * 0.45px) var(--cue-accent),
+    0 0 calc(var(--cue-glow) * 1px) color-mix(in srgb, var(--cue-accent) 75%, transparent),
+    var(--cue-shadow-depth);
 }
 
 @media (orientation: portrait) {
