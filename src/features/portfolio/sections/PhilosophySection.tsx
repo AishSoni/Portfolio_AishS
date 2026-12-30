@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef } from "react";
 import type { PortfolioSession } from "../session";
 import { samplePhilosophyCue, samplePhilosophyWord } from "./philosophy/presentation";
 import {
-  philosophyBodyColors, philosophyBodyRanges, philosophyCueColors, philosophyCueRanges,
+  philosophyBodyColors, philosophyBodyContrast, philosophyBodyLayout, philosophyCueColors, philosophyCueRanges,
+  philosophyHeadlineContrast,
 } from "./philosophy/presets";
 import "./philosophy-section.css";
 
@@ -69,19 +70,23 @@ export default function PhilosophySection({ session, title, html, visible }: {
       const preset = session.philosophyPresentation[portrait.matches ? "Mobile" : "Desktop"];
       if (progress === previousProgress && preset === previousPreset) return;
       if (preset !== previousPreset) {
-        shots.forEach(({ frame, heading, prose }, index) => {
+        const { headline, body } = preset.contrast;
+        section.style.setProperty("--cue-glow", String(headline.glow));
+        section.style.setProperty("--cue-accent", headline.accent);
+        shots.forEach(({ heading, prose }, index) => {
           const cue = preset.cues[index];
           for (const [key] of philosophyCueRanges) {
             if (key === "entrance" || key === "exit") continue;
-            const target = key === "glow" ? frame : heading;
-            target.style.setProperty(`--cue-${key}`, String(cue[key]));
+            heading.style.setProperty(`--cue-${key}`, String(cue[key]));
           }
-          for (const [key] of philosophyCueColors) {
-            const target = key === "accent" ? frame : heading;
-            target.style.setProperty(`--cue-${key}`, cue[key]);
+          for (const [key] of [...philosophyHeadlineContrast, ...philosophyCueColors]) {
+            if (key !== "glow" && key !== "accent") heading.style.setProperty(`--cue-${key}`, String(headline[key]));
           }
-          for (const [key] of [...philosophyBodyRanges, ...philosophyBodyColors]) {
+          for (const [key] of philosophyBodyLayout) {
             prose.style.setProperty(`--cue-${key}`, String(cue.body[key]));
+          }
+          for (const [key] of [...philosophyBodyContrast, ...philosophyBodyColors]) {
+            prose.style.setProperty(`--cue-${key}`, String(body[key]));
           }
         });
       }

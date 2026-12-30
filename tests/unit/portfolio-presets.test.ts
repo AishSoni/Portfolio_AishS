@@ -5,6 +5,7 @@ import { expect, test, vi } from "vitest";
 import cameraPresets from "../../config/camera-preset.json";
 import presets from "../../config/graphics-preset.json";
 import kioskPresets from "../../config/kiosk-preset.json";
+import philosophyPresets from "../../config/philosophy-preset.json";
 import { POST } from "../../src/app/api/dev/portfolio-presets/route";
 import { defaultRailSnapMargins } from "../../src/features/portfolio/rail/rail-constants";
 import {
@@ -13,15 +14,17 @@ import {
 import { activePostEffects, loadRenderSettings, toRenderPreset } from "../../src/features/portfolio/render-presets";
 import { parseCameraPreset, readCameraPresets } from "../../src/server/camera-presets";
 import { readKioskPresets } from "../../src/server/kiosk-presets";
+import { parsePhilosophyPreset, readPhilosophyPresets, savePhilosophyPreset } from "../../src/server/philosophy-presets";
 import { parseRenderPreset, readPortfolioPresets, savePortfolioPreset } from "../../src/server/portfolio-presets";
 
-const fixture = vi.hoisted(() => ({ graphicsPath: "", cameraPath: "", kioskPath: "" }));
+const fixture = vi.hoisted(() => ({ graphicsPath: "", cameraPath: "", kioskPath: "", philosophyPath: "" }));
 
 vi.mock(import("../../src/server/preset-constants"), async (importOriginal) => ({
   ...await importOriginal(),
   get graphicsPresetPath() { return fixture.graphicsPath; },
   get cameraPresetPath() { return fixture.cameraPath; },
   get kioskPresetPath() { return fixture.kioskPath; },
+  get philosophyPresetPath() { return fixture.philosophyPath; },
 }));
 
 test("saves and reloads Auto independently for both presets", async () => {
@@ -67,6 +70,34 @@ test("rail margins use defaults for older presets and round-trip independent ove
 test.each([-0.1, 0.11, null])("rejects invalid rail margin %s", (before) => {
   const camera = { ...cameraPresets.Desktop, snapMargins: { philosophy: { before } } };
   expect(() => parseCameraPreset(camera)).toThrow("snapMargins.philosophy.before");
+});
+
+test("Philosophy saves one contrast style per viewport while preserving each shot's layout", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "philosophy-preset-"));
+  fixture.philosophyPath = join(directory, "philosophy-preset.json");
+  const { contrast, ...desktop } = philosophyPresets.Desktop;
+  const legacy = {
+    ...desktop,
+    cues: desktop.cues.map((cue, index) => ({
+      ...cue,
+      ...contrast.headline,
+      glow: index === 0 ? contrast.headline.glow : 0,
+      body: { ...cue.body, ...contrast.body },
+    })),
+  };
+  try {
+    await writeFile(fixture.philosophyPath, JSON.stringify({ ...philosophyPresets, Desktop: legacy }));
+    expect(await readPhilosophyPresets()).toEqual(philosophyPresets);
+    const updated = parsePhilosophyPreset({
+      ...desktop, contrast: { ...contrast, headline: { ...contrast.headline, accent: "#aabbcc" } },
+    });
+    await savePhilosophyPreset("Desktop", updated);
+    const stored = JSON.parse(await readFile(fixture.philosophyPath, "utf8"));
+    expect(stored.Desktop.cues).toEqual(desktop.cues);
+    expect(await readPhilosophyPresets()).toEqual({ ...philosophyPresets, Desktop: updated });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
 
 test("rejects out-of-range and duplicate FoV keys", () => {

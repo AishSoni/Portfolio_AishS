@@ -3,8 +3,9 @@ import type { PresetName } from "../render-presets";
 import type { PortfolioSession } from "../session";
 import { philosophyCueWindows, philosophyShot } from "../sections/philosophy/presentation";
 import {
-  philosophyBodyColors, philosophyBodyRanges, philosophyCueColors, philosophyCueRanges, philosophyMotionRanges,
-  philosophyScrollSpeed, philosophyTypeRanges, sakuraRanges, type PhilosophyBody, type PhilosophyCue, type PhilosophyPreset,
+  philosophyBodyColors, philosophyBodyContrast, philosophyBodyLayout, philosophyCueColors, philosophyCueRanges,
+  philosophyHeadlineContrast, philosophyHeadlineLayout, philosophyMotionRanges, philosophyScrollSpeed, sakuraRanges,
+  type PhilosophyContrast, type PhilosophyCue, type PhilosophyPreset,
 } from "../sections/philosophy/presets";
 import PresetSave from "./PresetSave";
 import SettingRow from "./SettingRow";
@@ -29,10 +30,14 @@ export default function PhilosophyControls({ session, canTune }: { session: Port
   const ready = loading.status("philosophy") === "ready";
   const dirty = settings.scrollSpeed !== baseline.scrollSpeed ||
     sakuraRanges.some(([key]) => settings.sakura[key] !== baseline.sakura[key]) ||
+    [...philosophyHeadlineContrast, ...philosophyCueColors].some(([key]) =>
+      settings.contrast.headline[key] !== baseline.contrast.headline[key]) ||
+    [...philosophyBodyContrast, ...philosophyBodyColors].some(([key]) =>
+      settings.contrast.body[key] !== baseline.contrast.body[key]) ||
     settings.cues.some((cue, index) => {
       const saved = baseline.cues[index];
-      return [...philosophyCueRanges, ...philosophyCueColors].some(([key]) => cue[key] !== saved[key]) ||
-        [...philosophyBodyRanges, ...philosophyBodyColors].some(([key]) => cue.body[key] !== saved.body[key]);
+      return philosophyCueRanges.some(([key]) => cue[key] !== saved[key]) ||
+        philosophyBodyLayout.some(([key]) => cue.body[key] !== saved.body[key]);
     });
 
   useEffect(() => {
@@ -58,8 +63,40 @@ export default function PhilosophyControls({ session, canTune }: { session: Port
     preview(index, progress, next);
   }
 
-  function updateBody<K extends keyof PhilosophyBody>(key: K, value: PhilosophyBody[K]) {
+  function updateBody(key: keyof PhilosophyCue["body"], value: number) {
     updateCue({ body: { ...cue.body, [key]: value } });
+  }
+
+  function updateContrast<S extends keyof PhilosophyContrast, K extends keyof PhilosophyContrast[S]>(
+    part: S, key: K, value: PhilosophyContrast[S][K],
+  ) {
+    const { contrast } = settings;
+    update({ ...settings, contrast: { ...contrast, [part]: { ...contrast[part], [key]: value } } });
+    preview(index);
+  }
+
+  function contrastFields<T, N extends keyof T, C extends keyof T>(
+    current: T, saved: T,
+    ranges: readonly (readonly [N, string, number, number, number])[],
+    colors: readonly (readonly [C, string])[],
+    setNumber: (key: N, value: number) => void, setColor: (key: C, value: string) => void,
+  ) {
+    return <>
+      {ranges.map(([key, label, min, max, step]) => (
+        <SettingRow key={String(key)} label={label} resetDisabled={current[key] === saved[key]}
+          onReset={() => setNumber(key, Number(saved[key]))}>
+          <input type="range" min={min} max={max} step={step} value={Number(current[key])}
+            onChange={(event) => setNumber(key, event.currentTarget.valueAsNumber)} />
+          <span className="perf-range-value" aria-hidden="true">{String(current[key])}</span>
+        </SettingRow>
+      ))}
+      {colors.map(([key, label]) => (
+        <SettingRow key={String(key)} label={label} resetDisabled={current[key] === saved[key]}
+          onReset={() => setColor(key, String(saved[key]))}>
+          <input type="color" value={String(current[key])} onChange={(event) => setColor(key, event.currentTarget.value)} />
+        </SettingRow>
+      ))}
+    </>;
   }
 
   function preview(shotIndex: number, progress: number | null = null, next = settings.cues[shotIndex]) {
@@ -118,19 +155,12 @@ export default function PhilosophyControls({ session, canTune }: { session: Port
              onChange={(event) => preview(index, shot.start + (shot.end - shot.start) * event.currentTarget.valueAsNumber / 100)} />
         </label>
         <details>
-          <summary>Headline type and contrast</summary>
-          {cueSliders(philosophyTypeRanges, true)}
-          {philosophyCueColors.map(([key, label]) => (
-            <SettingRow key={key} label={label} resetDisabled={cue[key] === savedCue[key]}
-               onReset={() => updateCue({ [key]: savedCue[key] })}>
-              <input type="color" value={cue[key]}
-                 onChange={(event) => updateCue({ [key]: event.currentTarget.value })} />
-            </SettingRow>
-          ))}
+          <summary>Headline layout</summary>
+          {cueSliders(philosophyHeadlineLayout, true)}
         </details>
         <details>
-          <summary>Paragraph type and contrast</summary>
-          {philosophyBodyRanges.map(([key, label, min, max, step]) => (
+          <summary>Paragraph layout</summary>
+          {philosophyBodyLayout.map(([key, label, min, max, step]) => (
             <SettingRow key={key} label={label} resetDisabled={cue.body[key] === savedCue.body[key]}
               onReset={() => updateBody(key, savedCue.body[key])}>
               <input type="range" min={min} max={max} step={step} value={cue.body[key]}
@@ -138,12 +168,20 @@ export default function PhilosophyControls({ session, canTune }: { session: Port
               <span className="perf-range-value" aria-hidden="true">{cue.body[key]}</span>
             </SettingRow>
           ))}
-          {philosophyBodyColors.map(([key, label]) => (
-            <SettingRow key={key} label={label} resetDisabled={cue.body[key] === savedCue.body[key]}
-              onReset={() => updateBody(key, savedCue.body[key])}>
-              <input type="color" value={cue.body[key]} onChange={(event) => updateBody(key, event.currentTarget.value)} />
-            </SettingRow>
-          ))}
+        </details>
+        <details>
+          <summary>Headline contrast · all shots</summary>
+          {contrastFields(settings.contrast.headline, baseline.contrast.headline,
+            philosophyHeadlineContrast, philosophyCueColors,
+            (key, value) => updateContrast("headline", key, value),
+            (key, value) => updateContrast("headline", key, value))}
+        </details>
+        <details>
+          <summary>Paragraph contrast · all shots</summary>
+          {contrastFields(settings.contrast.body, baseline.contrast.body,
+            philosophyBodyContrast, philosophyBodyColors,
+            (key, value) => updateContrast("body", key, value),
+            (key, value) => updateContrast("body", key, value))}
         </details>
         <details>
           <summary>Motion along the rail</summary>

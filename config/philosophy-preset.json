@@ -1,16 +1,30 @@
 {
   "Desktop": {
-    "scrollSpeed": 50,
-    "cues": [
-      {
-        "size": 49,
-        "width": 32,
-        "x": 8,
-        "y": 21,
+    "scrollSpeed": 70,
+    "contrast": {
+      "headline": {
         "outline": 0.35,
         "shadow": 7,
         "shadowOpacity": 100,
-        "glow": 8,
+        "glow": 12,
+        "ink": "#f3eee4",
+        "edge": "#161a17",
+        "accent": "#dbc05c"
+      },
+      "body": {
+        "outline": 0.25,
+        "shadow": 7,
+        "shadowOpacity": 100,
+        "ink": "#f3eee4",
+        "edge": "#161a17"
+      }
+    },
+    "cues": [
+      {
+        "size": 58,
+        "width": 32,
+        "x": 8,
+        "y": 21,
         "sweepX": -39,
         "sweepY": 0.95,
         "bend": -0.65,
@@ -18,20 +32,18 @@
         "entrance": 0.55,
         "exit": 0.19,
         "blur": 3,
-        "ink": "#f3eee4",
-        "edge": "#161a17",
-        "accent": "#f8dfde",
-        "body": { "size": 18, "width": 35, "x": 97, "y": 54, "outline": 0.25, "shadow": 7, "shadowOpacity": 100, "ink": "#f3eee4", "edge": "#161a17" }
+        "body": {
+          "size": 18,
+          "width": 35,
+          "x": 97,
+          "y": 54
+        }
       },
       {
         "size": 47,
         "width": 32,
         "x": 92,
         "y": 18,
-        "outline": 0.25,
-        "shadow": 6,
-        "shadowOpacity": 100,
-        "glow": 8,
         "sweepX": 40,
         "sweepY": -0.72,
         "bend": 0.65,
@@ -39,20 +51,18 @@
         "entrance": 0.39,
         "exit": 0.15,
         "blur": 2.5,
-        "ink": "#f3eee4",
-        "edge": "#161a17",
-        "accent": "#f8dfde",
-        "body": { "size": 18, "width": 30, "x": 25, "y": 60, "outline": 0.65, "shadow": 7, "shadowOpacity": 100, "ink": "#f3eee4", "edge": "#161a17" }
+        "body": {
+          "size": 18,
+          "width": 30,
+          "x": 25,
+          "y": 60
+        }
       },
       {
         "size": 47,
         "width": 42,
         "x": 9,
         "y": 17,
-        "outline": 0.25,
-        "shadow": 6,
-        "shadowOpacity": 100,
-        "glow": 8,
         "sweepX": 0,
         "sweepY": 0.65,
         "bend": -0.1,
@@ -60,10 +70,12 @@
         "entrance": 0.36,
         "exit": 0.3,
         "blur": 2,
-        "ink": "#f3eee4",
-        "edge": "#161a17",
-        "accent": "#ffd4e1",
-        "body": { "size": 18, "width": 30, "x": 83, "y": 52, "outline": 0.65, "shadow": 7, "shadowOpacity": 100, "ink": "#f3eee4", "edge": "#161a17" }
+        "body": {
+          "size": 18,
+          "width": 30,
+          "x": 83,
+          "y": 52
+        }
       }
     ],
     "sakura": {
@@ -78,6 +90,24 @@
   },
   "Mobile": {
     "scrollSpeed": 100,
+    "contrast": {
+      "headline": {
+        "outline": 0.65,
+        "shadow": 6,
+        "shadowOpacity": 100,
+        "glow": 6,
+        "ink": "#f3eee4",
+        "edge": "#161a17",
+        "accent": "#f8dfde"
+      },
+      "body": {
+        "outline": 0.3,
+        "shadow": 6.5,
+        "shadowOpacity": 100,
+        "ink": "#f3eee4",
+        "edge": "#161a17"
+      }
+    },
     "cues": [
       {
         "size": 34,
@@ -91,14 +121,12 @@
         "entrance": 0.55,
         "exit": 0.19,
         "blur": 2.5,
-        "outline": 0.65,
-        "shadow": 6,
-        "shadowOpacity": 100,
-        "glow": 6,
-        "ink": "#f3eee4",
-        "edge": "#161a17",
-        "accent": "#f8dfde",
-        "body": { "size": 16, "width": 74, "x": 94, "y": 51, "outline": 0.3, "shadow": 6.5, "shadowOpacity": 100, "ink": "#f3eee4", "edge": "#161a17" }
+        "body": {
+          "size": 16,
+          "width": 74,
+          "x": 94,
+          "y": 51
+        }
       },
       {
         "size": 32,
@@ -112,14 +140,12 @@
         "entrance": 0.39,
         "exit": 0.15,
         "blur": 2,
-        "outline": 0.35,
-        "shadow": 5.5,
-        "shadowOpacity": 100,
-        "glow": 6,
-        "ink": "#f3eee4",
-        "edge": "#161a17",
-        "accent": "#f8dfde",
-        "body": { "size": 16, "width": 70, "x": 6, "y": 49, "outline": 0.55, "shadow": 6.5, "shadowOpacity": 100, "ink": "#f3eee4", "edge": "#161a17" }
+        "body": {
+          "size": 16,
+          "width": 70,
+          "x": 6,
+          "y": 49
+        }
       },
       {
         "size": 32,
@@ -133,14 +159,12 @@
         "entrance": 0.36,
         "exit": 0.3,
         "blur": 1.5,
-        "outline": 0.35,
-        "shadow": 5.5,
-        "shadowOpacity": 100,
-        "glow": 6,
-        "ink": "#f3eee4",
-        "edge": "#161a17",
-        "accent": "#ffd4e1",
-        "body": { "size": 16, "width": 70, "x": 94, "y": 49, "outline": 0.55, "shadow": 6.5, "shadowOpacity": 100, "ink": "#f3eee4", "edge": "#161a17" }
+        "body": {
+          "size": 16,
+          "width": 70,
+          "x": 94,
+          "y": 49
+        }
       }
     ],
     "sakura": {

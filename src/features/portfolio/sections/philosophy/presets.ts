@@ -5,11 +5,14 @@ export const philosophyScrollSpeed = { min: 10, max: 100, step: 1, default: 100 
 export const philosophyEntranceMax = 0.55;
 export const philosophyExitMax = 0.35;
 
-export const philosophyTypeRanges = [
+export const philosophyHeadlineLayout = [
   ["size", "Type size (px)", 20, 110, 1],
   ["width", "Max width (vw)", 20, 95, 1],
   ["x", "Anchor x (%)", 0, 100, 1],
   ["y", "Anchor y (%)", 10, 90, 1],
+] as const satisfies readonly TuningRange[];
+
+export const philosophyHeadlineContrast = [
   ["outline", "Outline (px)", 0, 1.5, 0.05],
   ["shadow", "Shadow radius (px)", 0, 12, 0.5],
   ["shadowOpacity", "Shadow opacity (%)", 0, 100, 1],
@@ -26,17 +29,20 @@ export const philosophyMotionRanges = [
   ["blur", "Entry blur (px)", 0, 8, 0.25],
 ] as const satisfies readonly TuningRange[];
 
-export const philosophyCueRanges = [...philosophyTypeRanges, ...philosophyMotionRanges] as const;
+export const philosophyCueRanges = [...philosophyHeadlineLayout, ...philosophyMotionRanges] as const;
 
 export const philosophyCueColors = [
   ["ink", "Ink"], ["edge", "Outline and shadow"], ["accent", "Accent ink"],
 ] as const;
 
-export const philosophyBodyRanges = [
+export const philosophyBodyLayout = [
   ["size", "Paragraph size (px)", 14, 28, 1],
   ["width", "Paragraph max width (vw)", 15, 90, 1],
   ["x", "Paragraph anchor x (%)", 0, 100, 1],
   ["y", "Paragraph anchor y (%)", 10, 90, 1],
+] as const satisfies readonly TuningRange[];
+
+export const philosophyBodyContrast = [
   ["outline", "Paragraph outline (px)", 0, 1.5, 0.05],
   ["shadow", "Paragraph shadow radius (px)", 0, 12, 0.5],
   ["shadowOpacity", "Paragraph shadow opacity (%)", 0, 100, 1],
@@ -54,10 +60,20 @@ export const sakuraRanges = [
   ["glow", "Glow (×)", 0, 2, 0.05],
 ] as const satisfies readonly TuningRange[];
 
-export type PhilosophyBody = Record<(typeof philosophyBodyRanges)[number][0], number> &
-  Record<(typeof philosophyBodyColors)[number][0], string>;
-export type PhilosophyCue = Record<(typeof philosophyCueRanges)[number][0], number> &
-  Record<(typeof philosophyCueColors)[number][0], string> & { body: PhilosophyBody };
+export type PhilosophyCue = Record<(typeof philosophyCueRanges)[number][0], number> & {
+  body: Record<(typeof philosophyBodyLayout)[number][0], number>;
+};
+export type PhilosophyContrast = {
+  headline: Record<(typeof philosophyHeadlineContrast)[number][0], number> &
+    Record<(typeof philosophyCueColors)[number][0], string>;
+  body: Record<(typeof philosophyBodyContrast)[number][0], number> &
+    Record<(typeof philosophyBodyColors)[number][0], string>;
+};
 export type SakuraTuning = Record<(typeof sakuraRanges)[number][0], number>;
-export type PhilosophyPreset = { scrollSpeed: number; cues: readonly PhilosophyCue[]; sakura: SakuraTuning };
+export type PhilosophyPreset = {
+  scrollSpeed: number;
+  contrast: PhilosophyContrast;
+  cues: readonly PhilosophyCue[];
+  sakura: SakuraTuning;
+};
 export type PhilosophyPresets = Record<PresetName, PhilosophyPreset>;
