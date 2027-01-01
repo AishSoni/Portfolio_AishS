@@ -1,3 +1,4 @@
+import type { SurfaceTransition } from "../../transitions/surface-transition";
 import FullScreenView, { FullScreenHeader } from "../../ui/FullScreenView";
 import { projectSlotNumber, type ProjectId, type ProjectSlot } from "./content";
 
@@ -24,9 +25,11 @@ export function ProjectOpeningPreview(props: Omit<Props, "html">) {
   );
 }
 
-export default function ProjectWriteUp({ close, ...props }: Props & { close: () => void }) {
+export default function ProjectWriteUp({ close, surfaceReturn, ...props }:
+  Props & { close: () => void; surfaceReturn?: SurfaceTransition },
+) {
   return (
-    <FullScreenView title={props.title} close={close} className="project-write-up">
+    <FullScreenView title={props.title} close={close} className="project-write-up" surfaceReturn={surfaceReturn}>
       <ProjectOpening {...props} />
       <article className="portfolio-editorial project-article" dangerouslySetInnerHTML={{ __html: props.html }} />
     </FullScreenView>

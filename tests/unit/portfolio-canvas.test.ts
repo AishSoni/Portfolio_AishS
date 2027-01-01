@@ -84,6 +84,7 @@ beforeEach(() => {
     glass: { dispose() {} } as never,
     petals: { dispose() {} } as never,
     sakuraBlossoms: new Mesh(new BoxGeometry(2, 3, 2)),
+    drawSelectedWorkSign: undefined,
   });
   container = document.createElement("div");
   document.body.append(container);

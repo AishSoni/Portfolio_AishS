@@ -264,7 +264,8 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
         {view?.kind === "resume" && <ResumeDocumentView close={closeView} />}
         {view?.kind === "write-up" && view.contentId && (openSlot && openProject && view.editorial
           ? <ProjectWriteUp key={openProject.id} id={openProject.id} slot={openSlot} title={view.title}
-            preview={openProject.preview} {...view.editorial} close={closeView} />
+            preview={openProject.preview} {...view.editorial} close={closeView}
+            surfaceReturn={surfaceTransition?.isReturning ? surfaceTransition : undefined} />
           : <WriteUpView key={view.contentId} id={view.contentId} title={view.title} close={closeView} />)}
       </>}
       {Dashboard && session && (loaderCleared || firstReveal.current || status === "failed") &&

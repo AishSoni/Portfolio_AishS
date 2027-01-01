@@ -42,7 +42,6 @@ export function createProjectDisplays(
         paintPreview(context!, copy.slots[slot], slot, selected, copy.confirmPrompt, treatment);
         texture.needsUpdate = true;
       },
-      image: () => canvas.toDataURL(),
       dispose() {
         if (object.material === material) object.material = original;
         texture.dispose();

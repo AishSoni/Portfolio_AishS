@@ -19,7 +19,7 @@ const copy = defineCollection({
 const writeUps = defineCollection({
   name: "WriteUp",
   pattern: "write-ups/**/*.mdx",
-  schema: s.object({ ...fields(), preview: s.string().trim().min(1), body: body() }),
+  schema: s.object({ ...fields(), preview: s.string().trim().min(1), placeholder: s.boolean().default(false), body: body() }),
 });
 
 export default defineConfig({
@@ -58,7 +58,7 @@ export default defineConfig({
     if (!station) throw new Error("Published Selected Work copy is missing.");
     const selectedWork = readSelectedWorkCopy(station.title, station.fields);
     for (const entry of data.writeUps) {
-      if (!isProjectId(entry.id)) continue;
+      if (!isProjectId(entry.id) || entry.placeholder) continue;
       const project = Object.values(selectedWork.slots).find(({ id }) => id === entry.id);
       if (!project?.liveUrl) throw new Error(`Published project ${entry.id} needs a live URL in Selected Work.`);
     }

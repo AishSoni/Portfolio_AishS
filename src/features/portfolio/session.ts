@@ -62,6 +62,7 @@ export class PortfolioSession {
   // Section runtimes supply their existing hit target here as they are integrated.
   readHitTarget?: () => CursorTarget;
   selectedWorkConsole?: ProjectConsole;
+  positionWorkbenchDialogue?: () => void;
   focusWorkbenchConfirm?: () => void;
   loadCapture?: {
     frame: () => void;
@@ -245,7 +246,7 @@ export class PortfolioSession {
   }
 
   /** Call at the section transition's input handoff, or immediately for a flat origin. */
-  openView(view: PortfolioView, origin?: SurfaceOrigin) {
+  openView(view: PortfolioView, origin?: SurfaceOrigin, transition?: SurfaceTransition) {
     const { status, loaderCleared, confirmation, view: active, selection, returning } = this.store.getState();
     if (status !== "ready" || !loaderCleared || confirmation || active || returning || this.benchmarking ||
       (view.kind === "write-up" && !view.contentId)) return false;
@@ -256,8 +257,11 @@ export class PortfolioSession {
     if (!this.journey?.open(view.kind === "photos" ? "photos" : "normal", () => {
       this.rail.restore(snapshot.progress);
       if (origin) this.rail.applyLocalPose(origin.pose);
+      transition?.reverse();
       this.returnFocus = origin?.focus;
-      this.store.setState({ returning: true, section: snapshot.section, selection: snapshot.selection });
+      this.store.setState({
+        returning: true, section: snapshot.section, selection: snapshot.selection, surfaceTransition: transition ?? null,
+      });
       this.suspendWorld(false);
     })) return false;
     this.holdInput();
@@ -284,7 +288,8 @@ export class PortfolioSession {
   finishSurfaceView() {
     const pending = this.surfaceView;
     if (!pending) return;
-    if (this.openView(pending.view, pending.origin)) this.surfaceView = undefined;
+    const transition = this.store.getState().surfaceTransition;
+    if (this.openView(pending.view, pending.origin, transition ?? undefined)) this.surfaceView = undefined;
     else this.cancelSurfaceView();
   }
 
@@ -301,7 +306,9 @@ export class PortfolioSession {
     if (!this.store.getState().returning) return;
     const closeResume = this.returningFromResume;
     this.returningFromResume = false;
-    this.store.setState({ view: null, returnSnapshot: null, returning: false, ...(closeResume ? { resume: null } : {}) });
+    this.store.setState({
+      view: null, returnSnapshot: null, returning: false, surfaceTransition: null, ...(closeResume ? { resume: null } : {}),
+    });
     const focus = this.returnFocus;
     this.returnFocus = undefined;
     if (focus) requestAnimationFrame(focus);

@@ -85,6 +85,7 @@ export class PortfolioLoading extends LoadCoordinator {
         this.world(),
         loadProjectDisplayFont(),
       ]);
+      await world.drawSelectedWorkSign?.(copy.title);
       const controls = bindProjectConsole(world);
       const displays = bindProjectDisplays(world);
       const bounds = new Box3();

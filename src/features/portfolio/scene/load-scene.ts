@@ -17,6 +17,7 @@ import { bindKiosk } from "./kiosk-bindings";
 import { createWorldFx, measureScreenFrame, tagFoliage } from "./world-fx";
 import { mountKioskLabels } from "./kiosk-labels.in-world-ui";
 import { mountPhilosophySign } from "./philosophy-sign.in-world-ui";
+import { mountSelectedWorkSign } from "./selected-work-sign.in-world-ui";
 import { assetBase, foregroundModels, sceneLighting, sceneModels } from "./scene-constants";
 import type { BackdropExport, BindingExport, LightingExport, SkylineLayer } from "./scene-metadata";
 
@@ -95,6 +96,7 @@ export async function loadPortfolio(load: LoadCoordinator) {
   const kiosk = bindKiosk(index, bindings);
   mountKioskLabels(index);
   mountPhilosophySign(index);
+  const drawSelectedWorkSign = mountSelectedWorkSign(index);
   scene.updateMatrixWorld(true);
   const worldFx = createWorldFx();
   worldFx.orientSun(direction);
@@ -106,7 +108,7 @@ export async function loadPortfolio(load: LoadCoordinator) {
   const aoStrength = prepareForeground(foliageRoots, worldFx);
   prepareSurface(kiosk.display, aoStrength);
   const sakuraBlossoms = index.names.get("Sakura GLB / Blossom cards.001");
-  return { scene, rail, bindings, index, aoStrength, foreground, kiosk, worldFx, glass, petals, sakuraBlossoms };
+  return { scene, rail, bindings, index, aoStrength, foreground, kiosk, worldFx, glass, petals, sakuraBlossoms, drawSelectedWorkSign };
 }
 
 export type PortfolioAssets = Awaited<ReturnType<typeof loadPortfolio>>;

@@ -101,6 +101,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
       if (selectedWorkActive || workbenchDialogue) {
         store.setState({ selectedWorkActive: false, workbenchDialogue: null });
         session.selectedWorkConsole?.cancel();
+        session.selectedWorkConsole?.focusKey();
       }
     }
 
@@ -128,9 +129,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
         previews.show(project.id);
         return {
           geometry: display.geometry,
-          image: display.image(),
-          approachMeters: 0.9,
-          cornerRadius: "3%",
+          approach: "fill-height",
           opening: <ProjectOpeningPreview id={detail.id} slot={slot} title={detail.title} liveUrl={detail.liveUrl}
             preview={project.preview} />,
         };
@@ -313,7 +312,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
         const surfaceTransition = store.getState().surfaceTransition;
         const aspect = size.width / size.height;
         const seconds = Math.min(0.05, elapsedMs / 1000);
-        surfaceTransition?.approach(rail, aspect, seconds, reducedMotion);
+        surfaceTransition?.advanceCamera(rail, seconds, reducedMotion);
         rail.apply(camera, session.camera.fovKeys, aspect,
           mobile.matches && atKiosk ? session.assets.kiosk.bounds : undefined, loading.selectedWork?.bounds);
         if (!session.atSelectedWork || !session.acceptsWorldInput) closeWorkbenchUi();
@@ -362,6 +361,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
         advance(now / 1000, !!observer);
         const { counters } = frame;
         if (context.isContextLost()) return;
+        session.positionWorkbenchDialogue?.();
         lastDraw = { settings, size };
         if (kioskError) {
           console.error("[Portfolio] Could not prepare the kiosk.", kioskError);
@@ -445,11 +445,15 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
           store.setState({ section: rail.section });
         }
         const finishingReturn = store.getState().returning;
-        if (finishingReturn) session.finishReturn();
+        if (surfaceTransition) {
+          if (surfaceTransition.transfer(camera, size.width, size.height, seconds)) {
+            if (finishingReturn) session.finishReturn();
+            else session.finishSurfaceView();
+          }
+        } else if (finishingReturn) session.finishReturn();
         if (session.atSelectedWork && session.acceptsWorldInput && !store.getState().selectedWorkActive) {
           store.setState({ selectedWorkActive: true });
         }
-        if (surfaceTransition?.transfer(camera, size.width, size.height, seconds)) session.finishSurfaceView();
         if (!finishingReturn && session.acceptsWorldInput) {
           travelPending ||= lastTravelProgress !== rail.progress || !rail.settled;
           if (travelPending && rail.settled) {

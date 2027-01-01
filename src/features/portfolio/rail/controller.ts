@@ -2,6 +2,7 @@ import { Matrix4, Quaternion, Vector3, type Box3, type PerspectiveCamera } from 
 import type { FovKey } from "../camera-presets";
 import { sampleFov } from "./fov";
 import { sampleRail, travelToward, type Rail, type StopId } from "./rail";
+import type { SurfaceQuad } from "../transitions/surface-geometry";
 import {
   brakeSeconds, defaultRailSnapMargins, inputLeadSeconds, metresPerPixel, railSnapBrakeSeconds,
   railSnapSpeedRatio, reducedWheelBurstMs, type RailSnapMargins,
@@ -88,22 +89,18 @@ export class RailController {
 
   get sectionActivationAllowed() { return this.travelIntent === "section"; }
 
-  /** A short off-rail framing move. The station's rail position and history do not move. */
-  frameSurface(origin: CameraPose, corners: readonly Vector3[], aspect: number, push: number) {
-    const center = corners.reduce((sum, corner) => sum.add(corner), new Vector3()).divideScalar(corners.length);
-    const offset = center.clone().sub(origin.position);
-    const distance = offset.length();
-    const position = origin.position.clone().addScaledVector(offset, Math.min(push / Math.max(distance, 0.001), 0.30));
-    const up = new Vector3(0, 1, 0).applyQuaternion(origin.quaternion);
+  /** Center a rectangular surface vertically without changing the lens or advancing the rail. */
+  frameSurface(origin: CameraPose, [topLeft, topRight, bottomRight, bottomLeft]: SurfaceQuad<Vector3>): CameraPose | undefined {
+    const center = topLeft.clone().add(bottomRight).multiplyScalar(0.5);
+    const right = topRight.clone().sub(topLeft);
+    const up = topLeft.clone().sub(bottomLeft);
+    const normal = right.cross(up).normalize();
+    const distance = up.length() / (2 * Math.tan(origin.fov * Math.PI / 360));
+    if (!Number.isFinite(distance) || distance <= this.rail.near || distance >= this.rail.far ||
+      origin.position.clone().sub(center).dot(normal) <= 0) return;
+    const position = center.clone().addScaledVector(normal, distance);
     const quaternion = new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(position, center, up));
-    const inverse = quaternion.clone().invert();
-    let tangent = Math.tan(origin.fov * Math.PI / 360);
-    for (const corner of corners) {
-      const view = corner.clone().sub(position).applyQuaternion(inverse);
-      if (view.z >= -this.rail.near * 2) return origin;
-      tangent = Math.max(tangent, Math.abs(view.x) / (-view.z * aspect * 0.90), Math.abs(view.y) / (-view.z * 0.90));
-    }
-    return { position, quaternion, fov: Math.min(100, Math.atan(tangent) * 360 / Math.PI) };
+    return { position, quaternion, fov: origin.fov };
   }
 
   applyLocalPose(origin: CameraPose, destination = origin, amount = 0) {

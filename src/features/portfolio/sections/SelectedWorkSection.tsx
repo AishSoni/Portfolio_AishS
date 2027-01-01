@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useStore } from "zustand";
 import type { PortfolioSession } from "../session";
 import Dialogue from "../ui/Dialogue";
-import { projectSlots, type SelectedWorkCopy } from "./selected-work/content";
+import { projectSlots, type ProjectSlot, type SelectedWorkCopy } from "./selected-work/content";
 import "./selected-work/selected-work.css";
 
 export default function SelectedWorkSection({ session, copy, active }: {
@@ -13,6 +13,7 @@ export default function SelectedWorkSection({ session, copy, active }: {
   const projectRequest = useStore(session.store, (state) => state.projectRequest);
   const confirm = useRef<HTMLButtonElement>(null);
   const dialogue = useRef<HTMLDivElement>(null);
+  const dialogueCard = useRef<HTMLDivElement>(null);
   const project = Object.values(copy.slots).find(({ id }) => id === selection);
 
   useEffect(() => {
@@ -20,11 +21,35 @@ export default function SelectedWorkSection({ session, copy, active }: {
     return () => { session.focusWorkbenchConfirm = undefined; };
   }, [session]);
 
+  useLayoutEffect(() => {
+    if (!active || !workbenchDialogue || !dialogue.current) return;
+    const prop = workbenchDialogue;
+    const layer = dialogue.current;
+    function position() {
+      const point = session.selectedWorkConsole?.dialoguePosition(prop);
+      layer.hidden = !point;
+      if (!point) return;
+      layer.style.setProperty("--workbench-x", `${(point.x * 100).toFixed(3)}%`);
+      layer.style.setProperty("--workbench-y", `${(point.y * 100).toFixed(3)}%`);
+    }
+    position();
+    session.positionWorkbenchDialogue = position;
+    return () => { session.positionWorkbenchDialogue = undefined; };
+  }, [active, session, workbenchDialogue]);
+
+  function focusKey(control: ProjectSlot | "confirm", button: HTMLButtonElement) {
+    if (button.matches(":focus-visible")) session.selectedWorkConsole?.focusKey(control);
+  }
+
+  function blurKey() {
+    session.selectedWorkConsole?.focusKey();
+  }
+
   useEffect(() => {
     if (!active || !workbenchDialogue) return;
     function dismiss(event: PointerEvent) {
       if (event.target instanceof Element &&
-        (event.target.closest(".portfolio-world") || dialogue.current?.contains(event.target))) return;
+        (event.target.closest(".portfolio-world") || dialogueCard.current?.contains(event.target))) return;
       session.store.setState({ workbenchDialogue: null });
     }
     document.addEventListener("pointerdown", dismiss);
@@ -33,19 +58,21 @@ export default function SelectedWorkSection({ session, copy, active }: {
 
   return (
     <section className="selected-work-station" aria-label={copy.title} hidden={!active}>
-      {workbenchDialogue && <div ref={dialogue} className="selected-work-dialogue">
-        <Dialogue text={copy.dialogue[workbenchDialogue]} />
+      {workbenchDialogue && <div ref={dialogue} className="selected-work-dialogue" data-prop={workbenchDialogue}>
+        <div ref={dialogueCard} className="selected-work-dialogue-card">
+          <Dialogue text={copy.dialogue[workbenchDialogue]} />
+        </div>
       </div>}
-      <div className="selected-work-controls" role="group" aria-label="Workbench console">
-        {projectSlots.map((slot) => (
-          <button type="button" key={slot} aria-pressed={selection === copy.slots[slot].id}
-            onClick={() => session.selectedWorkConsole?.select(slot)}>{copy.slots[slot].title}</button>
-        ))}
-        <button type="button" ref={confirm}
-          aria-disabled={!project || projectRequest === "loading"} onClick={() => session.selectedWorkConsole?.confirm()}>
-          Confirm
-        </button>
-      </div>
+      {projectSlots.map((slot) => (
+        <button type="button" className="portfolio-visually-hidden" key={slot}
+          aria-label={`Select ${copy.slots[slot].title}`} aria-pressed={selection === copy.slots[slot].id}
+          onFocus={(event) => focusKey(slot, event.currentTarget)} onBlur={blurKey}
+          onClick={() => session.selectedWorkConsole?.select(slot)} />
+      ))}
+      <button type="button" className="portfolio-visually-hidden" ref={confirm}
+        aria-label="Confirm" aria-disabled={!project || projectRequest === "loading"}
+        onFocus={(event) => focusKey("confirm", event.currentTarget)} onBlur={blurKey}
+        onClick={() => session.selectedWorkConsole?.confirm()} />
       {(project?.liveUrl || projectRequest !== "idle") && (
         <div className="selected-work-actions">
           {project?.liveUrl && <a className="project-live-link" href={project.liveUrl}>Visit {project.title} ↗</a>}

@@ -5,58 +5,51 @@
   z-index: 5;
   display: grid;
   justify-items: center;
-  gap: .5rem;
   padding-inline: 1rem;
   pointer-events: none;
 }
 
 .selected-work-station[hidden] { display: none; }
 
-.selected-work-dialogue,
-.selected-work-actions,
-.selected-work-controls:focus-within {
+.selected-work-dialogue-card,
+.selected-work-actions {
   pointer-events: auto;
   background: var(--in-site-surface-default);
   color: var(--in-site-text-primary);
   border: 1px solid currentColor;
 }
 
-.selected-work-dialogue { max-inline-size: 28rem; }
+.selected-work-dialogue {
+  --dialogue-width: min(18rem, calc(100% - 1.5rem));
+  --dialogue-inset: calc(var(--dialogue-width) / 2 + .75rem);
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.selected-work-dialogue-card {
+  position: absolute;
+  box-sizing: border-box;
+  inline-size: var(--dialogue-width);
+  left: clamp(var(--dialogue-inset), var(--workbench-x), calc(100% - var(--dialogue-inset)));
+  top: calc(var(--workbench-y) - .65rem);
+  transform: translate(-50%, -100%);
+}
+
+.selected-work-dialogue::after {
+  content: "";
+  position: absolute;
+  left: var(--workbench-x);
+  top: calc(var(--workbench-y) - .65rem);
+  transform: translateX(-50%);
+  border: .35rem solid transparent;
+  border-top: .65rem solid var(--in-site-text-primary);
+}
+
 .selected-work-dialogue p { margin: 0; }
 .selected-work-actions { padding: .65rem 1rem; }
 .selected-work-actions p { margin: .25rem 0 0; }
 .selected-work-actions p:empty { display: none; }
-
-.selected-work-controls:not(:focus-within) {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-.selected-work-controls:focus-within {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .45rem;
-  padding: .45rem;
-}
-
-.selected-work-controls button {
-  min-block-size: 2.75rem;
-  padding-inline: .75rem;
-  color: inherit;
-  background: transparent;
-  border: 1px solid currentColor;
-  font: inherit;
-}
-
-.selected-work-controls button[aria-pressed="true"] {
-  color: var(--in-site-surface-default);
-  background: var(--in-site-text-primary);
-}
-
-.selected-work-controls button[aria-disabled="true"] { opacity: .65; }
 
 .project-write-up {
   background: var(--in-site-surface-default);
