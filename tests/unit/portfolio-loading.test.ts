@@ -12,9 +12,11 @@ it("loads shared scenery and only the selected destination's interaction group b
     for (const stop of entryStops) {
       expect(resolveSectionEntry(`#${stop}`)).toBe(stop);
       const groups = planMainGroups(stop, strategy, true);
-      const selected = stop === "kiosk" ? ["kiosk-portraits"] : stop === "philosophy" ? ["philosophy"] : [];
+      const selected = stop === "kiosk" ? ["kiosk-portraits"] :
+        stop === "philosophy" || stop === "selected-work" ? [stop] : [];
       expect(groups.entry).toEqual(["world", "baked-lighting", ...selected]);
-      expect(groups.background).toEqual(["kiosk-portraits", "philosophy"].filter((group) => !selected.includes(group)));
+      expect(groups.background).toEqual(["kiosk-portraits", "philosophy", "selected-work"]
+        .filter((group) => !selected.includes(group)));
       expect(groups.required).not.toContain("gallery");
     }
   }
@@ -99,9 +101,10 @@ it("requires the actual swipe and loader signals and uses wall-clock marks for o
   expect(summarizeLoad(events, "kiosk", required)).toMatchObject({ hero: null, requiredAssetsReady: null });
   expect(summarizeLoad(events, "experience", required)).toMatchObject({ hero: null, direct: 105 });
   events.push({ type: "swipe-ready", at: 115 }, { type: "loader-cleared", at: 130 });
-  expect(summarizeLoad(events, "kiosk", required)).toMatchObject({ hero: 130, pending: ["philosophy"] });
+  expect(summarizeLoad(events, "kiosk", required)).toMatchObject({ hero: 130, pending: ["philosophy", "selected-work"] });
   events.push({ type: "ready", group: "philosophy", at: 155 });
-  expect(summarizeLoad(events, "kiosk", required)).toMatchObject({ hero: 130, requiredAssetsReady: 155, pending: [] });
+  events.push({ type: "ready", group: "selected-work", at: 172 });
+  expect(summarizeLoad(events, "kiosk", required)).toMatchObject({ hero: 130, requiredAssetsReady: 172, pending: [] });
 });
 
 it("attributes a shared transfer once and preserves unavailable cross-origin fields", () => {

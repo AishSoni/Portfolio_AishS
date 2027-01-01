@@ -28,6 +28,10 @@ import TravelLoadStatus from "./ui/TravelLoadStatus";
 import RecoveryStatus from "./ui/RecoveryStatus";
 import KioskSection from "./sections/KioskSection";
 import PhilosophySection from "./sections/PhilosophySection";
+import SelectedWorkSection from "./sections/SelectedWorkSection";
+import ProjectWriteUp from "./sections/selected-work/ProjectWriteUp";
+import { projectSlots } from "./sections/selected-work/content";
+import SurfaceHandoff from "./transitions/SurfaceHandoff";
 import type { PhilosophyPresets } from "./sections/philosophy/presets";
 import { createKioskIntroduction } from "./sections/kiosk/kiosk-introduction";
 import "./ui/portfolio-ui.css";
@@ -54,6 +58,7 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
   const {
     status, message, section, contextVersion, loaderCleared, swipeReady, confirmation, resume, view, returning,
     kioskActive, kioskTextOnGlass, kioskScrollLocked, kioskVerticalHold, philosophyVisit,
+    selectedWorkActive, surfaceTransition,
   } = useStore(store);
   const [session, setSession] = useState<PortfolioSession>();
   const [loading, setLoading] = useState<PortfolioLoading>();
@@ -194,7 +199,9 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
       ? session.loading.requestPortraits()
       : session?.loading.destination === "philosophy" && session.loading.status("philosophy") === "failed"
         ? session.loading.requestPhilosophy()
-        : undefined;
+        : session?.loading.destination === "selected-work" && session.loading.status("selected-work") === "failed"
+          ? session.loading.requestSelectedWork()
+          : undefined;
     if (request) {
       void request.then(() => {
         setAttempt((value) => value + 1);
@@ -208,8 +215,13 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
   };
 
   const visible = status === "ready" && loaderCleared;
-  const worldActive = visible && !confirmation && !resume && !view && !returning;
+  const worldActive = visible && !confirmation && !resume && !view && !returning && !surfaceTransition;
   const philosophy = session?.loading.philosophy?.statement;
+  const selectedWork = session?.loading.selectedWork?.copy;
+  const openSlot = view?.kind === "write-up" && view.editorial && selectedWork
+    ? projectSlots.find((slot) => selectedWork.slots[slot].id === view.contentId)
+    : undefined;
+  const openProject = openSlot && selectedWork?.slots[openSlot];
   const closeView = () => session?.journey?.close();
   return (
     <main className={devMenusHidden ? "portfolio dev-menus-hidden" : "portfolio"}>
@@ -227,6 +239,9 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
       {philosophyVisit !== null && philosophy && session && (
         <PhilosophySection key={philosophyVisit} session={session} visible={worldActive} {...philosophy} />
       )}
+      {selectedWork && session && <SelectedWorkSection session={session} copy={selectedWork}
+        active={worldActive && selectedWorkActive} />}
+      {surfaceTransition && <SurfaceHandoff transition={surfaceTransition} />}
       {status === "failed" && <StartupFailure message={message} email={copy.email} retry={retry} />}
       {status === "recovering" && loaderCleared && !view && !resume && <RecoveryStatus message={message} />}
       {status !== "failed" && !loaderCleared && <PortfolioLoadingScreen key={contextVersion} loading={loading}
@@ -247,8 +262,10 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
         {resume && <ResumePanel close={() => session.closeResume()}
           view={() => session.openView({ kind: "resume", title: "Résumé" })} />}
         {view?.kind === "resume" && <ResumeDocumentView close={closeView} />}
-        {view?.kind === "write-up" && view.contentId && <WriteUpView key={view.contentId}
-          id={view.contentId} title={view.title} close={closeView} />}
+        {view?.kind === "write-up" && view.contentId && (openSlot && openProject && view.editorial
+          ? <ProjectWriteUp key={openProject.id} id={openProject.id} slot={openSlot} title={view.title}
+            preview={openProject.preview} {...view.editorial} close={closeView} />
+          : <WriteUpView key={view.contentId} id={view.contentId} title={view.title} close={closeView} />)}
       </>}
       {Dashboard && session && (loaderCleared || firstReveal.current || status === "failed") &&
         <Dashboard session={session} loadCapture={capture} />}

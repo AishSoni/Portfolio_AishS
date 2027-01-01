@@ -16,7 +16,13 @@ function Figure({ src, alt, caption, kind }: { src: string; alt: string; caption
   );
 }
 
-const components = { Figure };
+const rebusGlyphs = { conversation: "◌", pieces: "✦" };
+
+function Rebus({ glyph }: { glyph: keyof typeof rebusGlyphs }) {
+  return <span className="portfolio-rebus" aria-hidden="true">{rebusGlyphs[glyph]}</span>;
+}
+
+const components = { Figure, Rebus };
 type Node = {
   type: string;
   name?: string;
@@ -34,6 +40,15 @@ export function validateEditorial() {
       throw new Error("Published MDX may not contain executable expressions or arbitrary HTML.");
     }
     if (literalElements.has(node.type)) {
+      if (node.name === "Rebus") {
+        const [glyph] = node.attributes ?? [];
+        if (node.type !== "mdxJsxTextElement" || node.children?.length || node.attributes?.length !== 1 ||
+          glyph?.type !== "mdxJsxAttribute" || glyph.name !== "glyph" || typeof glyph.value !== "string" ||
+          !Object.hasOwn(rebusGlyphs, glyph.value)) {
+          throw new Error("Rebus accepts one supported literal glyph inline beside readable words.");
+        }
+        return;
+      }
       const attributes = new Map<string, string>();
       for (const attribute of node.attributes ?? []) {
         if (attribute.type !== "mdxJsxAttribute" || typeof attribute.value !== "string" ||

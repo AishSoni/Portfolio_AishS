@@ -1,6 +1,7 @@
 import "server-only";
 import { copy, writeUps } from "../../.velite";
 import type { PortfolioCopy } from "../features/portfolio/portfolio-copy";
+import { isProjectId, readSelectedWorkCopy } from "../features/portfolio/sections/selected-work/content";
 
 export interface PublishedEntry {
   id: string;
@@ -8,18 +9,31 @@ export interface PublishedEntry {
   fields?: Readonly<Record<string, string>>;
   /** Complete, pre-rendered markup from the trusted published-content build. */
   html: string;
+  liveUrl?: string;
 }
 
 export function getPublishedContent(): readonly PublishedEntry[] {
   return [
     ...copy.map(({ id, title, fields, body }) => ({ id, title, fields, html: body })),
-    ...writeUps.map(({ id, title, preview, body }) => ({ id, title, fields: { preview }, html: body })),
+    ...writeUps.map(({ id, title, preview, body }) =>
+      ({ id, title, fields: { preview }, html: body, liveUrl: projectLiveUrl(id) })),
   ];
 }
 
 export function getPublishedWriteUp(id: string): PublishedEntry | undefined {
   const entry = writeUps.find((entry) => entry.id === id);
-  return entry && { id: entry.id, title: entry.title, html: entry.body };
+  return entry && { id: entry.id, title: entry.title, html: entry.body, liveUrl: projectLiveUrl(id) };
+}
+
+export function getPublishedSelectedWork() {
+  const entry = copy.find(({ id }) => id === "selected-work");
+  if (!entry) throw new Error("Published Selected Work copy is missing.");
+  return readSelectedWorkCopy(entry.title, entry.fields);
+}
+
+function projectLiveUrl(id: string) {
+  if (!isProjectId(id)) return undefined;
+  return Object.values(getPublishedSelectedWork().slots).find((project) => project.id === id)?.liveUrl;
 }
 
 export function getPublishedPhilosophy() {

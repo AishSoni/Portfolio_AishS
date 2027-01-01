@@ -1,9 +1,12 @@
-import type { WebGLRenderer } from "three";
+import { Box3, type WebGLRenderer } from "three";
 import { portraitNames } from "../media/media-groups";
 import type { EntryStop } from "../navigation/section-entry";
 import { loadPortfolio, loadLightingExport } from "../scene/load-scene";
 import type { bindBakedLighting } from "../scene/baked-lighting";
 import { measureSakuraCanopy } from "../sections/philosophy/sakura-canopy";
+import { bindProjectConsole } from "../sections/selected-work/project-console";
+import { bindProjectDisplays, loadProjectDisplayFont } from "../sections/selected-work/project-displays";
+import type { SelectedWorkCopy } from "../sections/selected-work/content";
 import { planMainGroups, type MainGroup } from "./asset-groups";
 import { fetchAsset, loadJson } from "./asset-requests";
 import { LoadCoordinator } from "./load-coordinator";
@@ -15,6 +18,12 @@ export class PortfolioLoading extends LoadCoordinator {
   portraits?: Awaited<ReturnType<typeof loadPortraits>>;
   lighting?: ReturnType<typeof bindBakedLighting>;
   philosophy?: { statement: { title: string; html: string }; canopy: ReturnType<typeof measureSakuraCanopy> };
+  selectedWork?: {
+    copy: SelectedWorkCopy;
+    console: ReturnType<typeof bindProjectConsole>;
+    displays: ReturnType<typeof bindProjectDisplays>;
+    bounds: Box3;
+  };
   private portraitUploads = 0;
   private lightmapUploads = 0;
   get requiresSwipeReady() { return this.destination === "kiosk"; }
@@ -68,10 +77,30 @@ export class PortfolioLoading extends LoadCoordinator {
     });
   }
 
+  requestSelectedWork() {
+    const group = "selected-work";
+    return this.run(group, async () => {
+      const [copy, world] = await Promise.all([
+        loadJson<SelectedWorkCopy>(this, group, "/api/selected-work"),
+        this.world(),
+        loadProjectDisplayFont(),
+      ]);
+      const controls = bindProjectConsole(world);
+      const displays = bindProjectDisplays(world);
+      const bounds = new Box3();
+      for (const target of controls.targets.keys()) bounds.expandByObject(target, true);
+      for (const display of Object.values(displays)) {
+        for (const corner of display.geometry()) bounds.expandByPoint(corner);
+      }
+      return this.selectedWork = { copy, console: controls, displays, bounds };
+    });
+  }
+
   private request(group: MainGroup) {
     if (group === "baked-lighting") return this.requestLighting();
     if (group === "kiosk-portraits") return this.requestPortraits();
     if (group === "philosophy") return this.requestPhilosophy();
+    if (group === "selected-work") return this.requestSelectedWork();
     return this.world();
   }
 

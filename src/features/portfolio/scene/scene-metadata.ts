@@ -27,5 +27,7 @@ export interface BackdropExport {
 }
 
 export interface BindingExport {
-  nodes: Record<string, { node: string; type: string; binding?: unknown }>;
+  nodes: Record<string, {
+    node: string; type: string; binding?: unknown; pressLocalBlender?: Triple; suggestedTravelMeters?: number;
+  }>;
 }

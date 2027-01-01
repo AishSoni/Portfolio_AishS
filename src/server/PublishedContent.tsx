@@ -14,6 +14,7 @@ export function renderPublishedContent(entries: readonly PublishedEntry[]) {
             ${Object.entries(entry.fields ?? {}).map(([key, value]) =>
               `<p data-field="${escapeHtml(key)}">${escapeHtml(value)}</p>`).join("")}
             <div>${entry.html}</div>
+            ${entry.liveUrl ? `<p><a href="${escapeHtml(entry.liveUrl)}">Visit ${escapeHtml(entry.title)}</a></p>` : ""}
           </article>`).join("");
   return `<!doctype html>
     <html lang="${escapeHtml(siteLanguage)}">

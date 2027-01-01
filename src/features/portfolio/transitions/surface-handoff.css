@@ -1,0 +1,21 @@
+.portfolio-surface-handoff {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.portfolio-surface-handoff > img,
+.portfolio-surface-opening {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+}
+
+.portfolio-surface-handoff > img {
+  object-fit: fill;
+  transform-origin: 0 0;
+}

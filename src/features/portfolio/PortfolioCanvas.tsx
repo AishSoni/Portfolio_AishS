@@ -15,6 +15,11 @@ import { createKioskInteraction, type KioskInteraction } from "./sections/kiosk/
 import type { KioskIntroductionPlayback } from "./sections/kiosk/kiosk-introduction";
 import { philosophyEnd, philosophyReadingSnaps } from "./sections/philosophy/presentation";
 import { createSakuraLeaves } from "./sections/philosophy/sakura-leaves";
+import { createProjectDisplays } from "./sections/selected-work/project-displays";
+import { createProjectConsole } from "./sections/selected-work/project-console";
+import { createProjectHandoff } from "./sections/selected-work/project-handoff";
+import { ProjectOpeningPreview } from "./sections/selected-work/ProjectWriteUp";
+import { projectSlots, type WorkbenchProp } from "./sections/selected-work/content";
 
 const diagnostics = process.env.PORTFOLIO_DEV_ENABLED === "1";
 const mobileKioskQuery = "(max-width: 767px)";
@@ -46,6 +51,8 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
     let display: KioskDisplay | undefined;
     let kiosk: KioskInteraction | undefined;
     let leaves: ReturnType<typeof createSakuraLeaves> | undefined;
+    let workbenchDisplays: ReturnType<typeof createProjectDisplays> | undefined;
+    let projectHandoff: ReturnType<typeof createProjectHandoff> | undefined;
     let bootSeen = kioskBootSeenInSession();
     let wasAtKiosk = session.atKiosk;
     let pipeline = createPipeline(gl, session.assets.aoStrength);
@@ -73,6 +80,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
       () => kiosk,
       () => mobile.matches && session.atKiosk && store.getState().kioskScrollLocked,
       philosophySpeedZone,
+      () => session.selectedWorkConsole,
     );
 
     function disposeKiosk() {
@@ -85,6 +93,65 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
     function disposePhilosophy() {
       leaves?.dispose();
       leaves = undefined;
+    }
+
+    function closeWorkbenchUi() {
+      projectHandoff?.cancel();
+      const { selectedWorkActive, workbenchDialogue } = store.getState();
+      if (selectedWorkActive || workbenchDialogue) {
+        store.setState({ selectedWorkActive: false, workbenchDialogue: null });
+        session.selectedWorkConsole?.cancel();
+      }
+    }
+
+    function disposeWorkbench() {
+      closeWorkbenchUi();
+      session.cancelSurfaceView();
+      session.selectedWorkConsole?.dispose();
+      session.selectedWorkConsole = undefined;
+      workbenchDisplays?.dispose();
+      workbenchDisplays = projectHandoff = undefined;
+    }
+
+    function prepareWorkbench() {
+      const prepared = loading.selectedWork;
+      if (!prepared) throw new Error("Missing prepared Selected Work assets.");
+      const { copy, displays } = prepared;
+      const foreground = session.assets.foreground.map((model) => model.scene);
+      const previews = createProjectDisplays(gl, displays, copy, session.assets.aoStrength);
+      workbenchDisplays = previews;
+      const enabled = () => !document.hidden && session.atSelectedWork && session.acceptsWorldInput &&
+        store.getState().selectedWorkActive;
+      const handoff = createProjectHandoff(session, camera, enabled, input.reducedMotion, (project, detail) => {
+        const slot = projectSlots.find((slot) => copy.slots[slot].id === project.id)!;
+        const display = previews.displays[slot];
+        previews.show(project.id);
+        return {
+          geometry: display.geometry,
+          image: display.image(),
+          approachMeters: 0.9,
+          cornerRadius: "3%",
+          opening: <ProjectOpeningPreview id={detail.id} slot={slot} title={detail.title} liveUrl={detail.liveUrl}
+            preview={project.preview} />,
+        };
+      });
+      projectHandoff = handoff;
+      function dialogue(prop?: WorkbenchProp) {
+        const current = store.getState().workbenchDialogue;
+        const next = prop && prop !== current ? prop : null;
+        if (next !== current) store.setState({ workbenchDialogue: next });
+      }
+      session.selectedWorkConsole = createProjectConsole(surface!, camera, foreground, prepared.console, enabled,
+        (slot) => {
+          const project = copy.slots[slot];
+          if (store.getState().selection === project.id) return;
+          handoff.cancel();
+          store.setState({ selection: project.id });
+        },
+        () => {
+          const project = Object.values(copy.slots).find(({ id }) => id === store.getState().selection);
+          if (project) void handoff.confirm(project);
+        }, dialogue);
     }
 
     function warmKiosk(copyMix: number) {
@@ -111,6 +178,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
       loop.stop();
       rail.clearInput();
       input.reset();
+      disposeWorkbench();
       session.observer?.paused(message);
       if (hasValidatedFrame) session.loadCapture?.fail(message);
       clearTimeout(timeout);
@@ -137,9 +205,11 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
       const validating = needsValidation;
       const preparingKiosk = !display && loading.status("kiosk-portraits") === "prepared";
       const preparingPhilosophy = loading.status("philosophy") === "prepared";
+      const preparingWorkbench = loading.status("selected-work") === "prepared" &&
+        (loading.destination === "selected-work" || (!validating && !preparingKiosk && !preparingPhilosophy));
       let shaderError = false;
       const original = gl.debug.onShaderError;
-      if (validating || preparingKiosk || preparingPhilosophy) {
+      if (validating || preparingKiosk || preparingPhilosophy || preparingWorkbench) {
         gl.debug.onShaderError = (...args) => {
           shaderError = true;
           if (original) original(...args);
@@ -155,6 +225,15 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
         const usingBaked = settings.bakedLighting && loading.prepareLighting(gl);
         if (validating && settings.bakedLighting && loading.initialBaked && !usingBaked) return;
         let philosophyError: unknown;
+        let workbenchError: unknown;
+        if (preparingWorkbench && !workbenchDisplays) {
+          try {
+            loading.record?.({ type: "renderer-start", group: "selected-work" });
+            prepareWorkbench();
+          } catch (error) {
+            workbenchError = error;
+          }
+        }
         if (preparingPhilosophy && !leaves) {
           try {
             if (!loading.philosophy) throw new Error("Missing prepared Philosophy assets.");
@@ -190,7 +269,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
         // Hold the first validated image behind the loader, including during its fade.
         // Continue required uploads and redraw if the prepared scene or viewport changes.
         const { status, loaderCleared, returning } = store.getState();
-        if (!loaderCleared && !validating && !warm && !kioskError && !lightingFirstUse && !preparingPhilosophy &&
+        if (!loaderCleared && !validating && !warm && !kioskError && !lightingFirstUse && !preparingPhilosophy && !preparingWorkbench &&
           !returning && !session.benchmarking && lastTravelProgress === rail.progress &&
           lastDraw?.settings === settings && lastDraw.size === size) return;
         fx?.advance(elapsedMs / 1000, reducedMotion);
@@ -231,8 +310,15 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
           store.setState({ kioskActive: atKiosk, kioskTextOnGlass: textOnGlass,
             kioskScrollLocked: kioskScrollLocked && atKiosk && mobile.matches });
         }
-        rail.apply(camera, session.camera.fovKeys, size.width / size.height,
-          mobile.matches && atKiosk ? session.assets.kiosk.bounds : undefined);
+        const surfaceTransition = store.getState().surfaceTransition;
+        const aspect = size.width / size.height;
+        const seconds = Math.min(0.05, elapsedMs / 1000);
+        surfaceTransition?.approach(rail, aspect, seconds, reducedMotion);
+        rail.apply(camera, session.camera.fovKeys, aspect,
+          mobile.matches && atKiosk ? session.assets.kiosk.bounds : undefined, loading.selectedWork?.bounds);
+        if (!session.atSelectedWork || !session.acceptsWorldInput) closeWorkbenchUi();
+        workbenchDisplays?.show(store.getState().selection);
+        session.selectedWorkConsole?.step(seconds, reducedMotion);
         const copyMix = mobile.matches ? rail.kioskHandoff : 1;
         if (atKiosk && session.acceptsWorldInput) {
           kiosk?.step(elapsedMs / 1000, reducedMotion, display?.ledPowers());
@@ -285,14 +371,17 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
             return;
           }
         }
-        if (validating || lightingFirstUse || warm || preparingPhilosophy) {
+        if (validating || lightingFirstUse || warm || preparingPhilosophy || preparingWorkbench) {
           const error = context.getError();
           if (shaderError || error !== context.NO_ERROR) {
             const validationError = new Error(
               `Frame validation failed (${shaderError ? "shader error, " : ""}GL 0x${error.toString(16)}).`,
             );
-            if (!validating && !lightingFirstUse && !warm && preparingPhilosophy) philosophyError ??= validationError;
-            else throw validationError;
+            if (!validating && !lightingFirstUse && !warm && preparingWorkbench && !preparingPhilosophy) {
+              workbenchError ??= validationError;
+            } else if (!validating && !lightingFirstUse && !warm && preparingPhilosophy && !preparingWorkbench) {
+              philosophyError ??= validationError;
+            } else throw validationError;
           }
         }
         if (preparingPhilosophy) {
@@ -309,6 +398,21 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
             loading.record?.({ type: "renderer-end", group: "philosophy" });
             loading.ready("philosophy");
             session.releaseHold(rail.progress, "philosophy");
+          }
+        }
+        if (preparingWorkbench) {
+          if (workbenchError) {
+            console.error("[Portfolio] Could not prepare Selected Work.", workbenchError);
+            disposeWorkbench();
+            loading.failed("selected-work");
+            if (loading.destination === "selected-work" && !loaderCleared) {
+              fail("Selected Work could not be prepared. Retry to open the portfolio.");
+              return;
+            }
+          } else {
+            loading.record?.({ type: "renderer-end", group: "selected-work" });
+            loading.ready("selected-work");
+            session.releaseHold(rail.progress, "selected-work");
           }
         }
         if (startedBoot) {
@@ -342,6 +446,10 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
         }
         const finishingReturn = store.getState().returning;
         if (finishingReturn) session.finishReturn();
+        if (session.atSelectedWork && session.acceptsWorldInput && !store.getState().selectedWorkActive) {
+          store.setState({ selectedWorkActive: true });
+        }
+        if (surfaceTransition?.transfer(camera, size.width, size.height, seconds)) session.finishSurfaceView();
         if (!finishingReturn && session.acceptsWorldInput) {
           travelPending ||= lastTravelProgress !== rail.progress || !rail.settled;
           if (travelPending && rail.settled) {
@@ -377,6 +485,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
         loop.stop();
         rail.clearInput();
         input.reset();
+        closeWorkbenchUi();
         session.observer?.paused(document.hidden ? "The tab was hidden." : "The world was suspended.");
         session.loadCapture?.interrupt(document.hidden ? "The tab was hidden." : "The world was suspended.");
       } else if (gpu && !failed) {
@@ -402,6 +511,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
       disconnect = connected = undefined;
       disposeKiosk();
       disposePhilosophy();
+      disposeWorkbench();
       pipeline.dispose();
       store.setState(({ contextVersion }) => ({
         status: "recovering", message: "Restoring the portfolio…", contextVersion: contextVersion + 1,
@@ -427,7 +537,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
     session.syncVisibility = syncVisibility;
     session.resetWorldInput = input.reset;
     session.discardRailGesture = input.discardRailGesture;
-    session.readHitTarget = () => kiosk?.cursor() ?? null;
+    session.readHitTarget = () => session.selectedWorkConsole?.cursor() ?? kiosk?.cursor() ?? null;
     session.setKioskVerticalHold = (hold) => kiosk?.setHold(hold);
     session.clearPhilosophyLeaves = () => leaves?.clear();
     session.replayKioskBoot = () => {
@@ -447,6 +557,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
       input.dispose();
       disposeKiosk();
       disposePhilosophy();
+      disposeWorkbench();
       pipeline.dispose();
       fx?.reset();
       session.syncVisibility = undefined;

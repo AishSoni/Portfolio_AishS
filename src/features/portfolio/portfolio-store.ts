@@ -1,5 +1,7 @@
 import { createStore } from "zustand/vanilla";
 import type { StopId } from "./rail/rail";
+import type { WorkbenchProp } from "./sections/selected-work/content";
+import type { SurfaceTransition } from "./transitions/surface-transition";
 
 export interface ReturnSnapshot {
   section: StopId;
@@ -11,6 +13,7 @@ export interface PortfolioView {
   kind: "resume" | "write-up" | "photos";
   title: string;
   contentId?: string;
+  editorial?: { html: string; liveUrl?: string };
 }
 
 export interface PortfolioState {
@@ -27,7 +30,11 @@ export interface PortfolioState {
   kioskVerticalHold: number;
   kioskSolarpunk: boolean;
   philosophyVisit: number | null;
+  selectedWorkActive: boolean;
+  workbenchDialogue: WorkbenchProp | null;
+  projectRequest: "idle" | "loading" | "failed";
   selection: string | null;
+  surfaceTransition: SurfaceTransition | null;
   view: PortfolioView | null;
   returnSnapshot: ReturnSnapshot | null;
   returning: boolean;
@@ -50,7 +57,11 @@ export function createPortfolioStore() {
     kioskVerticalHold: 0.5,
     kioskSolarpunk: false,
     philosophyVisit: null,
+    selectedWorkActive: false,
+    workbenchDialogue: null,
+    projectRequest: "idle",
     selection: null,
+    surfaceTransition: null,
     view: null,
     returnSnapshot: null,
     returning: false,

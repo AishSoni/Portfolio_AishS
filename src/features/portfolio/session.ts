@@ -1,12 +1,12 @@
-import type { WebGLRenderer } from "three";
+import type { PerspectiveCamera, WebGLRenderer } from "three";
 import type { CameraPreset, CameraPresets } from "./camera-presets";
 import type { KioskEffect, KioskPresets } from "./kiosk-presets";
-import type { PortfolioStore, PortfolioView } from "./portfolio-store";
+import type { PortfolioStore, PortfolioView, ReturnSnapshot } from "./portfolio-store";
 import type { PortfolioLoading } from "./loading/portfolio-loading";
 import type { MainGroup } from "./loading/asset-groups";
 import type { JourneyHistory } from "./navigation/journey-history";
 import type { CursorTarget } from "./ui/WorldCursor";
-import { RailController } from "./rail/controller";
+import { captureCameraPose, RailController, type CameraPose } from "./rail/controller";
 import { defaultRailSnapMargins } from "./rail/rail-constants";
 import { worldFxDefaults } from "./render-preset-constants";
 import { loadRenderSettings, type PresetName, type RenderPresets, type RenderSettings } from "./render-presets";
@@ -15,8 +15,11 @@ import type { MeasurePass, RenderCounters } from "./rendering/pipeline";
 import type { PortfolioAssets } from "./scene/load-scene";
 import { philosophyEnd, philosophyStart } from "./sections/philosophy/presentation";
 import type { PhilosophyPresets } from "./sections/philosophy/presets";
+import type { ProjectConsole } from "./sections/selected-work/project-console";
+import { SurfaceTransition, type SurfacePresentation } from "./transitions/surface-transition";
 
 const kioskCoverageEnd = defaultRailSnapMargins.kiosk.after;
+type SurfaceOrigin = ReturnSnapshot & { pose: CameraPose; focus?: () => void };
 
 export interface ObservedFrame extends RenderCounters {
   now: number;
@@ -58,6 +61,8 @@ export class PortfolioSession {
   replayKioskBoot?: () => boolean;
   // Section runtimes supply their existing hit target here as they are integrated.
   readHitTarget?: () => CursorTarget;
+  selectedWorkConsole?: ProjectConsole;
+  focusWorkbenchConfirm?: () => void;
   loadCapture?: {
     frame: () => void;
     interrupt: (reason: string) => void;
@@ -67,6 +72,8 @@ export class PortfolioSession {
   private philosophyVisit = 0;
   private philosophyPreviewAt?: number;
   private returningFromResume = false;
+  private returnFocus?: () => void;
+  private surfaceView?: { origin: SurfaceOrigin; view: PortfolioView };
 
   constructor(
     readonly assets: PortfolioAssets, readonly store: PortfolioStore,
@@ -90,6 +97,18 @@ export class PortfolioSession {
         const high = philosophy + after;
         if ((from < philosophy && to > from && to > low) || (from > philosophy && to < from && to < high)) {
           this.holdGroup("philosophy", from);
+          return to > from ? Math.max(from, low) : Math.min(from, high);
+        }
+      }
+      const selectedWork = this.rail.stopProgress("selected-work");
+      if (this.rail.sectionActivationAllowed && (!jump || to === selectedWork) &&
+          loading.status("selected-work") !== "ready") {
+        const { before, after } = defaultRailSnapMargins["selected-work"];
+        const low = selectedWork - before;
+        const high = selectedWork + after;
+        if ((from < selectedWork && to > from && to > low) ||
+          (from > selectedWork && to < from && to < high)) {
+          this.holdGroup("selected-work", from);
           return to > from ? Math.max(from, low) : Math.min(from, high);
         }
       }
@@ -119,10 +138,15 @@ export class PortfolioSession {
     return this.benchmarkSpeedLimit !== undefined;
   }
 
+  get atSelectedWork() {
+    return this.rail.sectionActivationAllowed && this.rail.settled &&
+      this.rail.progress === this.rail.stopProgress("selected-work") && this.loading.status("selected-work") === "ready";
+  }
+
   get acceptsWorldInput() {
     const state = this.store.getState();
     return state.status === "ready" && state.loaderCleared && !state.confirmation &&
-      !state.resume && !state.view && !state.returning && !this.worldSuspended && !this.benchmarking;
+      !state.resume && !state.view && !state.returning && !state.surfaceTransition && !this.worldSuspended && !this.benchmarking;
   }
 
   holdInput() {
@@ -221,20 +245,56 @@ export class PortfolioSession {
   }
 
   /** Call at the section transition's input handoff, or immediately for a flat origin. */
-  openView(view: PortfolioView) {
+  openView(view: PortfolioView, origin?: SurfaceOrigin) {
     const { status, loaderCleared, confirmation, view: active, selection, returning } = this.store.getState();
     if (status !== "ready" || !loaderCleared || confirmation || active || returning || this.benchmarking ||
       (view.kind === "write-up" && !view.contentId)) return false;
-    const snapshot = { section: this.rail.section, progress: this.rail.progress, selection };
+    const snapshot = {
+      section: origin?.section ?? this.rail.section, progress: origin?.progress ?? this.rail.progress,
+      selection: origin ? origin.selection : selection,
+    };
     if (!this.journey?.open(view.kind === "photos" ? "photos" : "normal", () => {
       this.rail.restore(snapshot.progress);
+      if (origin) this.rail.applyLocalPose(origin.pose);
+      this.returnFocus = origin?.focus;
       this.store.setState({ returning: true, section: snapshot.section, selection: snapshot.selection });
       this.suspendWorld(false);
     })) return false;
     this.holdInput();
-    this.store.setState({ view, returnSnapshot: snapshot });
+    this.store.setState({ view, returnSnapshot: snapshot, surfaceTransition: null });
     this.suspendWorld(true);
     return true;
+  }
+
+  captureSurfaceOrigin(camera: PerspectiveCamera, focus?: () => void): SurfaceOrigin {
+    return {
+      section: this.rail.section, progress: this.rail.progress, selection: this.store.getState().selection,
+      pose: captureCameraPose(camera), focus,
+    };
+  }
+
+  beginSurfaceView(view: PortfolioView, origin: SurfaceOrigin, presentation: SurfacePresentation, reduced: boolean) {
+    if (!this.acceptsWorldInput || this.rail.progress !== origin.progress) return false;
+    this.holdInput();
+    this.surfaceView = { origin, view };
+    this.store.setState({ surfaceTransition: new SurfaceTransition(presentation, origin.pose, reduced) });
+    return true;
+  }
+
+  finishSurfaceView() {
+    const pending = this.surfaceView;
+    if (!pending) return;
+    if (this.openView(pending.view, pending.origin)) this.surfaceView = undefined;
+    else this.cancelSurfaceView();
+  }
+
+  cancelSurfaceView() {
+    const pending = this.surfaceView;
+    if (!pending) return;
+    this.surfaceView = undefined;
+    this.rail.restore(pending.origin.progress);
+    this.rail.applyLocalPose(pending.origin.pose);
+    this.store.setState({ surfaceTransition: null });
   }
 
   finishReturn() {
@@ -242,6 +302,9 @@ export class PortfolioSession {
     const closeResume = this.returningFromResume;
     this.returningFromResume = false;
     this.store.setState({ view: null, returnSnapshot: null, returning: false, ...(closeResume ? { resume: null } : {}) });
+    const focus = this.returnFocus;
+    this.returnFocus = undefined;
+    if (focus) requestAnimationFrame(focus);
     if (this.store.getState().resume === "mobile") this.suspendWorld(true);
   }
 

@@ -1,6 +1,7 @@
 import { defineCollection, defineConfig, s } from "velite";
 import { philosophyCueWindows } from "./src/features/portfolio/sections/philosophy/presentation";
 import { renderEditorialBody, validateEditorial } from "./src/server/editorial-mdx";
+import { isProjectId, readSelectedWorkCopy } from "./src/features/portfolio/sections/selected-work/content";
 
 const body = () => s.mdx({ copyLinkedFiles: false, remarkPlugins: [validateEditorial] });
 const fields = () => ({
@@ -53,5 +54,13 @@ export default defineConfig({
     });
     if (!philosophy || rest) throw new Error("Published Philosophy must contain exactly three shots with a headline and prose.");
     philosophy.body = shots.join("\n");
+    const station = data.copy.find((entry) => entry.id === "selected-work");
+    if (!station) throw new Error("Published Selected Work copy is missing.");
+    const selectedWork = readSelectedWorkCopy(station.title, station.fields);
+    for (const entry of data.writeUps) {
+      if (!isProjectId(entry.id)) continue;
+      const project = Object.values(selectedWork.slots).find(({ id }) => id === entry.id);
+      if (!project?.liveUrl) throw new Error(`Published project ${entry.id} needs a live URL in Selected Work.`);
+    }
   },
 });

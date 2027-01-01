@@ -1,5 +1,6 @@
-import { Mesh, Quaternion, Raycaster, Vector2, type Object3D, type PerspectiveCamera } from "three";
+import { Quaternion, type Object3D, type PerspectiveCamera } from "three";
 import { orientKioskHit, type KioskBindings } from "../../scene/kiosk-bindings";
+import { createWorldHit } from "../../scene/world-hit";
 import type { KioskDisplay } from "../../rendering/passes/kiosk-display";
 import type { CursorTarget } from "../../ui/WorldCursor";
 
@@ -13,18 +14,12 @@ export function createKioskInteraction(
   enabled: () => boolean, display: () => KioskDisplay | undefined, open: () => void,
   initialHold: number, onHold: (hold: number) => void, swapPortrait: () => void,
 ) {
-  const ray = new Raycaster();
-  const ndc = new Vector2();
   const rotation = new Quaternion();
   const targets = new Map<Object3D, Target>();
   bindings.keys.forEach(({ object }, i) => object.traverse((child) => targets.set(child, i)));
   bindings.knob.object.traverse((child) => targets.set(child, "knob"));
   targets.set(bindings.screen, "screen");
-  const hits = Array.from(targets.keys());
-  const occluders: Mesh[] = [];
-  for (const root of roots) root.traverse((object) => {
-    if (object instanceof Mesh && !targets.has(object)) occluders.push(object);
-  });
+  const pick = createWorldHit(world, camera, roots, targets);
   let hovered: Target | undefined;
   let gesture: { target: Target; x: number; y: number; dragged: boolean; hold: number } | undefined;
   const punches = bindings.keys.map(() => 0);
@@ -41,27 +36,8 @@ export function createKioskInteraction(
 
   function hit(event: PointerEvent) {
     if (!enabled()) return;
-    const { left, top, width, height } = world.getBoundingClientRect();
-    if (!width || !height) return;
-    ndc.set((event.clientX - left) / width * 2 - 1, 1 - (event.clientY - top) / height * 2);
-    if (Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1) return;
-    ray.setFromCamera(ndc, camera);
-    ray.near = camera.near;
-    ray.far = camera.far;
-    const candidate = ray.intersectObjects(hits, false).find(({ object }) => visible(object));
-    if (!candidate) return;
-    // Test occlusion only when a kiosk target is actually under the pointer.
-    ray.far = candidate.distance - 0.0005;
-    if (ray.intersectObjects(occluders, false).some(({ object }) => visible(object))) return;
-    return { target: targets.get(candidate.object)!, uv: candidate.uv && orientKioskHit(candidate.uv) };
-  }
-
-  function visible(object: Object3D) {
-    if (!camera.layers.test(object.layers)) return false;
-    if (object instanceof Mesh && (Array.isArray(object.material)
-      ? object.material.every((material) => !material.visible) : !object.material.visible)) return false;
-    for (let node: Object3D | null = object; node; node = node.parent) if (!node.visible) return false;
-    return true;
+    const sample = pick(event);
+    return sample && { target: sample.target, uv: sample.uv && orientKioskHit(sample.uv) };
   }
 
   function setHold(value: number) {

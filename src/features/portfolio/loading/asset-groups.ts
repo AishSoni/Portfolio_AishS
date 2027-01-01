@@ -1,7 +1,7 @@
 import type { EntryStop } from "../navigation/section-entry";
 import type { LoadingStrategy } from "./loading-presets";
 
-export const mainGroups = ["world", "baked-lighting", "kiosk-portraits", "philosophy"] as const;
+export const mainGroups = ["world", "baked-lighting", "kiosk-portraits", "philosophy", "selected-work"] as const;
 export type MainGroup = (typeof mainGroups)[number];
 
 export function planMainGroups(entry: EntryStop, strategy: LoadingStrategy, baked: boolean) {
@@ -9,6 +9,7 @@ export function planMainGroups(entry: EntryStop, strategy: LoadingStrategy, bake
   if (baked) entryGroups.add("baked-lighting");
   if (entry === "kiosk") entryGroups.add("kiosk-portraits");
   if (entry === "philosophy") entryGroups.add("philosophy");
+  if (entry === "selected-work") entryGroups.add("selected-work");
 
   const required = mainGroups.filter((group) => group !== "baked-lighting" || baked);
   // Eager world comparisons still keep interactions scoped to their entry destination.

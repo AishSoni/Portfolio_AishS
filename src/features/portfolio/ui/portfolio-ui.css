@@ -161,7 +161,7 @@
   box-sizing: border-box;
 }
 .portfolio dialog::backdrop { background: color-mix(in srgb, var(--in-site-surface-inverse) 40%, transparent); }
-.portfolio dialog h2 {
+.portfolio :is(dialog, .portfolio-fullscreen) h2 {
   margin: 0;
   font: 550 clamp(1.8rem, 4vw, 2.6rem)/1.08 Fraunces, Georgia, serif;
   letter-spacing: -.035em;

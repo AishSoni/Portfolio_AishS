@@ -1,15 +1,18 @@
 import type { RailController, ScrollSpeedZone } from "./controller";
 import { reducedMotionQuery, reducedTouchThresholdPixels, wheelLinePixels } from "./rail-constants";
 import type { KioskInteraction } from "../sections/kiosk/kiosk-interaction";
+import type { ProjectConsole } from "../sections/selected-work/project-console";
 
 export function connectRailInput(
   world: HTMLElement, rail: RailController, canTravel: () => boolean, getSpeed: () => number,
   getKiosk: () => KioskInteraction | undefined = () => undefined,
   railLocked: () => boolean = () => false,
   getSpeedZone: () => ScrollSpeedZone | undefined = () => undefined,
+  getWorkbench: () => ProjectConsole | undefined = () => undefined,
 ) {
   const reduced = matchMedia(reducedMotionQuery);
-  let pointer: { id: number; owner: "kiosk" | "rail" | "discard"; y: number } | undefined;
+  const tapSlop = 9;
+  let pointer: { id: number; owner: "kiosk" | "workbench" | "rail" | "discard"; x: number; y: number } | undefined;
   let reducedDelta = 0;
 
   function wheel(event: WheelEvent) {
@@ -24,11 +27,14 @@ export function connectRailInput(
     if (pointer || !event.isPrimary || event.button !== 0 || !canTravel()) return;
     const kiosk = getKiosk();
     const claimed = kiosk?.down(event);
-    if (!claimed && event.pointerType !== "touch") return;
+    const workbench = !claimed && getWorkbench();
+    const tap = workbench && workbench.enabled();
+    if (!claimed && !tap && event.pointerType !== "touch") return;
     if (claimed) rail.clearInput();
+    if (tap) workbench.down(event);
     reducedDelta = 0;
-    const owner = claimed ? "kiosk" : railLocked() ? "discard" : "rail";
-    pointer = { id: event.pointerId, owner, y: event.clientY };
+    const owner = claimed ? "kiosk" : tap ? "workbench" : railLocked() ? "discard" : "rail";
+    pointer = { id: event.pointerId, owner, x: event.clientX, y: event.clientY };
     world.setPointerCapture(event.pointerId);
   }
 
@@ -36,9 +42,16 @@ export function connectRailInput(
     if (!event.isPrimary || !canTravel()) return;
     if (!pointer || pointer.owner === "kiosk") {
       if ((!pointer && event.pointerType !== "touch") || pointer?.id === event.pointerId) getKiosk()?.move(event);
+      if (!pointer && event.pointerType !== "touch") getWorkbench()?.move(event);
       return;
     }
-    if (pointer.id !== event.pointerId || pointer.owner !== "rail" || railLocked()) return;
+    if (pointer.id !== event.pointerId) return;
+    if (pointer.owner === "workbench") {
+      if (Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) <= tapSlop) return;
+      getWorkbench()?.cancel();
+      pointer.owner = event.pointerType === "touch" ? "rail" : "discard";
+    }
+    if (pointer.owner !== "rail" || railLocked()) return;
     const delta = pointer.y - event.clientY;
     pointer.y = event.clientY;
     if (reduced.matches) {
@@ -53,6 +66,7 @@ export function connectRailInput(
 
   function reset() {
     getKiosk()?.reset();
+    getWorkbench()?.cancel();
     release();
   }
 
@@ -68,6 +82,10 @@ export function connectRailInput(
     if (pointer.owner === "kiosk") {
       if (event.type === "pointerup" && canTravel()) getKiosk()?.up(event);
       else getKiosk()?.cancel();
+    } else if (pointer.owner === "workbench") {
+      if (event.type === "pointerup" && canTravel() &&
+        Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) <= tapSlop) getWorkbench()?.up(event);
+      else getWorkbench()?.cancel();
     }
     release();
   }
@@ -76,7 +94,7 @@ export function connectRailInput(
     if (pointer?.owner === "rail") pointer.owner = "discard";
   }
 
-  function leave() { getKiosk()?.leave(); }
+  function leave() { getKiosk()?.leave(); getWorkbench()?.leave(); }
 
   function blur() {
     reset();

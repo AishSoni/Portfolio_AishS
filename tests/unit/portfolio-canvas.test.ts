@@ -27,6 +27,7 @@ vi.mock("next/dynamic", () => ({ default: () => () => null }));
 vi.mock("../../src/features/portfolio/scene/load-scene", () => ({ loadPortfolio: vi.fn() }));
 vi.mock("../../src/features/portfolio/rendering/pipeline", () => ({ createPipeline: vi.fn() }));
 vi.mock("../../src/features/portfolio/rendering/passes/kiosk-display", () => ({ createKioskDisplay: vi.fn() }));
+vi.mock("../../src/features/portfolio/rendering/shaders/surface", () => ({ prepareSurface: vi.fn() }));
 vi.mock("../../src/features/portfolio/loading/portraits", () => ({ loadPortraits: vi.fn() }));
 vi.mock("../../src/features/portfolio/sections/philosophy/sakura-leaves", () => ({ createSakuraLeaves: vi.fn() }));
 
@@ -67,6 +68,7 @@ beforeEach(() => {
   vi.mocked(loadPortfolio).mockReset().mockResolvedValue({
     scene: new Scene(),
     bindings: new Map(),
+    index: { names: new Map(), ids: new Map() },
     aoStrength: { value: 1 },
     foreground: [],
     kiosk: {
@@ -76,6 +78,7 @@ beforeEach(() => {
     },
     rail: { near: 0.1, far: 100, length: 1, track: [],
       stops: [{ id: "kiosk", u: 0, frame: 0 }, { id: "philosophy", u: 0.05, frame: 97 },
+        { id: "selected-work", u: 0.45, frame: 436 },
         { id: "crossroads", u: 1, frame: 1 }] },
     worldFx: createWorldFx(),
     glass: { dispose() {} } as never,

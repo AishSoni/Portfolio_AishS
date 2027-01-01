@@ -1,4 +1,4 @@
-import { Vector3, type Box3, type PerspectiveCamera } from "three";
+import { Matrix4, Quaternion, Vector3, type Box3, type PerspectiveCamera } from "three";
 import type { FovKey } from "../camera-presets";
 import { sampleFov } from "./fov";
 import { sampleRail, travelToward, type Rail, type StopId } from "./rail";
@@ -11,6 +11,11 @@ type LoadedRail = Rail & { near: number; far: number };
 
 export type ScrollSpeedZone = { start: number; end: number; ratio: number };
 export type ReadingSnaps = { points: readonly number[]; radius: number };
+export type CameraPose = { position: Vector3; quaternion: Quaternion; fov: number };
+
+export function captureCameraPose(camera: PerspectiveCamera): CameraPose {
+  return { position: camera.position.clone(), quaternion: camera.quaternion.clone(), fov: camera.fov };
+}
 
 // Measure the slower stretch as extra distance so braking and input lead keep
 // the same timing even when a single frame crosses its boundary.
@@ -58,6 +63,7 @@ export class RailController {
   private kioskTarget = 0;
   private kioskAmount = 0;
   private travelIntent: "section" | "diagnostic" = "section";
+  private localPose?: { origin: CameraPose; destination: CameraPose; amount: number };
   private readonly viewCorner = new Vector3();
   private readonly viewCenter = new Vector3();
   settled = true;
@@ -81,6 +87,30 @@ export class RailController {
   }
 
   get sectionActivationAllowed() { return this.travelIntent === "section"; }
+
+  /** A short off-rail framing move. The station's rail position and history do not move. */
+  frameSurface(origin: CameraPose, corners: readonly Vector3[], aspect: number, push: number) {
+    const center = corners.reduce((sum, corner) => sum.add(corner), new Vector3()).divideScalar(corners.length);
+    const offset = center.clone().sub(origin.position);
+    const distance = offset.length();
+    const position = origin.position.clone().addScaledVector(offset, Math.min(push / Math.max(distance, 0.001), 0.30));
+    const up = new Vector3(0, 1, 0).applyQuaternion(origin.quaternion);
+    const quaternion = new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(position, center, up));
+    const inverse = quaternion.clone().invert();
+    let tangent = Math.tan(origin.fov * Math.PI / 360);
+    for (const corner of corners) {
+      const view = corner.clone().sub(position).applyQuaternion(inverse);
+      if (view.z >= -this.rail.near * 2) return origin;
+      tangent = Math.max(tangent, Math.abs(view.x) / (-view.z * aspect * 0.90), Math.abs(view.y) / (-view.z * 0.90));
+    }
+    return { position, quaternion, fov: Math.min(100, Math.atan(tangent) * 360 / Math.PI) };
+  }
+
+  applyLocalPose(origin: CameraPose, destination = origin, amount = 0) {
+    this.localPose = { origin, destination, amount };
+  }
+
+  clearLocalPose() { this.localPose = undefined; }
 
   get kioskCloseup() { return this.kioskTarget === 1 || this.kioskAmount > 0; }
   get kioskTextOnGlass() { return this.kioskTarget === 1; }
@@ -115,6 +145,7 @@ export class RailController {
   }
 
   seek(u: number) {
+    this.clearLocalPose();
     this.travelIntent = "diagnostic";
     this.clearInput();
     this.resetKiosk();
@@ -122,6 +153,7 @@ export class RailController {
   }
 
   seekStop(id: StopId) {
+    this.clearLocalPose();
     this.clearInput();
     this.resetKiosk();
     this.travelIntent = "section";
@@ -129,6 +161,7 @@ export class RailController {
   }
 
   restore(progress: number) {
+    this.clearLocalPose();
     // The origin was already rendered and its scene resources were retained.
     if (progress !== this.progress) this.resetKiosk();
     this.progress = progress;
@@ -155,6 +188,7 @@ export class RailController {
     const direction = Math.sign(pixels);
     if (!Number.isFinite(pixels) || direction === 0) return;
     if (direction > 0 && this.progress >= this.crossroads) return;
+    this.clearLocalPose();
     this.travelIntent = "section";
     this.kioskTarget = 0;
     if (reducedMotion) this.kioskAmount = 0;
@@ -257,6 +291,7 @@ export class RailController {
   }
 
   driveTo(u: number, intent: "section" | "diagnostic" = "diagnostic") {
+    this.clearLocalPose();
     this.travelIntent = intent;
     this.clearInput();
     this.resetKiosk();
@@ -264,13 +299,25 @@ export class RailController {
     this.settled = this.progress === u;
   }
 
-  apply(camera: PerspectiveCamera, fovKeys: readonly FovKey[], aspect: number, kioskBounds?: Box3) {
+  apply(camera: PerspectiveCamera, fovKeys: readonly FovKey[], aspect: number, kioskBounds?: Box3, workbenchBounds?: Box3) {
     const exportedFov = sampleRail(this.rail, this.progress, camera.position, camera.quaternion);
     const { near, far } = this.rail;
     let lens = sampleFov(fovKeys, this.progress, exportedFov);
     if (kioskBounds) {
       const coverage = 1 - Math.min(1, (this.progress - this.stopProgress("kiosk")) / defaultRailSnapMargins.kiosk.after);
       if (coverage > 0) lens = this.frameKiosk(camera, kioskBounds, lens, aspect, coverage);
+    }
+    if (workbenchBounds && !this.localPose) {
+      const offset = this.progress - this.stopProgress("selected-work");
+      const margins = defaultRailSnapMargins["selected-work"];
+      const coverage = Math.max(0, 1 - Math.abs(offset) / (offset < 0 ? margins.before : margins.after));
+      if (coverage > 0) lens = this.frameWorkbench(camera, workbenchBounds, lens, aspect, coverage);
+    }
+    if (this.localPose) {
+      const { origin, destination, amount } = this.localPose;
+      camera.position.lerpVectors(origin.position, destination.position, amount);
+      camera.quaternion.slerpQuaternions(origin.quaternion, destination.quaternion, amount);
+      lens = origin.fov + (destination.fov - origin.fov) * amount;
     }
     if (camera.fov !== lens || camera.aspect !== aspect || camera.near !== near || camera.far !== far) {
       camera.fov = lens;
@@ -280,6 +327,26 @@ export class RailController {
       camera.updateProjectionMatrix();
     }
     camera.updateMatrixWorld();
+  }
+
+  private frameWorkbench(camera: PerspectiveCamera, bounds: Box3, lens: number, aspect: number, coverage: number) {
+    camera.updateMatrixWorld(true);
+    bounds.getCenter(this.viewCenter).applyMatrix4(camera.matrixWorldInverse);
+    const fitLens = aspect < 1 ? Math.max(lens, 80) : lens;
+    const tangent = Math.tan(fitLens * Math.PI / 360);
+    const { min, max } = bounds;
+    let setback = 0;
+    for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) {
+      this.viewCorner.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
+      const horizontal = Math.abs(this.viewCorner.x - this.viewCenter.x) / aspect;
+      const vertical = Math.abs(this.viewCorner.y - this.viewCenter.y);
+      setback = Math.max(setback, this.viewCorner.z + Math.max(horizontal / 0.92, vertical / 0.78) / tangent);
+    }
+    const blend = coverage ** 2 * (3 - 2 * coverage);
+    camera.translateX(this.viewCenter.x * blend);
+    camera.translateY(this.viewCenter.y * blend);
+    camera.translateZ(setback * blend);
+    return lens + (fitLens - lens) * blend;
   }
 
   private frameKiosk(camera: PerspectiveCamera, bounds: Box3, lens: number, aspect: number, coverage: number) {
