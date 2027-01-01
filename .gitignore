@@ -8,3 +8,5 @@ experiments/
 /*.tsbuildinfo
 /.env*.local
 .env
+
+AGENTS.md
