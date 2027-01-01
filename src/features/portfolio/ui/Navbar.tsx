@@ -19,17 +19,19 @@ function NavAction({ label, activate }: { label: string; activate: () => void })
   );
 }
 
-export default function Navbar({ section, homeHash, contact, resume, pending = false, markRef }: {
+export default function Navbar({ section, homeHash, contact, resume, pending = false, markRef, workbench }: {
   section: StopId;
   homeHash: string;
   contact: () => void;
   resume: () => void;
   pending?: boolean;
   markRef?: Ref<HTMLSpanElement>;
+  workbench?: () => void;
 }) {
   const index = entryStops.findIndex((stop) => stop === section);
   return (
-    <nav className="portfolio-nav" aria-label="Portfolio" data-pending={pending ? "true" : undefined}
+    <nav className={`portfolio-nav${workbench ? " portfolio-nav--editorial" : ""}`}
+      aria-label="Portfolio" data-pending={pending ? "true" : undefined}
       aria-hidden={pending || undefined} inert={pending || undefined}>
       <a className="portfolio-nav-mark" href={`/${homeHash}`} aria-label="As, portfolio home" onClick={(event) => {
         if (window.location.pathname === "/" && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
@@ -38,6 +40,9 @@ export default function Navbar({ section, homeHash, contact, resume, pending = f
       }}>
         <PortfolioMark glyphRef={markRef} />
       </a>
+      {workbench && <button className="portfolio-nav-workbench" type="button" onClick={workbench}>
+        <span aria-hidden="true">←</span> Workbench
+      </button>}
       <div className="portfolio-nav-actions" data-prominent={prominent.has(section)}>
         <NavAction label="Contact" activate={contact} />
         <NavAction label="Résumé" activate={resume} />

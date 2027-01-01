@@ -58,7 +58,7 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
   const {
     status, message, section, contextVersion, loaderCleared, swipeReady, confirmation, resume, view, returning,
     kioskActive, kioskTextOnGlass, kioskScrollLocked, kioskVerticalHold, philosophyVisit,
-    selectedWorkActive, surfaceTransition,
+    selectedWorkActive, surfaceTransition, resumeDocument,
   } = useStore(store);
   const [session, setSession] = useState<PortfolioSession>();
   const [loading, setLoading] = useState<PortfolioLoading>();
@@ -222,7 +222,9 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
     ? projectSlots.find((slot) => selectedWork.slots[slot].id === view.contentId)
     : undefined;
   const openProject = openSlot && selectedWork?.slots[openSlot];
-  const closeView = () => session?.journey?.close();
+  const closeView = useCallback(() => session?.journey?.close(), [session]);
+  const openContact = () => session?.openContact();
+  const openResume = () => session?.openResume(matchMedia("(max-width: 767px)").matches);
   return (
     <main className={devMenusHidden ? "portfolio dev-menus-hidden" : "portfolio"}>
       <div className="portfolio-world" ref={world} inert={!worldActive}>
@@ -248,25 +250,20 @@ export default function PortfolioClient({ presets, cameraPresets, kioskPresets, 
         rendered={status === "ready"} swipeReady={swipeReady} replay={replay} target={readNavMark}
         onCleared={finishLoader} />}
       {status === "ready" && session && <Navbar section={section} homeHash={homeHash} pending={!loaderCleared}
-        markRef={navMark}
-        contact={() => {
-          if (!session.acceptsWorldInput) return;
-          session.holdInput();
-          store.setState({ confirmation: "contact" });
-        }}
-        resume={() => session.openResume(matchMedia("(max-width: 767px)").matches)} />}
+        markRef={navMark} contact={openContact} resume={openResume} />}
       {visible && session && <TravelLoadStatus loading={session.loading} />}
       {loaderCleared && status !== "failed" && session && <>
+        {view?.kind === "write-up" && view.contentId && (openSlot && openProject && view.editorial
+          ? <ProjectWriteUp key={openProject.id} id={openProject.id} slot={openSlot} title={openProject.title}
+            preview={openProject.preview} {...view.editorial} close={closeView}
+            homeHash={homeHash} contact={openContact} resume={openResume}
+            surfaceReturn={surfaceTransition?.isReturning ? surfaceTransition : undefined} />
+          : <WriteUpView key={view.contentId} id={view.contentId} title={view.title} close={closeView} />)}
         {confirmation && <ConfirmationDialog title={copy.contactTitle} prompt={copy.contactPrompt}
           onAnswer={(confirmed) => session.confirmContact(confirmed)} />}
         {resume && <ResumePanel close={() => session.closeResume()}
-          view={() => session.openView({ kind: "resume", title: "Résumé" })} />}
-        {view?.kind === "resume" && <ResumeDocumentView close={closeView} />}
-        {view?.kind === "write-up" && view.contentId && (openSlot && openProject && view.editorial
-          ? <ProjectWriteUp key={openProject.id} id={openProject.id} slot={openSlot} title={view.title}
-            preview={openProject.preview} {...view.editorial} close={closeView}
-            surfaceReturn={surfaceTransition?.isReturning ? surfaceTransition : undefined} />
-          : <WriteUpView key={view.contentId} id={view.contentId} title={view.title} close={closeView} />)}
+          view={() => session.openResumeDocument()} />}
+        {(view?.kind === "resume" || resumeDocument) && <ResumeDocumentView close={closeView} />}
       </>}
       {Dashboard && session && (loaderCleared || firstReveal.current || status === "failed") &&
         <Dashboard session={session} loadCapture={capture} />}

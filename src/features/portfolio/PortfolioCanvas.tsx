@@ -126,12 +126,16 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
       const handoff = createProjectHandoff(session, camera, enabled, input.reducedMotion, (project, detail) => {
         const slot = projectSlots.find((slot) => copy.slots[slot].id === project.id)!;
         const display = previews.displays[slot];
-        previews.show(project.id);
+        previews.show(project.id, true);
+        const cover = display.coverImage();
         return {
-          geometry: display.geometry,
-          approach: "fill-height",
-          opening: <ProjectOpeningPreview id={detail.id} slot={slot} title={detail.title} liveUrl={detail.liveUrl}
-            preview={project.preview} />,
+          cover,
+          surface: {
+            geometry: display.geometry,
+            approach: "fill-height",
+            opening: <ProjectOpeningPreview slot={slot} title={project.title} liveUrl={detail.liveUrl}
+              preview={project.preview} cover={cover} />,
+          },
         };
       });
       projectHandoff = handoff;
@@ -316,7 +320,7 @@ function WorldRuntime({ session, world, attempt, failStartup, introduction }: {
         rail.apply(camera, session.camera.fovKeys, aspect,
           mobile.matches && atKiosk ? session.assets.kiosk.bounds : undefined, loading.selectedWork?.bounds);
         if (!session.atSelectedWork || !session.acceptsWorldInput) closeWorkbenchUi();
-        workbenchDisplays?.show(store.getState().selection);
+        workbenchDisplays?.show(store.getState().selection, !!store.getState().surfaceTransition);
         session.selectedWorkConsole?.step(seconds, reducedMotion);
         const copyMix = mobile.matches ? rail.kioskHandoff : 1;
         if (atKiosk && session.acceptsWorldInput) {

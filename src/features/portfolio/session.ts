@@ -73,6 +73,7 @@ export class PortfolioSession {
   private philosophyVisit = 0;
   private philosophyPreviewAt?: number;
   private returningFromResume = false;
+  private contactAfterReturn = false;
   private returnFocus?: () => void;
   private surfaceView?: { origin: SurfaceOrigin; view: PortfolioView };
 
@@ -150,6 +151,13 @@ export class PortfolioSession {
       !state.resume && !state.view && !state.returning && !state.surfaceTransition && !this.worldSuspended && !this.benchmarking;
   }
 
+  private get acceptsNavbarInput() {
+    const state = this.store.getState();
+    return this.acceptsWorldInput || (state.status === "ready" && state.loaderCleared &&
+      state.view?.kind === "write-up" && !!state.view.editorial && !state.confirmation && !state.resume &&
+      !state.returning && !state.surfaceTransition && !this.benchmarking);
+  }
+
   holdInput() {
     this.rail.clearInput();
     this.resetWorldInput?.();
@@ -165,13 +173,23 @@ export class PortfolioSession {
     this.store.setState({ kioskScrollLocked: locked });
   }
 
+  openContact() {
+    if (!this.acceptsNavbarInput) return;
+    this.holdInput();
+    this.store.setState({ confirmation: "contact" });
+  }
+
   confirmContact(confirmed: boolean) {
     if (this.store.getState().confirmation !== "contact") return;
     this.store.setState({ confirmation: null });
-    if (confirmed && this.onContactBypass) {
-      this.clearPhilosophy();
-      this.onContactBypass();
+    if (!confirmed || !this.onContactBypass) return;
+    if (this.store.getState().view?.kind === "write-up") {
+      this.contactAfterReturn = true;
+      this.journey?.close();
+      return;
     }
+    this.clearPhilosophy();
+    this.onContactBypass();
   }
 
   private clearPhilosophy() {
@@ -222,7 +240,7 @@ export class PortfolioSession {
   }
 
   openResume(mobile: boolean) {
-    if (!this.acceptsWorldInput) return;
+    if (!this.acceptsNavbarInput) return;
     if (mobile && !this.journey?.open("normal", () => this.releaseResume())) return;
     this.holdInput();
     this.store.setState({ resume: mobile ? "mobile" : "desktop" });
@@ -235,14 +253,26 @@ export class PortfolioSession {
   }
 
   private releaseResume() {
-    const mobile = this.store.getState().resume === "mobile";
-    if (!mobile) {
+    const { resume, view } = this.store.getState();
+    if (resume !== "mobile" || view?.kind === "write-up") {
       this.store.setState({ resume: null });
       return;
     }
     this.returningFromResume = true;
     this.store.setState({ returning: true });
     this.suspendWorld(false);
+  }
+
+  openResumeDocument() {
+    const { resume, resumeDocument, view, returning } = this.store.getState();
+    if (!resume || resumeDocument || returning) return;
+    if (view?.kind === "write-up") {
+      if (this.journey?.open("normal", () => this.store.setState({ resumeDocument: false }))) {
+        this.store.setState({ resumeDocument: true });
+      }
+      return;
+    }
+    this.openView({ kind: "resume", title: "Résumé" });
   }
 
   /** Call at the section transition's input handoff, or immediately for a flat origin. */
@@ -311,6 +341,12 @@ export class PortfolioSession {
     });
     const focus = this.returnFocus;
     this.returnFocus = undefined;
+    if (this.contactAfterReturn) {
+      this.contactAfterReturn = false;
+      this.clearPhilosophy();
+      this.onContactBypass?.();
+      return;
+    }
     if (focus) requestAnimationFrame(focus);
     if (this.store.getState().resume === "mobile") this.suspendWorld(true);
   }

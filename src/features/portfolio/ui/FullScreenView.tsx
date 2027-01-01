@@ -11,12 +11,13 @@ export function FullScreenHeader({ title, titleId, close }: { title: string; tit
   );
 }
 
-export default function FullScreenView({ title, close, className, children, surfaceReturn }: {
+export default function FullScreenView({ title, close, className, children, surfaceReturn, navigation }: {
   title: string;
   close?: () => void;
   className?: string;
   children: ReactNode;
   surfaceReturn?: SurfaceTransition;
+  navigation?: ReactNode;
 }) {
   const dialog = useModal();
   const titleId = useId();
@@ -30,7 +31,10 @@ export default function FullScreenView({ title, close, className, children, surf
     <dialog ref={dialog} className={className ? `portfolio-fullscreen ${className}` : "portfolio-fullscreen"}
       aria-labelledby={titleId} data-surface-return={surfaceReturn ? "" : undefined} inert={!!surfaceReturn}
       onCancel={(event) => { event.preventDefault(); if (!surfaceReturn) close?.(); }}>
-      <FullScreenHeader title={title} titleId={titleId} close={close} />
+      {navigation ? <>
+        <h2 className="portfolio-visually-hidden" id={titleId} tabIndex={-1} data-initial-focus>{title}</h2>
+        {navigation}
+      </> : <FullScreenHeader title={title} titleId={titleId} close={close} />}
       <div className="portfolio-fullscreen-content">{children}</div>
     </dialog>
   );

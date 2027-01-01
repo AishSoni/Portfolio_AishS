@@ -1,5 +1,6 @@
 import "server-only";
-import { copy, writeUps } from "../../.velite";
+import { copy } from "../../.velite";
+import writeUps from "../../.velite/writeUps.json";
 import type { PortfolioCopy } from "../features/portfolio/portfolio-copy";
 import { isProjectId, readSelectedWorkCopy } from "../features/portfolio/sections/selected-work/content";
 

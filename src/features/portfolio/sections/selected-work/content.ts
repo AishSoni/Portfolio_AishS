@@ -18,7 +18,6 @@ export interface SelectedWorkCopy {
   title: string;
   slots: Record<ProjectSlot, ProjectPreview>;
   dialogue: Record<WorkbenchProp, string>;
-  confirmPrompt: string;
 }
 
 export interface ProjectEditorial {
@@ -57,6 +56,5 @@ export function readSelectedWorkCopy(title: string, fields: Readonly<Record<stri
     title,
     slots: { A, B },
     dialogue: { headphones: read("headphones"), visor: read("visor"), mug: read("mug") },
-    confirmPrompt: read("confirmPrompt"),
   };
 }
